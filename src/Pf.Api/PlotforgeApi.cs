@@ -796,6 +796,53 @@ public sealed class PlotforgeSession
         Audit.Append(Environment.UserName, "AlignAnnotations", string.Format(CultureInfo.InvariantCulture, "plot.align_annotations(alignment='{0}')", alignment), "");
     }
 
+    public void ApplyTheme(GraphModel graph, string themeName)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(themeName);
+        var theme = GraphTheme.Get(themeName);
+        var cmd = new ApplyThemeCommand(graph, theme);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "ApplyTheme", cmd.ToScript(), "");
+    }
+
+    public void ApplyThemeToAll(string themeName)
+    {
+        ArgumentNullException.ThrowIfNull(themeName);
+        var graphs = Project.RootFolder.Items.OfType<GraphModel>().ToList();
+        foreach (var graph in graphs)
+        {
+            ApplyTheme(graph, themeName);
+        }
+    }
+
+    public GraphTemplate SaveTemplate(GraphModel graph, string name, string category = "General")
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(name);
+        var theme = new GraphTheme(name)
+        {
+            BackgroundColor = graph.BackgroundColor,
+            PlotAreaColor = graph.PlotAreaColor,
+            PlotBorderColor = graph.PlotBorderColor,
+            PlotBorderWidth = graph.PlotBorderWidth,
+            FontFamily = graph.TitleFontFamily,
+            TitleFontSize = graph.TitleFontSize
+        };
+        var template = new GraphTemplate(name, theme) { Category = category };
+        Audit.Append(Environment.UserName, "SaveTemplate", string.Format(CultureInfo.InvariantCulture, "plot.save_template(name='{0}')", name), "");
+        return template;
+    }
+
+    public void ApplyTemplate(GraphModel graph, GraphTemplate template)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(template);
+        var cmd = new ApplyThemeCommand(graph, template.Theme);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "ApplyTemplate", string.Format(CultureInfo.InvariantCulture, "plot.apply_template(name='{0}')", template.Name), "");
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P3-08 Publication themes and graph templates**:
+  - `src/Pf.Plot`: Built `GraphTheme` with 10 standard journal presets: `Clean` (default), `Nature` (8 pt Arial, unboxed, inside ticks, Nature palette), `Science` (framed box, opposite mirrored ticks, Science palette), `IEEE` (Times New Roman, boxed, IEEE palette), `ACS` (Helvetica, bold clarity), `APS` (Physical Review, Times, inside ticks, dashed monochrome styles), `Presentation` (large bold typography, high contrast for lecture halls), `Dark` (dark canvas/plot area with neon/pastel series), `ColorblindSafe` (Okabe-Ito/Wong palette with distinct marker shapes and line styles), and `GrayscalePrint` (pure black & white with distinct dash patterns).
+  - `src/Pf.Plot`: Implemented `GraphTemplate` capturing full theme styling with metadata (name, description, category, thumbnail) to save and re-apply across graphs.
+  - `src/Pf.Plot`: Created `ApplyThemeCommand` with undo/redo and Repeat Last Action (`IRepeatableCommand`).
+  - `src/Pf.Api`: Added session methods `ApplyTheme`, `ApplyThemeToAll`, `SaveTemplate`, and `ApplyTemplate` with cryptographic audit tracking.
+  - `tests/Unit/Pf.UnitTests/ThemesAndTemplatesTests.cs`: Added 8 comprehensive unit tests covering all 10 presets, typography and axis framing verification, Okabe-Ito colorblind accessibility, grayscale patterns, template save/apply, command undo/redo/repeat, and API parity audit log verification.
 - [x] **P3-07 Publication Annotations and Windows Ink pen support**:
   - `src/Pf.Plot`: Built extensible `Annotations` model (`AnnotationBase`) supporting data coordinates (`DataCoordinates`), normalized page coordinates (`NormalizedCoordinates`), and absolute screen pixel coordinates.
   - `src/Pf.Plot`: Implemented `TextAnnotation` (with rich text & math, background box, border, padding, and rotation), `ArrowAnnotation` (single and double-headed with customizable head geometry and dash patterns), and `ShapeAnnotation` (rectangles and ellipses with alpha fills).
