@@ -18,4 +18,8 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Pf.Render\Pf.Render.csproj" />
+  </ItemGroup>
+
 </Project>

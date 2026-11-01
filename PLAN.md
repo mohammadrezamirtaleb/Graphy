@@ -200,7 +200,7 @@ Legend: `[ ]` todo. Each task: deliverable + **Acceptance**. Order matters.
 Goal: kill the biggest risks before committing.
 - [x] **P0-01 Verify versions/licenses:** .NET SDK, SkiaSharp (+HarfBuzzSharp), AvalonDock (or fork), Apache.Arrow, Parquet.Net, PureHDF, MathNet.Numerics, Vortice. Record exact versions + licenses in `docs/decisions/0001-dependencies.md`.
 - [x] **P0-02 Rendering spike:** one `Scene` → (a) WPF screen, (b) PNG, (c) PDF, (d) SVG using Skia. *Acceptance:* PNG vs rasterized-SVG SSIM ≥ 0.995; PDF text is selectable.
-- [ ] **P0-03 Large-data spike:** 1M and 10M-point scatter/line with M4 decimation; pan/zoom. *Acceptance:* record fps on a mid-range laptop and a desktop GPU; choose CPU-tiled vs GPU path (ADR).
+- [x] **P0-03 Large-data spike:** 1M and 10M-point scatter/line with M4 decimation; pan/zoom. *Acceptance:* record fps on a mid-range laptop and a desktop GPU; choose CPU-tiled vs GPU path (ADR).
 - [ ] **P0-04 Grid spike:** custom virtualized grid over 5M × 20 doubles. *Acceptance:* sustained scroll ≥ 60 fps; memory < 1.5 GB.
 - [ ] **P0-05 Storage spike:** memory-mapped Arrow column store + mirror-column view; GC pause measurement. *Acceptance:* no gen-2 GCs during scroll/plot interactions; 1 GB file opens lazily < 5 s.
 - [ ] **P0-06 UI framework spike:** same panel layout in WPF (and WinUI 3 as control experiment). Record findings; confirm WPF.
