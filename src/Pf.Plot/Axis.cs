@@ -53,6 +53,8 @@ public class Axis
     public TickFormatter Formatter { get; } = new();
     public int TargetTickCount { get; set; } = 6;
 
+    public AxisLinkage? Linkage { get; set; }
+
     public Axis(AxisPosition position, IScale scale)
     {
         Position = position;

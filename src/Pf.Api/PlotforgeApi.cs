@@ -30,6 +30,16 @@ public sealed class PlotforgeSession
         Audit.Append(Environment.UserName, "ProjectCreated", $"Session created for '{projectName}'", "GENESIS");
     }
 
+    public Worksheet CreateWorksheet(string name = "Sheet1")
+    {
+        var sheet = new Worksheet(name);
+        var wb = new Workbook(name);
+        wb.AddSheet(sheet);
+        Project.RootFolder.AddItem(wb);
+        Audit.Append(Environment.UserName, "CreateWorksheet", $"CreateWorksheet('{name}')", "");
+        return sheet;
+    }
+
     public PlotforgeSession(Project existingProject)
     {
         ArgumentNullException.ThrowIfNull(existingProject);
@@ -498,6 +508,89 @@ public sealed class PlotforgeSession
         var cmd = new SetObjectPropertyCommand(target, propertyName, newValue);
         Commands.Execute(cmd);
         Audit.Append(Environment.UserName, "SetObjectProperty", cmd.ToScript(), "");
+    }
+
+    public GraphLayer AddLayer(GraphModel graph, GraphLayer layer)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(layer);
+        var cmd = new AddLayerCommand(graph, layer);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "AddLayer", cmd.ToScript(), "");
+        return layer;
+    }
+
+    public void RemoveLayer(GraphModel graph, GraphLayer layer)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(layer);
+        var cmd = new RemoveLayerCommand(graph, layer);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "RemoveLayer", cmd.ToScript(), "");
+    }
+
+    public GraphModel CreateDualYPlot(Worksheet sheet, IColumn xCol, IColumn y1Col, IColumn y2Col, string title = "Dual Y Plot")
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentNullException.ThrowIfNull(xCol);
+        ArgumentNullException.ThrowIfNull(y1Col);
+        ArgumentNullException.ThrowIfNull(y2Col);
+
+        var graph = new GraphModel(title) { Title = title };
+        Project.RootFolder.AddItem(graph);
+
+        // Layer 1 (Left Y)
+        var s1 = new LineSeries
+        {
+            Name = !string.IsNullOrEmpty(y1Col.LongName) ? y1Col.LongName : y1Col.Name,
+            XColumn = xCol,
+            YColumn = y1Col,
+            Color = SKColors.SteelBlue,
+            StrokeWidth = 2f
+        };
+        graph.AddSeries(s1);
+
+        // Layer 2 (Right Y)
+        string y2Title = !string.IsNullOrEmpty(y2Col.LongName) ? y2Col.LongName : y2Col.Name;
+        var layer2 = graph.CreateDualYLayer(y2Title);
+        var s2 = new LineSeries
+        {
+            Name = y2Title,
+            XColumn = xCol,
+            YColumn = y2Col,
+            Color = SKColors.Crimson,
+            StrokeWidth = 2f
+        };
+        layer2.AddSeries(s2);
+
+        graph.AutoFitBounds();
+        Audit.Append(Environment.UserName, "CreateDualYPlot", $"CreateDualYPlot('{sheet.Name}', '{xCol.Name}', '{y1Col.Name}', '{y2Col.Name}');", "");
+        return graph;
+    }
+
+    public GraphLayer CreateInset(GraphModel graph, float leftNorm, float topNorm, float widthNorm, float heightNorm, string name = "Inset")
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var bounds = new SKRect(leftNorm, topNorm, leftNorm + widthNorm, topNorm + heightNorm);
+        var insetLayer = graph.CreateInsetLayer(bounds, name);
+        Audit.Append(Environment.UserName, "CreateInset", $"CreateInset('{graph.Name}', [{leftNorm:F2}, {topNorm:F2}, {widthNorm:F2}, {heightNorm:F2}]);", "");
+        return insetLayer;
+    }
+
+    public void LinkAxes(Axis slaveAxis, Axis masterAxis, AxisLinkMode mode, double offset = 0, Func<double, double>? forward = null, Func<double, double>? inverse = null)
+    {
+        ArgumentNullException.ThrowIfNull(slaveAxis);
+        ArgumentNullException.ThrowIfNull(masterAxis);
+        var linkage = mode switch
+        {
+            AxisLinkMode.Identical => AxisLinkage.CreateIdentical(masterAxis),
+            AxisLinkMode.Offset => AxisLinkage.CreateOffset(masterAxis, offset),
+            AxisLinkMode.Formula => AxisLinkage.CreateFormula(masterAxis, forward ?? (x => x), inverse),
+            _ => null
+        };
+        var cmd = new LinkAxesCommand(slaveAxis, linkage);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "LinkAxes", cmd.ToScript(), "");
     }
 
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();

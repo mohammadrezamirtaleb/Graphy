@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P3-02 Multi-layer graphs: dual axes, linked axes, and insets**:
+  - `src/Pf.Plot`: Built `GraphLayer` encapsulating independent bottom, left, top, and right axes, plot series collections, legend, normalized bounds, and coordinate transform rendering.
+  - `src/Pf.Plot`: Implemented `AxisLinkage` supporting `Identical`, `Offset`, and `Formula` modes (e.g. Celsius to Kelvin, wavelength to photon energy) with automatic synchronization on viewport zoom, pan, and rescale.
+  - `src/Pf.Plot`: Refactored `GraphModel` to support multiple layers (`Layers` collection) with backward-compatible transparent routing to `PrimaryLayer`. Added `CreateDualYLayer` (shared X, right Y2 axis) and `CreateInsetLayer` (normalized bounding boxes with background and border).
+  - `src/Pf.Plot`: Added `AddLayerCommand`, `RemoveLayerCommand`, and `LinkAxesCommand` supporting undo/redo and Repeat Last Action (`IRepeatableCommand`).
+  - `src/Pf.Api`: Added session methods `AddLayer`, `RemoveLayer`, `CreateDualYPlot`, `CreateInset`, and `LinkAxes` with full cryptographic audit logging.
+  - `tests/Unit/Pf.UnitTests/MultiLayerGraphTests.cs`: Added 7 comprehensive unit tests verifying dual-Y rendering with independent scales, axis linkage modes (Identical, Offset, Formula), inset positioning and clipping, command undo/redo/repeat, and end-to-end API session workflows.
 - [x] **P3-01 Schema-driven Graph Inspector, element dialogs, and Format Painter**:
   - `src/Pf.Plot`: Created `SetObjectPropertyCommand : IRepeatableCommand` providing typed property modification with merge consolidation (drag/typing), complete undo/redo restoration, and Repeat Last Action duplication across elements.
   - `src/Pf.Plot`: Built `FormatPainter` and `ApplyFormatCommand` capturing visual style snapshots across series, axes, legends, and canvases to copy and paste styling across any plot element with undo/redo.
