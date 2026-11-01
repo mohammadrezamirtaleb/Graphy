@@ -11,6 +11,13 @@ using SkiaSharp;
 
 namespace Pf.Api;
 
+public enum SampleProjectType
+{
+    Spectroscopy,
+    SensorKinetics,
+    DoseResponse
+}
+
 public sealed class PlotforgeSession
 {
     public Project Project { get; private set; }
@@ -452,6 +459,20 @@ public sealed class PlotforgeSession
             Audit.Append(Environment.UserName, "RepeatLastAction", cmd.ToScript(), "");
         }
         return cmd;
+    }
+
+    public Project LoadSampleProject(SampleProjectType type)
+    {
+        Project sample = type switch
+        {
+            SampleProjectType.Spectroscopy => SampleProjects.CreateSpectroscopySample(),
+            SampleProjectType.SensorKinetics => SampleProjects.CreateSensorKineticsSample(),
+            SampleProjectType.DoseResponse => SampleProjects.CreateDoseResponseSample(),
+            _ => throw new ArgumentOutOfRangeException(nameof(type))
+        };
+        Project = sample;
+        Audit.Append(Environment.UserName, "LoadSampleProject", $"SampleProjects.Load({type});", "");
+        return sample;
     }
 
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();

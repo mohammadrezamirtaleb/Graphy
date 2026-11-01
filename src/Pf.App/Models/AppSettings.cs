@@ -11,6 +11,7 @@ public class AppSettings
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     public string Theme { get; set; } = "Dark";
+    public bool ShowFirstRunTour { get; set; } = true;
     public Collection<string> RecentFiles { get; } = [];
     public string? WindowLayoutXml { get; set; }
 

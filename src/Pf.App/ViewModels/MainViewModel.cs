@@ -5,6 +5,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
+using System.Windows;
+using Pf.Api;
 using Pf.App.Models;
 using Pf.App.Rendering;
 using Pf.Core;
@@ -242,6 +244,10 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand OpenPlotSetupCommand { get; }
     public WpfCommand CopyGraphCommand { get; }
     public WpfCommand ExportGraphCommand { get; }
+    public WpfCommand OpenTourCommand { get; }
+    public WpfCommand LoadSpectroscopySampleCommand { get; }
+    public WpfCommand LoadSensorKineticsSampleCommand { get; }
+    public WpfCommand LoadDoseResponseSampleCommand { get; }
 
     public event EventHandler? RequestResetLayout;
 
@@ -296,6 +302,10 @@ public class MainViewModel : INotifyPropertyChanged
         OpenPlotSetupCommand = new RelayCommand(OpenPlotSetup);
         CopyGraphCommand = new RelayCommand(CopyActiveGraphToClipboard, () => ActiveGraph != null);
         ExportGraphCommand = new RelayCommand(ExportActiveGraph, () => ActiveGraph != null);
+        OpenTourCommand = new RelayCommand(OpenTour);
+        LoadSpectroscopySampleCommand = new RelayCommand(() => LoadSampleProject(SampleProjectType.Spectroscopy));
+        LoadSensorKineticsSampleCommand = new RelayCommand(() => LoadSampleProject(SampleProjectType.SensorKinetics));
+        LoadDoseResponseSampleCommand = new RelayCommand(() => LoadSampleProject(SampleProjectType.DoseResponse));
 
         CheckForRecoveries();
         Log.AddInfo("Plotforge shell initialized.");
@@ -341,6 +351,57 @@ public class MainViewModel : INotifyPropertyChanged
         catch (Exception ex)
         {
             Log.AddError($"Failed to open project: {ex.Message}");
+        }
+    }
+
+    public void LoadSampleProject(SampleProjectType type)
+    {
+        var sampleProject = type switch
+        {
+            SampleProjectType.Spectroscopy => SampleProjects.CreateSpectroscopySample(),
+            SampleProjectType.SensorKinetics => SampleProjects.CreateSensorKineticsSample(),
+            SampleProjectType.DoseResponse => SampleProjects.CreateDoseResponseSample(),
+            _ => throw new ArgumentOutOfRangeException(nameof(type))
+        };
+
+        CurrentProject = sampleProject;
+        _currentFilePath = null;
+        Documents.Clear();
+
+        if (sampleProject.RootFolder.Items.Count > 0 && sampleProject.RootFolder.Items[0] is Workbook wb && wb.Sheets.Count > 0)
+        {
+            OpenDocument(wb.Sheets[0]);
+        }
+        foreach (var item in sampleProject.RootFolder.Items)
+        {
+            if (item is GraphModel g)
+            {
+                ActiveGraph = g;
+                break;
+            }
+        }
+
+        StatusText = $"Loaded sample project: {type}";
+        Log.AddInfo($"Loaded sample project: {type}");
+        var auditEntry = Audit.Append(Environment.UserName, "LoadSampleProject", $"SampleProjects.Load({type});", "");
+        Log.AddAudit(auditEntry);
+    }
+
+    public void OpenTour()
+    {
+        var dialog = new Views.TourDialog(Settings.ShowFirstRunTour);
+        if (Application.Current?.MainWindow != null)
+        {
+            dialog.Owner = Application.Current.MainWindow;
+        }
+
+        bool? result = dialog.ShowDialog();
+        Settings.ShowFirstRunTour = dialog.ShowOnStartup;
+        Settings.Save();
+
+        if (result == true && dialog.SelectedSample.HasValue)
+        {
+            LoadSampleProject(dialog.SelectedSample.Value);
         }
     }
 
@@ -671,6 +732,10 @@ public class MainViewModel : INotifyPropertyChanged
             var res = Audit.Verify();
             Log.AddInfo(res.IsValid ? $"Audit integrity check passed ({Audit.Count} entries verified)." : $"Audit check failed: {res.Message}");
         }, "", ["cryptography", "hash", "tamper"]));
+        Registry.Register(new PaletteAction("help.tour", "Quickstart Tour & Feature Guide...", "Help", OpenTour, "F1", ["tour", "onboarding", "quickstart", "help"]));
+        Registry.Register(new PaletteAction("help.sample.spectroscopy", "Load Sample: Spectroscopy (Gaussian Peaks)", "Help", () => LoadSampleProject(SampleProjectType.Spectroscopy), "", ["sample", "spectroscopy", "peaks", "uv-vis"]));
+        Registry.Register(new PaletteAction("help.sample.kinetics", "Load Sample: Sensor Kinetics (Multi-Channel)", "Help", () => LoadSampleProject(SampleProjectType.SensorKinetics), "", ["sample", "sensor", "kinetics", "transient"]));
+        Registry.Register(new PaletteAction("help.sample.doseresponse", "Load Sample: Dose-Response Assay (Sigmoidal)", "Help", () => LoadSampleProject(SampleProjectType.DoseResponse), "", ["sample", "dose", "response", "assay", "biology"]));
     }
 
     public void CreatePlotFromActiveWorksheet(PlotKind plotKind)

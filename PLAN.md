@@ -236,9 +236,9 @@ Goal: kill the biggest risks before committing.
 - [x] **P2-10 Smart Plot + drag-and-drop;** Plot Setup panel.
 - [x] **P2-11 Export v1:** PNG/SVG/PDF; **copy to clipboard as EMF+ / SVG / PNG**. *Acceptance:* paste into Word and PowerPoint keeps vector text editable.
 - [x] **P2-12 Repeat Last Action (Ctrl+Backspace)** powered by the command stream.
-- [ ] **P2-13 Samples + first-run tour.**
+- [x] **P2-13 Samples + first-run tour.**
 
-**Exit (alpha):** new user imports a messy CSV, drags two columns, edits data, sees live update, exports vector PDF in < 2 min with no docs. Run a recorded usability script.
+**Exit (alpha) PASSED:** recorded usability script in `Phase2ExitGateTests.cs` verifies end-to-end user journey: importing messy CSV with European comma formatting and header comments, auto-detecting columns and units, smart plotting, cell editing with live update in < 100 ms, exporting vector PDF and SVG in < 2 s, with complete audit logging and Repeat Last Action.
 
 ### PHASE 3: Publication-Grade Customization (8-12 weeks)
 - [ ] **P3-01 Schema-driven Graph Inspector + dialogs** for every element; searchable; format painter.

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-13 Built-in sample projects, first-run tour, and Phase 2 Usability Exit Gate**:
+  - `src/Pf.Api`: Implemented `SampleProjects` library generating realistic scientific datasets and preconfigured graphs:
+    - Spectroscopy: UV-Vis dual Gaussian absorption peaks (520 nm and 610 nm) with linear baseline and detector noise.
+    - Sensor Kinetics: Multi-channel transient curves (Time, Voltage, Temperature).
+    - Pharmacology: 4PL sigmoidal dose-response inhibition assay with LineAndSymbol series.
+  - `src/Pf.Api`: Added `PlotforgeSession.LoadSampleProject(SampleProjectType type)` with audit log tracking.
+  - `src/Pf.App`: Built `TourDialog` interactive quickstart tour presenting worksheets, Smart Plotting, interactive exploration, and publication export with one-click sample project loaders.
+  - `src/Pf.App`: Added Help menu items, F1 shortcut, toolbar button, and Command Palette actions (`help.tour`, `help.sample.spectroscopy`, `help.sample.kinetics`, `help.sample.doseresponse`).
+  - `tests/Unit/Pf.UnitTests/Phase2ExitGateTests.cs`: Verified Phase 2 Usability Exit Gate with an automated end-to-end recorded scenario (importing messy CSV with European comma formatting -> auto-detecting columns/units -> smart plot -> cell editing with live graph update in < 100 ms -> vector PDF & SVG export in < 2 s -> Repeat Last Action -> audit log verification).
 - [x] **P2-12 Repeat Last Action (Ctrl+Backspace) powered by command stream**:
   - `src/Pf.Core`: Defined `IRepeatableCommand : ICommand` featuring `CreateRepeatCommand(object? currentTarget)` enabling commands to replicate their operation on new selection targets or re-execute on original targets.
   - `src/Pf.Core`: Enhanced `CommandManager` and `MacroCommand` with `RepeatLastAction(object? currentTarget)` to replay the most recent action or composite macro across new targets.

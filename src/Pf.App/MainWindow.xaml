@@ -22,6 +22,7 @@
         <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding UndoCommand}" />
         <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding RedoCommand}" />
         <KeyBinding Key="Back" Modifiers="Ctrl" Command="{Binding RepeatLastActionCommand}" />
+        <KeyBinding Key="F1" Command="{Binding OpenTourCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
@@ -93,6 +94,14 @@
                 <MenuItem Header="_Export Graph Figure..." Command="{Binding ExportGraphCommand}" InputGestureText="Ctrl+E" />
             </MenuItem>
             <MenuItem Header="_Help">
+                <MenuItem Header="_Quickstart Tour &amp; Samples..." Command="{Binding OpenTourCommand}" InputGestureText="F1" />
+                <Separator Background="#3E3E42" />
+                <MenuItem Header="_Sample Projects">
+                    <MenuItem Header="_Spectroscopy (Gaussian Peaks)" Command="{Binding LoadSpectroscopySampleCommand}" />
+                    <MenuItem Header="Sensor _Kinetics (Multi-Channel)" Command="{Binding LoadSensorKineticsSampleCommand}" />
+                    <MenuItem Header="_Dose-Response (Pharmacology Assay)" Command="{Binding LoadDoseResponseSampleCommand}" />
+                </MenuItem>
+                <Separator Background="#3E3E42" />
                 <MenuItem Header="_About Plotforge" Click="OnAbout_Click" />
             </MenuItem>
         </Menu>
