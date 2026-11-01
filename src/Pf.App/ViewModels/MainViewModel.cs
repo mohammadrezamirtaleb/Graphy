@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Pf.App.Models;
@@ -103,6 +104,8 @@ public class MainViewModel : INotifyPropertyChanged
     }
 
     private GraphModel? _activeGraph;
+    private GraphInteractionController? _activeGraphInteraction;
+    private string _statusCoordinatesText = string.Empty;
 
     public GraphModel? ActiveGraph
     {
@@ -112,10 +115,64 @@ public class MainViewModel : INotifyPropertyChanged
             if (_activeGraph != value)
             {
                 _activeGraph = value;
+                if (_activeGraph != null)
+                {
+                    ActiveGraphInteraction = new GraphInteractionController(_activeGraph, Commands);
+                }
+                else
+                {
+                    ActiveGraphInteraction = null;
+                }
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(ActiveGraphScene));
                 OnPropertyChanged(nameof(HasActiveGraph));
             }
+        }
+    }
+
+    public GraphInteractionController? ActiveGraphInteraction
+    {
+        get => _activeGraphInteraction;
+        private set
+        {
+            if (_activeGraphInteraction != value)
+            {
+                if (_activeGraphInteraction != null)
+                {
+                    _activeGraphInteraction.CursorCoordinatesChanged -= OnCursorCoordinatesChanged;
+                    _activeGraphInteraction.ActiveHitChanged -= OnActiveHitChanged;
+                }
+                _activeGraphInteraction = value;
+                if (_activeGraphInteraction != null)
+                {
+                    _activeGraphInteraction.CursorCoordinatesChanged += OnCursorCoordinatesChanged;
+                    _activeGraphInteraction.ActiveHitChanged += OnActiveHitChanged;
+                }
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public string StatusCoordinatesText
+    {
+        get => _statusCoordinatesText;
+        set { _statusCoordinatesText = value; OnPropertyChanged(); }
+    }
+
+    private void OnCursorCoordinatesChanged(object? sender, CursorCoordinatesChangedEventArgs e)
+    {
+        StatusCoordinatesText = string.Format(CultureInfo.InvariantCulture, "X: {0:G6}  Y: {1:G6}", e.X, e.Y);
+    }
+
+    private void OnActiveHitChanged(object? sender, ActiveHitChangedEventArgs e)
+    {
+        if (e.Hit.HasValue)
+        {
+            var hit = e.Hit.Value;
+            StatusCoordinatesText = string.Format(
+                CultureInfo.InvariantCulture,
+                "[{0}] pt #{1}: X={2:G6}, Y={3:G6}",
+                hit.Series.Name, hit.Index + 1, hit.DataX, hit.DataY);
         }
     }
 
@@ -173,6 +230,13 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand ResetLayoutCommand { get; }
     public WpfCommand ToggleThemeCommand { get; }
     public WpfCommand OpenPaletteCommand { get; }
+    public WpfCommand SelectToolCommand { get; }
+    public WpfCommand ZoomToolCommand { get; }
+    public WpfCommand PanToolCommand { get; }
+    public WpfCommand DataReaderToolCommand { get; }
+    public WpfCommand ScreenReaderToolCommand { get; }
+    public WpfCommand DataSelectorToolCommand { get; }
+    public WpfCommand ResetZoomCommand { get; }
 
     public event EventHandler? RequestResetLayout;
 
@@ -216,6 +280,13 @@ public class MainViewModel : INotifyPropertyChanged
         RedoCommand = new RelayCommand(Redo, () => Commands.CanRedo);
         ResetLayoutCommand = new RelayCommand(ResetLayout);
         ToggleThemeCommand = new RelayCommand(ToggleTheme);
+        SelectToolCommand = new RelayCommand(() => SetPlotTool(GraphToolMode.Select));
+        ZoomToolCommand = new RelayCommand(() => SetPlotTool(GraphToolMode.ZoomRect));
+        PanToolCommand = new RelayCommand(() => SetPlotTool(GraphToolMode.Pan));
+        DataReaderToolCommand = new RelayCommand(() => SetPlotTool(GraphToolMode.DataReader));
+        ScreenReaderToolCommand = new RelayCommand(() => SetPlotTool(GraphToolMode.ScreenReader));
+        DataSelectorToolCommand = new RelayCommand(() => SetPlotTool(GraphToolMode.DataSelector));
+        ResetZoomCommand = new RelayCommand(ResetPlotZoom);
 
         CheckForRecoveries();
         Log.AddInfo("Plotforge shell initialized.");
@@ -523,6 +594,13 @@ public class MainViewModel : INotifyPropertyChanged
         Registry.Register(new PaletteAction("plot.line", "New 2D Line Plot", "Plot", () => CreatePlotFromActiveWorksheet(PlotKind.Line), "", ["graph", "curve", "series"]));
         Registry.Register(new PaletteAction("plot.scatter", "New 2D Scatter Plot", "Plot", () => CreatePlotFromActiveWorksheet(PlotKind.Scatter), "", ["points", "xy", "markers"]));
         Registry.Register(new PaletteAction("plot.bar", "New Column / Bar Chart", "Plot", () => CreatePlotFromActiveWorksheet(PlotKind.Bar), "", ["histogram", "bars"]));
+        Registry.Register(new PaletteAction("plot.tool.select", "Plot Tool: Select", "Plot", () => SetPlotTool(GraphToolMode.Select), "Ctrl+1", ["pointer", "arrow"]));
+        Registry.Register(new PaletteAction("plot.tool.zoom", "Plot Tool: Zoom Rectangle", "Plot", () => SetPlotTool(GraphToolMode.ZoomRect), "Ctrl+2", ["magnifier", "box"]));
+        Registry.Register(new PaletteAction("plot.tool.pan", "Plot Tool: Pan", "Plot", () => SetPlotTool(GraphToolMode.Pan), "Ctrl+3", ["hand", "drag"]));
+        Registry.Register(new PaletteAction("plot.tool.datareader", "Plot Tool: Data Reader", "Plot", () => SetPlotTool(GraphToolMode.DataReader), "Ctrl+4", ["point", "probe", "cursor"]));
+        Registry.Register(new PaletteAction("plot.tool.screenreader", "Plot Tool: Screen Reader", "Plot", () => SetPlotTool(GraphToolMode.ScreenReader), "Ctrl+5", ["coordinate", "cursor"]));
+        Registry.Register(new PaletteAction("plot.tool.dataselector", "Plot Tool: Data Selector", "Plot", () => SetPlotTool(GraphToolMode.DataSelector), "Ctrl+6", ["select", "points"]));
+        Registry.Register(new PaletteAction("plot.tool.reset", "Plot: Reset View (Auto Fit)", "Plot", ResetPlotZoom, "Ctrl+0", ["home", "fit", "bounds"]));
         Registry.Register(new PaletteAction("analysis.linear_fit", "Linear Fit (y = A + B*x)", "Analysis", () => Log.AddInfo("Command Palette triggered: Linear Fit"), "", ["regression", "trendline"]));
         Registry.Register(new PaletteAction("analysis.nonlinear_fit", "Nonlinear Curve Fit (Auto-Fit Assistant)", "Analysis", () => Log.AddInfo("Command Palette triggered: Nonlinear Fit"), "", ["nlfit", "peak", "gaussian"]));
         Registry.Register(new PaletteAction("analysis.stats", "Descriptive Statistics", "Analysis", () => Log.AddInfo("Command Palette triggered: Descriptive Statistics"), "", ["mean", "stddev", "median"]));
@@ -598,6 +676,25 @@ public class MainViewModel : INotifyPropertyChanged
 
         ActiveGraph = graph;
         Log.AddInfo($"Created {plotKind} plot '{graph.Name}' from worksheet '{ActiveWorksheet.Name}'.");
+    }
+
+    public void SetPlotTool(GraphToolMode mode)
+    {
+        if (ActiveGraphInteraction != null)
+        {
+            ActiveGraphInteraction.ActiveTool = mode;
+            StatusText = $"Active plot tool: {mode}";
+            OnPropertyChanged(nameof(ActiveGraphInteraction));
+        }
+    }
+
+    public void ResetPlotZoom()
+    {
+        if (ActiveGraphInteraction != null)
+        {
+            ActiveGraphInteraction.ResetZoom();
+            StatusText = "Reset plot bounds to auto fit.";
+        }
     }
 
     private static Worksheet? FindFirstWorksheet(Folder folder)

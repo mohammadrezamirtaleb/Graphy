@@ -138,7 +138,29 @@
                                 <controls:WorksheetControl x:Name="SheetViewportControl" Worksheet="{Binding ActiveWorksheet}" />
                             </layout:LayoutDocument>
                             <layout:LayoutDocument Title="Active Graph" ContentId="Doc_ActiveGraph" CanClose="False">
-                                <controls:PlotView x:Name="GraphPlotView" Scene="{Binding ActiveGraphScene}" />
+                                <Grid Background="#1E1E1E">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <!-- Graph Interaction Toolbar -->
+                                    <Border Grid.Row="0" Background="#2D2D30" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="4,2">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Command="{Binding SelectToolCommand}" ToolTip="Select Tool (Ctrl+1)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Pointer" />
+                                            <Button Command="{Binding ZoomToolCommand}" ToolTip="Zoom Rectangle (Ctrl+2)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Zoom" />
+                                            <Button Command="{Binding PanToolCommand}" ToolTip="Pan Tool (Ctrl+3)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Pan" />
+                                            <Separator Background="#555555" Margin="4,2" />
+                                            <Button Command="{Binding DataReaderToolCommand}" ToolTip="Data Reader / Snapping Probe (Ctrl+4)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Data Reader" />
+                                            <Button Command="{Binding ScreenReaderToolCommand}" ToolTip="Screen Reader / Coordinate Cursor (Ctrl+5)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Screen Reader" />
+                                            <Button Command="{Binding DataSelectorToolCommand}" ToolTip="Data Selector (Ctrl+6)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Select Points" />
+                                            <Separator Background="#555555" Margin="4,2" />
+                                            <Button Command="{Binding ResetZoomCommand}" ToolTip="Reset Zoom to Auto Fit (Ctrl+0)" Padding="8,3" Margin="2,0" Background="#007ACC" Foreground="#FFFFFF" BorderThickness="0" FontWeight="SemiBold" Content="Reset View" />
+                                        </StackPanel>
+                                    </Border>
+                                    <controls:PlotView Grid.Row="1" x:Name="GraphPlotView"
+                                                       InteractionController="{Binding ActiveGraphInteraction}"
+                                                       Scene="{Binding ActiveGraphScene}" />
+                                </Grid>
                             </layout:LayoutDocument>
                         </layout:LayoutDocumentPane>
 
@@ -214,7 +236,10 @@
                 <TextBlock Text="{Binding StatusText}" FontWeight="Normal" />
             </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right">
-                <TextBlock Text="Plotforge v0.1.0 (.NET 10 LTS)" Margin="0,0,8,0" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding StatusCoordinatesText}" FontWeight="Medium" Margin="0,0,16,0" Foreground="#FFFFFF" />
+                    <TextBlock Text="Plotforge v0.1.0 (.NET 10 LTS)" Margin="0,0,8,0" />
+                </StackPanel>
             </StatusBarItem>
         </StatusBar>
 

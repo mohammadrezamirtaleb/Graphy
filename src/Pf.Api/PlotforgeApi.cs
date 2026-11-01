@@ -318,6 +318,46 @@ public sealed class PlotforgeSession
         return SkiaRenderer.RenderToPng(scene, scale);
     }
 
+    public void ZoomGraph(GraphModel graph, double minX, double maxX, double minY, double maxY)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var cmd = new ZoomAxesRangeCommand(
+            graph,
+            graph.BottomAxis.Scale.Min, graph.BottomAxis.Scale.Max,
+            graph.LeftAxis.Scale.Min, graph.LeftAxis.Scale.Max,
+            minX, maxX, minY, maxY);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "ZoomGraph", cmd.ToScript(), "");
+    }
+
+    public void PanGraph(GraphModel graph, double deltaX, double deltaY)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var cmd = new ZoomAxesRangeCommand(
+            graph,
+            graph.BottomAxis.Scale.Min, graph.BottomAxis.Scale.Max,
+            graph.LeftAxis.Scale.Min, graph.LeftAxis.Scale.Max,
+            graph.BottomAxis.Scale.Min + deltaX, graph.BottomAxis.Scale.Max + deltaX,
+            graph.LeftAxis.Scale.Min + deltaY, graph.LeftAxis.Scale.Max + deltaY);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "PanGraph", cmd.ToScript(), "");
+    }
+
+    public void ResetGraphZoom(GraphModel graph)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var controller = new GraphInteractionController(graph, Commands);
+        controller.ResetZoom();
+        Audit.Append(Environment.UserName, "ResetGraphZoom", $"graph(\"{graph.Name}\").ResetZoom();", "");
+    }
+
+    public static DataPointHitResult? FindNearestPoint(GraphModel graph, float screenX, float screenY, float maxDistancePixels = 35f)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var controller = new GraphInteractionController(graph);
+        return controller.FindNearestPoint(screenX, screenY, maxDistancePixels);
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()

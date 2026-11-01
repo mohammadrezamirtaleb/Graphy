@@ -43,6 +43,11 @@ public class GraphModel : ProjectObject
     public SKColor? PlotBorderColor { get; set; } = SKColors.Black;
     public float PlotBorderWidth { get; set; } = 1.2f;
 
+    public SKRect LastDataArea { get; internal set; }
+    public CoordinateTransform? LastTransform { get; internal set; }
+    public SceneNode? OverlayNode { get; set; }
+    public double DefaultPaddingPercent { get; set; } = 0.05;
+
     public GraphModel(string name) : base(name)
     {
         BottomAxis = new Axis(AxisPosition.Bottom, new LinearScale(0.0, 10.0));
@@ -70,7 +75,7 @@ public class GraphModel : ProjectObject
         Touch();
     }
 
-    public void AutoFitBounds(double paddingPercent = 0.05)
+    public void AutoFitBounds(double? paddingPercent = null)
     {
         if (Series.Count == 0) return;
 
@@ -91,11 +96,11 @@ public class GraphModel : ProjectObject
 
         if (!hasData) return;
 
-        // Apply padding
-        double padX = (overallMaxX - overallMinX) * paddingPercent;
-        double padY = (overallMaxY - overallMinY) * paddingPercent;
-        if (padX <= 0) padX = 1.0;
-        if (padY <= 0) padY = 1.0;
+        double padPercent = paddingPercent ?? DefaultPaddingPercent;
+        double spanX = overallMaxX - overallMinX;
+        double spanY = overallMaxY - overallMinY;
+        double padX = spanX > 0 ? spanX * padPercent : 1.0;
+        double padY = spanY > 0 ? spanY * padPercent : 1.0;
 
         BottomAxis.Scale.Min = overallMinX - padX;
         BottomAxis.Scale.Max = overallMaxX + padX;
@@ -143,6 +148,8 @@ public class GraphModel : ProjectObject
             BottomAxis, LeftAxis, TopAxis, RightAxis, Legend);
 
         var transform = new CoordinateTransform(dataArea, BottomAxis.Scale, LeftAxis.Scale);
+        LastDataArea = dataArea;
+        LastTransform = transform;
 
         // 2. Plot area background and border
         if (PlotAreaColor.HasValue || (PlotBorderColor.HasValue && PlotBorderWidth > 0))
@@ -194,6 +201,12 @@ public class GraphModel : ProjectObject
         if (Legend.IsVisible && Series.Count > 0)
         {
             scene.Root.AddChild(Legend.GenerateSceneNode([.. Series], dataArea));
+        }
+
+        // 7. Overlay
+        if (OverlayNode != null)
+        {
+            scene.Root.AddChild(OverlayNode);
         }
 
         return scene;

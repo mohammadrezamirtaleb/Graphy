@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-09 Interaction tools: select, zoom, pan, data reader, screen reader, data selector, reset**:
+  - `src/Pf.Plot`: Built `GraphInteractionController` and `GraphToolMode` supporting:
+    - Rubber-band rectangular zoom (`ZoomToRect`) with transparent overlay rendering.
+    - Focus-preserving mouse wheel zoom (`ZoomByFactor`) keeping the cursor point stationary in data coordinates.
+    - Axis-constrained zoom (`ZoomAxis`) restricting zoom scaling to Bottom/Top or Left/Right axes.
+    - 2D panning (`PanByPixels`) preserving axis coordinate spans.
+    - Point-snapping Data Reader probe (`FindNearestPoint`, `StepPoint`) with crosshairs, point highlight ring, and callout badge.
+    - Free-floating Screen Reader cursor displaying live continuous coordinate readings.
+    - Data Selector tool (`SelectPointsInRect`) for subset range selection and point marking.
+    - Zoom/pan undo/redo command execution via `ZoomAxesRangeCommand : ICommand` with full scriptability and audit logging.
+  - `src/Pf.App`: Added interactive toolbar above the graph canvas with buttons for Pointer, Zoom, Pan, Data Reader, Screen Reader, Select Points, and Reset View; wired mouse wheel, drag, and keyboard stepping into `PlotView`; added live cursor coordinate indicator to the main status bar.
+  - `src/Pf.Api`: Added session methods `ZoomGraph`, `PanGraph`, `ResetGraphZoom`, and `FindNearestPoint` with audit log tracking.
+  - `tests/Unit/Pf.UnitTests/GraphInteractionTests.cs`: 11 unit tests verifying zoom rect math, focus invariance, pan shifts, axis constraints, reset zoom restoration, nearest point probe, arrow key stepping, selector enclosure, and command undo/redo.
 - [x] **P2-08 Graph window: title, auto axis titles, legend, grid, tight layout**:
   - `src/Pf.Plot`: Built `Legend` model supporting flexible placement (`TopRight`, `TopLeft`, `BottomRight`, `BottomLeft`, `OutsideRight`), configurable background/border styling, symbol and line preview samples, and dynamic entry binding to active plot series.
   - `src/Pf.Plot`: Implemented `TightLayout` engine computing exact margin bounds for plot title, top/bottom/left/right axis labels and tick text, and legend bounding boxes to prevent visual clipping.
