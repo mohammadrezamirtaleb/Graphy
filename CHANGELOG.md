@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- Connected advertised graph shortcuts and wrapped graph tools in narrow panels.
+- Kept command search open when the selected action becomes unavailable.
+- Added English empty-search guidance and an accessible command-search name.
+
 ### Added
 - [x] **Phase 3 Exit Gate: 4-Panel Publication Journal Figure Golden Test**:
   - `tests/Unit/Pf.UnitTests/Phase3ExitGateTests.cs`: Verified end-to-end recreation of a 4-panel publication figure ((a) Dual-axis Absorbance vs Temperature, (b) Main spectrum with zoomed peak inset, (c) Error bars with translucent confidence band area fill, (d) Rich text math labels with curly brace, scale bar, and arrow annotations).

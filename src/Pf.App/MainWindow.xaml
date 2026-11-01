@@ -9,7 +9,8 @@
         xmlns:controls="clr-namespace:Pf.App.Controls"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}"
-        Height="768" Width="1200"
+        Height="768" Width="1200" MinHeight="600" MinWidth="960"
+        FontFamily="Segoe UI" FontSize="13"
         WindowStartupLocation="CenterScreen"
         Background="#1E1E1E" Foreground="#ECECEC">
 
@@ -24,6 +25,10 @@
         <KeyBinding Key="Back" Modifiers="Ctrl" Command="{Binding RepeatLastActionCommand}" />
         <KeyBinding Key="F1" Command="{Binding OpenTourCommand}" />
         <KeyBinding Key="G" Modifiers="Ctrl" Command="{Binding OpenElementPropertiesCommand}" />
+        <KeyBinding Key="M" Modifiers="Ctrl+Shift" Command="{Binding OpenMultiPanelLayoutCommand}" />
+        <KeyBinding Key="P" Modifiers="Ctrl+Shift" Command="{Binding OpenPlotSetupCommand}" />
+        <KeyBinding Key="C" Modifiers="Ctrl+Shift" Command="{Binding CopyGraphCommand}" />
+        <KeyBinding Key="E" Modifiers="Ctrl" Command="{Binding ExportGraphCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
@@ -172,7 +177,7 @@
                                     </Grid.RowDefinitions>
                                     <!-- Graph Interaction Toolbar -->
                                     <Border Grid.Row="0" Background="#2D2D30" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="4,2">
-                                        <StackPanel Orientation="Horizontal">
+                                        <WrapPanel>
                                             <Button Command="{Binding SelectToolCommand}" ToolTip="Select Tool (Ctrl+1)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Pointer" />
                                             <Button Command="{Binding ZoomToolCommand}" ToolTip="Zoom Rectangle (Ctrl+2)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Zoom" />
                                             <Button Command="{Binding PanToolCommand}" ToolTip="Pan Tool (Ctrl+3)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Pan" />
@@ -187,11 +192,21 @@
                                             <Button Command="{Binding ExportGraphCommand}" ToolTip="Export Graph Figure to File (PNG/SVG/PDF) (Ctrl+E)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Export..." />
                                             <Separator Background="#555555" Margin="4,2" />
                                             <Button Command="{Binding OpenMultiPanelLayoutCommand}" ToolTip="Arrange Multi-Panel Figure Layout (Ctrl+Shift+M)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Multi-Panel..." />
-                                        </StackPanel>
+                                        </WrapPanel>
                                     </Border>
                                     <controls:PlotView Grid.Row="1" x:Name="GraphPlotView"
                                                        InteractionController="{Binding ActiveGraphInteraction}"
-                                                       Scene="{Binding ActiveGraphScene}" />
+                                                       Scene="{Binding ActiveGraphScene}">
+                                        <controls:PlotView.InputBindings>
+                                            <KeyBinding Key="D1" Modifiers="Ctrl" Command="{Binding SelectToolCommand}" />
+                                            <KeyBinding Key="D2" Modifiers="Ctrl" Command="{Binding ZoomToolCommand}" />
+                                            <KeyBinding Key="D3" Modifiers="Ctrl" Command="{Binding PanToolCommand}" />
+                                            <KeyBinding Key="D4" Modifiers="Ctrl" Command="{Binding DataReaderToolCommand}" />
+                                            <KeyBinding Key="D5" Modifiers="Ctrl" Command="{Binding ScreenReaderToolCommand}" />
+                                            <KeyBinding Key="D6" Modifiers="Ctrl" Command="{Binding DataSelectorToolCommand}" />
+                                            <KeyBinding Key="D0" Modifiers="Ctrl" Command="{Binding ResetZoomCommand}" />
+                                        </controls:PlotView.InputBindings>
+                                    </controls:PlotView>
                                 </Grid>
                             </layout:LayoutDocument>
                         </layout:LayoutDocumentPane>
@@ -321,6 +336,8 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="🔍" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#888888" />
                             <TextBox x:Name="PaletteSearchBox" Grid.Column="1"
+                                     AutomationProperties.Name="Search commands"
+                                     ToolTip="Search by action, tool, or keyword"
                                      Text="{Binding Palette.SearchText, UpdateSourceTrigger=PropertyChanged}"
                                      Background="Transparent" Foreground="#FFFFFF" BorderThickness="0" FontSize="15"
                                      PreviewKeyDown="OnPaletteSearchBox_PreviewKeyDown" />
@@ -352,6 +369,21 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
+                    <TextBlock Grid.Row="1" Text="No matching commands. Try a different keyword."
+                               Foreground="#DCDCDC" Margin="16,24" TextWrapping="Wrap"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Palette.FilteredActions.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
 
                     <!-- Footer hint -->
                     <Border Grid.Row="2" Background="#2D2D30" Padding="8,4" BorderBrush="#3E3E42" BorderThickness="0,1,0,0">

@@ -8,6 +8,45 @@ namespace Pf.UiTests;
 public class CommandPaletteTests
 {
     [Fact]
+    public void ExecuteSelected_WhenActionBecomesUnavailable_KeepsPaletteOpen()
+    {
+        var registry = new ActionRegistry();
+        bool available = true;
+        bool ran = false;
+        registry.Register(new PaletteAction("save", "Save", "File", () => ran = true,
+            canExecuteFunc: () => available));
+        var palette = new CommandPaletteViewModel(registry);
+        palette.OpenCommand.Execute(null);
+
+        available = false;
+        palette.ExecuteSelected();
+
+        Assert.False(ran);
+        Assert.True(palette.IsOpen);
+    }
+
+    [Fact]
+    public void SearchWithoutMatches_ClearsSelectionAndRecovers()
+    {
+        var registry = new ActionRegistry();
+        registry.Register(new PaletteAction("save", "Save Project", "File", () => { }));
+        var palette = new CommandPaletteViewModel(registry);
+        palette.OpenCommand.Execute(null);
+
+        palette.SearchText = "no-such-command";
+        palette.MoveNext();
+        palette.MovePrevious();
+        palette.ExecuteSelected();
+
+        Assert.Empty(palette.FilteredActions);
+        Assert.Null(palette.SelectedAction);
+        Assert.True(palette.IsOpen);
+
+        palette.SearchText = "save";
+        Assert.Equal("save", palette.SelectedAction?.Id);
+    }
+
+    [Fact]
     public void CommandPaletteViewModel_OpenAndClose_ControlsVisibility()
     {
         var registry = new ActionRegistry();

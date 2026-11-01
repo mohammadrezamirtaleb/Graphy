@@ -104,7 +104,7 @@ public class CommandPaletteViewModel : INotifyPropertyChanged
 
     public void ExecuteSelected()
     {
-        if (SelectedAction != null)
+        if (SelectedAction != null && SelectedAction.CanExecute && FilteredActions.Contains(SelectedAction))
         {
             var action = SelectedAction;
             IsOpen = false;
