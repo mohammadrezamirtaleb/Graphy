@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P3-11 Font strategy: bundled open fonts and outline embedding for PDF/SVG**:
+  - `src/Pf.Render`: Implemented `PublicationFonts` registry covering standard open scientific fonts (`Inter`, `Liberation Sans`, `Liberation Serif`, `STIX Two Math`) with intelligent fallback alias matching (mapping Arial/Helvetica -> Liberation Sans, Times -> Liberation Serif, STIX -> STIX Two Math) and custom font stream/byte registration.
+  - `src/Pf.Render`: Integrated `PublicationFonts.ResolveTypeface` into `TextLayout.GetTypeface` for seamless font resolution across all text nodes and layouts.
+  - `src/Pf.Render`: Built `RichTextLayout.GenerateOutlinePath` and `RenderOutlines` converting text glyphs into vector bezier curves (`SKPath`) via `SKFont.GetGlyphs`, `GetGlyphPositions`, and `GetGlyphPath`.
+  - `src/Pf.Render`: Added `RenderAsOutlines` to `TextNode` and outline mode traversal to `SkiaRenderer.RenderToPdf` and `RenderToSvg`, ensuring 100% vector text outline export with zero font substitution at publisher presses.
+  - `src/Pf.Api`: Added session methods `ExportGraph`, `AvailablePublicationFonts`, and `RegisterPublicationFont` with cryptographic audit logging.
+  - `tests/Unit/Pf.UnitTests/FontStrategyTests.cs`: Added 6 unit tests verifying standard publication families, alias fallback resolution, outline path generation, SVG `<path>` vs `<text>` outline embedding, PDF generation, and audit logging.
 - [x] **P3-10 Color system: perceptual palettes, colormap editor, and colorblind simulation toggle**:
   - `src/Pf.Plot`: Built `ColorblindSimulator` implementing physiological LMS simulation color matrices (Machado/Brettel) for Deuteranopia, Protanopia, Tritanopia, and Achromatopsia (monochromacy).
   - `src/Pf.Plot`: Added `PerceptualPalettes` providing Okabe-Ito, TolBright, TolMuted, Cividis, and Spectral colormaps and palettes.

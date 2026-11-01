@@ -769,6 +769,8 @@ public class TextNode : SceneNode, IDisposable
     private float _rotationDegrees;
     private RichTextLayout? _cachedLayout;
 
+    public bool RenderAsOutlines { get; set; }
+
     public string Text
     {
         get => _text;
@@ -891,7 +893,14 @@ public class TextNode : SceneNode, IDisposable
     {
         ArgumentNullException.ThrowIfNull(canvas);
         var layout = Layout;
-        layout.Render(canvas, Position);
+        if (RenderAsOutlines)
+        {
+            layout.RenderOutlines(canvas, Position);
+        }
+        else
+        {
+            layout.Render(canvas, Position);
+        }
     }
 
     public void Dispose()

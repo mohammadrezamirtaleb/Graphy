@@ -381,7 +381,72 @@ public sealed class RichTextLayout : IDisposable
 
     public static SKTypeface GetTypeface(string family)
     {
-        return TypefaceCache.GetOrAdd(family, SKTypeface.FromFamilyName);
+        return TypefaceCache.GetOrAdd(family, PublicationFonts.ResolveTypeface);
+    }
+
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Transfers ownership of SKPath to caller.")]
+    public SKPath GenerateOutlinePath(SKPoint origin = default)
+    {
+        var combinedPath = new SKPath();
+        var typeface = GetTypeface(FontFamily);
+        using var baseFont = new SKFont(typeface, FontSize);
+        using var scriptFont = new SKFont(typeface, FontSize * 0.7f);
+
+        float yOffset = FontSize;
+        foreach (var line in Lines)
+        {
+            float xOffset = Alignment switch
+            {
+                SKTextAlign.Center => -line.Width / 2f,
+                SKTextAlign.Right => -line.Width,
+                _ => 0f
+            };
+
+            foreach (var run in line.Runs)
+            {
+                if (string.IsNullOrEmpty(run.Text)) continue;
+
+                var font = (run.Script == ScriptMode.Normal) ? baseFont : scriptFont;
+                float runY = yOffset + (run.BaselineOffsetScale * FontSize);
+
+                ushort[] glyphs = new ushort[run.Text.Length];
+                font.GetGlyphs(run.Text, glyphs);
+                SKPoint[] positions = new SKPoint[run.Text.Length];
+                font.GetGlyphPositions(glyphs, positions, new SKPoint(xOffset, runY));
+
+                for (int i = 0; i < glyphs.Length; i++)
+                {
+                    using var glyphPath = font.GetGlyphPath(glyphs[i]);
+                    if (glyphPath != null && !glyphPath.IsEmpty)
+                    {
+                        combinedPath.AddPath(glyphPath, positions[i].X, positions[i].Y);
+                    }
+                }
+
+                xOffset += run.Width;
+            }
+
+            yOffset += line.Height;
+        }
+
+        if (RotationDegrees != 0f)
+        {
+            var rot = SKMatrix.CreateRotationDegrees(RotationDegrees, 0f, 0f);
+            combinedPath.Transform(rot);
+        }
+
+        combinedPath.Offset(origin.X, origin.Y);
+        return combinedPath;
+    }
+
+    public void RenderOutlines(SKCanvas canvas, SKPoint origin)
+    {
+        ArgumentNullException.ThrowIfNull(canvas);
+        using var path = GenerateOutlinePath(origin);
+        if (!path.IsEmpty)
+        {
+            canvas.DrawPath(path, _paint);
+        }
     }
 
     public void Render(SKCanvas canvas, SKPoint origin)

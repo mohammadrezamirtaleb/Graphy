@@ -336,25 +336,25 @@ public sealed class PlotforgeSession
         return SkiaRenderer.RenderToPng(scene, scale);
     }
 
-    public static string RenderGraphToSvg(GraphModel graph, float width, float height)
+    public static string RenderGraphToSvg(GraphModel graph, float width, float height, bool embedFontsAsOutlines = false)
     {
         ArgumentNullException.ThrowIfNull(graph);
         var scene = graph.BuildScene(width, height);
         using var ms = new MemoryStream();
-        SkiaRenderer.RenderToSvg(scene, ms);
+        SkiaRenderer.RenderToSvg(scene, ms, embedFontsAsOutlines);
         return System.Text.Encoding.UTF8.GetString(ms.ToArray());
     }
 
-    public static byte[] RenderGraphToPdf(GraphModel graph, float width, float height)
+    public static byte[] RenderGraphToPdf(GraphModel graph, float width, float height, bool embedFontsAsOutlines = false)
     {
         ArgumentNullException.ThrowIfNull(graph);
         var scene = graph.BuildScene(width, height);
         using var ms = new MemoryStream();
-        SkiaRenderer.RenderToPdf(scene, ms);
+        SkiaRenderer.RenderToPdf(scene, ms, embedFontsAsOutlines);
         return ms.ToArray();
     }
 
-    public static void ExportGraphToFile(GraphModel graph, string filePath, float width, float height, float dpi = 300f)
+    public static void ExportGraphToFile(GraphModel graph, string filePath, float width, float height, float dpi = 300f, bool embedFontsAsOutlines = false)
     {
         ArgumentNullException.ThrowIfNull(graph);
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
@@ -367,14 +367,14 @@ public sealed class PlotforgeSession
             case ".SVG":
                 using (var fs = File.Create(filePath))
                 {
-                    SkiaRenderer.RenderToSvg(scene, fs);
+                    SkiaRenderer.RenderToSvg(scene, fs, embedFontsAsOutlines);
                 }
                 break;
 
             case ".PDF":
                 using (var fs = File.Create(filePath))
                 {
-                    SkiaRenderer.RenderToPdf(scene, fs);
+                    SkiaRenderer.RenderToPdf(scene, fs, embedFontsAsOutlines);
                 }
                 break;
 
@@ -885,6 +885,24 @@ public sealed class PlotforgeSession
         var colormap = new Colormap(name, stops);
         Audit.Append(Environment.UserName, "CreateCustomColormap", string.Format(CultureInfo.InvariantCulture, "plot.create_colormap(name='{0}', stops={1})", name, stops.Length), "");
         return colormap;
+    }
+
+    public void ExportGraph(GraphModel graph, string filePath, float width, float height, float dpi = 300f, bool embedFontsAsOutlines = true)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        ExportGraphToFile(graph, filePath, width, height, dpi, embedFontsAsOutlines);
+        Audit.Append(Environment.UserName, "ExportGraph", string.Format(CultureInfo.InvariantCulture, "plot.export(graph='{0}', path='{1}', outlines={2})", graph.Name, filePath, embedFontsAsOutlines), "");
+    }
+
+    public static IReadOnlyList<PublicationFontInfo> AvailablePublicationFonts => PublicationFonts.StandardFonts;
+
+    public void RegisterPublicationFont(string familyName, byte[] fontData)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(familyName);
+        ArgumentNullException.ThrowIfNull(fontData);
+        PublicationFonts.RegisterTypeface(familyName, fontData);
+        Audit.Append(Environment.UserName, "RegisterPublicationFont", string.Format(CultureInfo.InvariantCulture, "font.register(family='{0}', bytes={1})", familyName, fontData.Length), "");
     }
 
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();

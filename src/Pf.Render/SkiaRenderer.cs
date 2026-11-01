@@ -30,25 +30,68 @@ public static class SkiaRenderer
         return data.ToArray();
     }
 
-    public static void RenderToPdf(Scene scene, Stream outputStream)
+    public static void RenderToPdf(Scene scene, Stream outputStream, bool embedFontsAsOutlines = false)
     {
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(outputStream);
 
         using var doc = SKDocument.CreatePdf(outputStream);
         using var canvas = doc.BeginPage(scene.Width, scene.Height);
-        scene.Render(canvas);
+        if (embedFontsAsOutlines)
+        {
+            SetOutlineMode(scene.Root, true);
+        }
+        try
+        {
+            scene.Render(canvas);
+        }
+        finally
+        {
+            if (embedFontsAsOutlines)
+            {
+                SetOutlineMode(scene.Root, false);
+            }
+        }
         doc.EndPage();
         doc.Close();
     }
 
-    public static void RenderToSvg(Scene scene, Stream outputStream)
+    public static void RenderToSvg(Scene scene, Stream outputStream, bool embedFontsAsOutlines = false)
     {
         ArgumentNullException.ThrowIfNull(scene);
         ArgumentNullException.ThrowIfNull(outputStream);
 
         var bounds = new SKRect(0, 0, scene.Width, scene.Height);
         using var canvas = SKSvgCanvas.Create(bounds, outputStream);
-        scene.Render(canvas);
+        if (embedFontsAsOutlines)
+        {
+            SetOutlineMode(scene.Root, true);
+        }
+        try
+        {
+            scene.Render(canvas);
+        }
+        finally
+        {
+            if (embedFontsAsOutlines)
+            {
+                SetOutlineMode(scene.Root, false);
+            }
+        }
+    }
+
+    private static void SetOutlineMode(GroupNode group, bool enable)
+    {
+        foreach (var child in group.Children)
+        {
+            if (child is TextNode textNode)
+            {
+                textNode.RenderAsOutlines = enable;
+            }
+            else if (child is GroupNode childGroup)
+            {
+                SetOutlineMode(childGroup, enable);
+            }
+        }
     }
 }
