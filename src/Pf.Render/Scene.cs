@@ -247,12 +247,34 @@ public class GroupNode : SceneNode
     }
 }
 
+public enum LinePattern
+{
+    Solid,
+    Dash,
+    Dot,
+    DashDot,
+    DashDotDot
+}
+
+public static class LinePatterns
+{
+    public static float[]? GetDashIntervals(LinePattern pattern) => pattern switch
+    {
+        LinePattern.Dash => [6f, 3f],
+        LinePattern.Dot => [2f, 2f],
+        LinePattern.DashDot => [6f, 3f, 2f, 3f],
+        LinePattern.DashDotDot => [6f, 3f, 2f, 3f, 2f, 3f],
+        _ => null
+    };
+}
+
 public class LineNode : SceneNode
 {
     private SKPoint _p1;
     private SKPoint _p2;
     private SKColor _color = SKColors.Black;
     private float _strokeWidth = 1f;
+    private float[]? _dashPattern;
 
     public SKPoint P1
     {
@@ -278,6 +300,13 @@ public class LineNode : SceneNode
         set { _strokeWidth = value; MarkDirty(); }
     }
 
+    [SuppressMessage("Performance", "CA1819:Properties should not return arrays", Justification = "Dash pattern interval array.")]
+    public float[]? DashPattern
+    {
+        get => _dashPattern;
+        set { _dashPattern = value; MarkDirty(); }
+    }
+
     public bool IsAntialias { get; set; } = true;
 
     protected override SKRect ComputeBoundsCore()
@@ -299,7 +328,16 @@ public class LineNode : SceneNode
             IsStroke = true,
             IsAntialias = IsAntialias
         };
-        canvas.DrawLine(P1, P2, paint);
+        if (DashPattern != null && DashPattern.Length > 1)
+        {
+            using var effect = SKPathEffect.CreateDash(DashPattern, 0);
+            paint.PathEffect = effect;
+            canvas.DrawLine(P1, P2, paint);
+        }
+        else
+        {
+            canvas.DrawLine(P1, P2, paint);
+        }
     }
 }
 
@@ -393,6 +431,7 @@ public class PathNode : SceneNode
     private SKColor? _fillColor;
     private SKColor? _strokeColor;
     private float _strokeWidth = 1f;
+    private float[]? _dashPattern;
 
     public SKPath? Path
     {
@@ -416,6 +455,13 @@ public class PathNode : SceneNode
     {
         get => _strokeWidth;
         set { _strokeWidth = value; MarkDirty(); }
+    }
+
+    [SuppressMessage("Performance", "CA1819:Properties should not return arrays", Justification = "Dash pattern interval array.")]
+    public float[]? DashPattern
+    {
+        get => _dashPattern;
+        set { _dashPattern = value; MarkDirty(); }
     }
 
     public bool IsAntialias { get; set; } = true;
@@ -453,7 +499,16 @@ public class PathNode : SceneNode
                 IsStroke = true,
                 IsAntialias = IsAntialias
             };
-            canvas.DrawPath(Path, strokePaint);
+            if (DashPattern != null && DashPattern.Length > 1)
+            {
+                using var effect = SKPathEffect.CreateDash(DashPattern, 0);
+                strokePaint.PathEffect = effect;
+                canvas.DrawPath(Path, strokePaint);
+            }
+            else
+            {
+                canvas.DrawPath(Path, strokePaint);
+            }
         }
     }
 }

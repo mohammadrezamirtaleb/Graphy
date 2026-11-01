@@ -675,6 +675,40 @@ public sealed class PlotforgeSession
         Audit.Append(Environment.UserName, "SetAxisOffset", cmd.ToScript(), "");
     }
 
+    public void SetErrorBars(PlotSeriesBase series, ErrorBarConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(series);
+        ArgumentNullException.ThrowIfNull(config);
+        var cmd = new ConfigureErrorBarsCommand(series, config);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetErrorBars", cmd.ToScript(), "");
+    }
+
+    public void SetAreaFill(LineSeries series, AreaFillConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(series);
+        ArgumentNullException.ThrowIfNull(config);
+        var cmd = new ConfigureAreaFillCommand(series, config);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetAreaFill", cmd.ToScript(), "");
+    }
+
+    public void SetColormap(ScatterSeries series, Colormap? colormap, IColumn? colorColumn)
+    {
+        ArgumentNullException.ThrowIfNull(series);
+        var cmd = new ConfigureColormapCommand(series, colormap, colorColumn);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetColormap", cmd.ToScript(), "");
+    }
+
+    public void SetCategoricalMapping(ScatterSeries series, CategoricalMapping? mapping)
+    {
+        ArgumentNullException.ThrowIfNull(series);
+        var cmd = new ConfigureCategoricalMappingCommand(series, mapping);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetCategoricalMapping", cmd.ToScript(), "");
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()

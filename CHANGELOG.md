@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P3-06 Error bars, area fills, colormaps, and categorical group mapping**:
+  - `src/Pf.Plot`: Built `ErrorBars` supporting symmetric and asymmetric vertical/horizontal error bars sourced from columns or calculated metrics (percentage, fixed value, SD, SE), with cap sizing, styling, and data bounds expansion.
+  - `src/Pf.Plot`: Implemented `AreaFill` supporting fill under curve to zero baseline, custom baseline, and fill between curves (confidence bands) with translucent alpha styling.
+  - `src/Pf.Plot`: Built continuous `Colormap` engine with standard scientific colormaps (Viridis, Plasma, Inferno, Magma, Turbo, Coolwarm, Grayscale), linear interpolation, sampling, and `ColorbarNode` scene scale bar rendering.
+  - `src/Pf.Plot`: Implemented `CategoricalMapping` mapping discrete category values from text or numeric columns to distinct palette colors, marker shapes (`MarkerShape`), and line patterns (`LinePattern`).
+  - `src/Pf.Render`: Enhanced `LineNode` and `PathNode` with dashed line pattern support (`LinePatterns.GetDashIntervals`).
+  - `src/Pf.Plot`: Created `ConfigureErrorBarsCommand`, `ConfigureAreaFillCommand`, `ConfigureColormapCommand`, and `ConfigureCategoricalMappingCommand` supporting undo/redo and Repeat Last Action (`IRepeatableCommand`).
+  - `src/Pf.Api`: Added session methods `SetErrorBars`, `SetAreaFill`, `SetColormap`, and `SetCategoricalMapping` with cryptographic audit tracking.
+  - `tests/Unit/Pf.UnitTests/SeriesCustomizationTests.cs`: Added 9 comprehensive unit tests verifying error bounds expansion, cap rendering, fill to baseline, fill between curves, colormap interpolation, color-mapped scatter markers, categorical group mapping, undo/redo/repeat, and API parity audit log verification.
 - [x] **P3-05 Rich text, LaTeX math subset, and live metadata fields**:
   - `src/Pf.Render`: Enhanced `TextLayout` rich text parser with superscript (`^{...}`, `<sup>...</sup>`), subscript (`_{...}`, `<sub>...</sub>`), Greek/symbol replacements (`\alpha`, `\beta`, `\Delta`, `\pi`, `\sigma`, `\mu`, `\circ`, `\pm`, `\approx`, `\leq`, `\geq`, `\times`), and automatic stripping of enclosing LaTeX `$...$` delimiters.
   - `src/Pf.Plot`: Built `LiveFieldResolver` and `LiveFieldContext` dynamically resolving template tokens (`{col.name}`, `{col.longname}`, `{col.units}`, `{col.comments}`, `{fit.r2}`, `{fit.chi2}`, `{fit.equation}`, `{graph.name}`, `{sheet.name}`) in axis titles, plot titles, and annotations.

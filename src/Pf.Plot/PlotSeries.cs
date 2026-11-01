@@ -25,6 +25,7 @@ public abstract class PlotSeriesBase : IPlotSeries
 
     public string Name { get; set; } = string.Empty;
     public bool IsVisible { get; set; } = true;
+    public ErrorBarConfig ErrorBars { get; set; } = new();
 
     public IColumn? XColumn
     {
@@ -111,6 +112,11 @@ public abstract class PlotSeriesBase : IPlotSeries
         if (minX > maxX) { minX = 0.0; maxX = 1.0; }
         if (minY > maxY) { minY = 0.0; maxY = 1.0; }
 
+        if (ErrorBars.Direction != ErrorBarDirection.None)
+        {
+            (minX, maxX, minY, maxY) = ErrorBars.ExpandBounds(XColumn, YColumn, minX, maxX, minY, maxY);
+        }
+
         return (minX, maxX, minY, maxY);
     }
 
@@ -121,8 +127,10 @@ public class LineSeries : PlotSeriesBase
 {
     public SKColor Color { get; set; } = SKColors.SteelBlue;
     public float StrokeWidth { get; set; } = 2f;
+    public LinePattern Pattern { get; set; } = LinePattern.Solid;
     public bool IsAntialias { get; set; } = true;
     public bool UseDecimation { get; set; } = true;
+    public AreaFillConfig AreaFill { get; set; } = new();
 
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "PathNode takes ownership of created SKPath.")]
     public override SceneNode GenerateSceneNodes(CoordinateTransform transform)
@@ -180,13 +188,37 @@ public class LineSeries : PlotSeriesBase
             }
         }
 
-        return new PathNode
+        var linePathNode = new PathNode
         {
             Path = path,
             StrokeColor = Color,
             StrokeWidth = StrokeWidth,
+            DashPattern = LinePatterns.GetDashIntervals(Pattern),
             IsAntialias = IsAntialias
         };
+
+        if (AreaFill.Mode == FillMode.None && ErrorBars.Direction == ErrorBarDirection.None)
+        {
+            return linePathNode;
+        }
+
+        var group = new GroupNode();
+
+        // Area fill under curve or between curves
+        if (AreaFill.Mode != FillMode.None)
+        {
+            group.AddChild(AreaFill.GenerateFillNodes(transform, XColumn, YColumn));
+        }
+
+        group.AddChild(linePathNode);
+
+        // Error bars
+        if (ErrorBars.Direction != ErrorBarDirection.None)
+        {
+            group.AddChild(ErrorBars.GenerateSceneNodes(transform, XColumn, YColumn));
+        }
+
+        return group;
     }
 }
 
@@ -198,45 +230,167 @@ public class ScatterSeries : PlotSeriesBase
     public SKColor StrokeColor { get; set; } = SKColors.Black;
     public float StrokeWidth { get; set; } = 1f;
 
+    public IColumn? ColorColumn { get; set; }
+    public Colormap? Colormap { get; set; }
+    public double? ColorMin { get; set; }
+    public double? ColorMax { get; set; }
+    public CategoricalMapping? CategoricalMapping { get; set; }
+
     public override SceneNode GenerateSceneNodes(CoordinateTransform transform)
     {
         ArgumentNullException.ThrowIfNull(transform);
         if (!IsVisible || YColumn == null || YColumn.RowCount == 0) return new GroupNode();
 
+        var group = new GroupNode();
         int count = YColumn.RowCount;
-        var points = new List<SKPoint>(count);
 
-        if (XColumn is NativeColumn<double> xCol && YColumn is NativeColumn<double> yCol)
+        // Categorical mapping mode
+        if (CategoricalMapping != null)
         {
-            var xSpan = xCol.AsReadOnlySpan();
-            var ySpan = yCol.AsReadOnlySpan();
-            int ptCount = Math.Min(xSpan.Length, ySpan.Length);
+            var groups = new Dictionary<(SKColor Color, MarkerShape Shape), List<SKPoint>>();
 
-            for (int i = 0; i < ptCount; i++)
+            for (int i = 0; i < count; i++)
             {
-                if (yCol.Mask.IsMasked(i)) continue;
-                points.Add(transform.ToScreen(xSpan[i], ySpan[i]));
+                if (YColumn.Mask.IsMasked(i)) continue;
+
+                double x = (XColumn is NativeColumn<double> xc && i < xc.RowCount) ? xc[i] : i;
+                double y = (YColumn is NativeColumn<double> yc) ? yc[i] : 0.0;
+                var pt = transform.ToScreen(x, y);
+
+                var (catColor, catShape, _) = CategoricalMapping.GetStyleForIndex(i);
+                var key = (catColor, catShape);
+
+                if (!groups.TryGetValue(key, out var list))
+                {
+                    list = [];
+                    groups[key] = list;
+                }
+                list.Add(pt);
+            }
+
+            foreach (var kvp in groups)
+            {
+                group.AddChild(new MarkerNode
+                {
+                    Points = kvp.Value.ToArray(),
+                    Shape = kvp.Key.Shape,
+                    Size = Size,
+                    FillColor = kvp.Key.Color,
+                    StrokeColor = StrokeColor,
+                    StrokeWidth = StrokeWidth
+                });
             }
         }
-        else if (YColumn is NativeColumn<double> yColOnly)
+        // Continuous colormap mode
+        else if (Colormap != null && ColorColumn is NativeColumn<double> colorData)
         {
-            var ySpan = yColOnly.AsReadOnlySpan();
-            for (int i = 0; i < ySpan.Length; i++)
+            double cMin = ColorMin ?? double.MaxValue;
+            double cMax = ColorMax ?? double.MinValue;
+
+            if (!ColorMin.HasValue || !ColorMax.HasValue)
             {
-                if (yColOnly.Mask.IsMasked(i)) continue;
-                points.Add(transform.ToScreen(i, ySpan[i]));
+                var span = colorData.AsReadOnlySpan();
+                for (int i = 0; i < span.Length; i++)
+                {
+                    if (colorData.Mask.IsMasked(i)) continue;
+                    double v = span[i];
+                    if (!double.IsNaN(v) && !double.IsInfinity(v))
+                    {
+                        if (!ColorMin.HasValue) cMin = Math.Min(cMin, v);
+                        if (!ColorMax.HasValue) cMax = Math.Max(cMax, v);
+                    }
+                }
+            }
+            if (cMin > cMax) { cMin = 0.0; cMax = 1.0; }
+
+            // Group into color bins for high performance batch marker rendering
+            var colorGroups = new Dictionary<SKColor, List<SKPoint>>();
+            var colorSpan = colorData.AsReadOnlySpan();
+
+            for (int i = 0; i < count; i++)
+            {
+                if (YColumn.Mask.IsMasked(i)) continue;
+
+                double x = (XColumn is NativeColumn<double> xc && i < xc.RowCount) ? xc[i] : i;
+                double y = (YColumn is NativeColumn<double> yc) ? yc[i] : 0.0;
+                double cVal = i < colorSpan.Length ? colorSpan[i] : 0.0;
+
+                SKColor ptColor = Colormap.Map(cVal, cMin, cMax);
+                var pt = transform.ToScreen(x, y);
+
+                if (!colorGroups.TryGetValue(ptColor, out var list))
+                {
+                    list = [];
+                    colorGroups[ptColor] = list;
+                }
+                list.Add(pt);
+            }
+
+            foreach (var kvp in colorGroups)
+            {
+                group.AddChild(new MarkerNode
+                {
+                    Points = kvp.Value.ToArray(),
+                    Shape = Shape,
+                    Size = Size,
+                    FillColor = kvp.Key,
+                    StrokeColor = StrokeColor,
+                    StrokeWidth = StrokeWidth
+                });
             }
         }
-
-        return new MarkerNode
+        else
         {
-            Points = points.ToArray(),
-            Shape = Shape,
-            Size = Size,
-            FillColor = FillColor,
-            StrokeColor = StrokeColor,
-            StrokeWidth = StrokeWidth
-        };
+            // Standard single-color scatter series
+            var points = new List<SKPoint>(count);
+
+            if (XColumn is NativeColumn<double> xCol && YColumn is NativeColumn<double> yCol)
+            {
+                var xSpan = xCol.AsReadOnlySpan();
+                var ySpan = yCol.AsReadOnlySpan();
+                int ptCount = Math.Min(xSpan.Length, ySpan.Length);
+
+                for (int i = 0; i < ptCount; i++)
+                {
+                    if (yCol.Mask.IsMasked(i)) continue;
+                    points.Add(transform.ToScreen(xSpan[i], ySpan[i]));
+                }
+            }
+            else if (YColumn is NativeColumn<double> yColOnly)
+            {
+                var ySpan = yColOnly.AsReadOnlySpan();
+                for (int i = 0; i < ySpan.Length; i++)
+                {
+                    if (yColOnly.Mask.IsMasked(i)) continue;
+                    points.Add(transform.ToScreen(i, ySpan[i]));
+                }
+            }
+
+            var markerNode = new MarkerNode
+            {
+                Points = points.ToArray(),
+                Shape = Shape,
+                Size = Size,
+                FillColor = FillColor,
+                StrokeColor = StrokeColor,
+                StrokeWidth = StrokeWidth
+            };
+
+            if (ErrorBars.Direction == ErrorBarDirection.None)
+            {
+                return markerNode;
+            }
+
+            group.AddChild(markerNode);
+        }
+
+        // Error bars
+        if (ErrorBars.Direction != ErrorBarDirection.None)
+        {
+            group.AddChild(ErrorBars.GenerateSceneNodes(transform, XColumn, YColumn));
+        }
+
+        return group;
     }
 }
 
@@ -363,6 +517,11 @@ public class BarSeries : PlotSeriesBase
                     StrokeWidth = StrokeWidth
                 });
             }
+        }
+
+        if (ErrorBars.Direction != ErrorBarDirection.None)
+        {
+            group.AddChild(ErrorBars.GenerateSceneNodes(transform, XColumn, YColumn));
         }
 
         return group;
