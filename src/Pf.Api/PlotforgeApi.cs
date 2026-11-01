@@ -937,8 +937,9 @@ public sealed partial class PlotforgeSession
         ArgumentNullException.ThrowIfNull(worksheet);
         ArgumentNullException.ThrowIfNull(column);
         ArgumentException.ThrowIfNullOrWhiteSpace(formula);
+        if (!EnumerateWorksheets(Project.RootFolder).Contains(worksheet)) throw new ArgumentException("Worksheet does not belong to this project.", nameof(worksheet));
         var context = CreateExpressionContext(worksheet);
-        var cmd = new SetColumnValuesCommand(worksheet, column, formula, context);
+        var cmd = new SetColumnValuesCommand(worksheet, column, formula, context, CreateExpressionContext);
         Commands.Execute(cmd);
         Audit.Append(Environment.UserName, "SetColumnFormula", cmd.ToScript(), "");
     }

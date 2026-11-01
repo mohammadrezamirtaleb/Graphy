@@ -8,6 +8,33 @@ namespace Pf.UiTests;
 public class CommandPaletteTests
 {
     [Fact]
+    public void FormulaBar_AppliesThroughSharedApiAndUndoRestoresValues()
+    {
+        var vm = new MainViewModel();
+        var sheet = Assert.IsType<Pf.Data.Worksheet>(vm.ActiveWorksheet);
+        string before = Pf.Data.StateHasher.ComputeWorksheetHash(sheet);
+        Assert.Contains("sin", vm.FormulaSuggestions);
+        vm.CurrentFormulaText = "A * 2 + 1";
+        Assert.StartsWith("Preview:", vm.FormulaStatusText, StringComparison.Ordinal);
+        vm.ApplyFormulaCommand.Execute(null);
+        Assert.Equal("Applied successfully", vm.FormulaStatusText);
+        Assert.Contains(vm.Audit.Entries, entry => entry.ActionDescription == "SetColumnFormula");
+        vm.UndoCommand.Execute(null);
+        Assert.Equal(before, Pf.Data.StateHasher.ComputeWorksheetHash(sheet));
+    }
+
+    [Fact]
+    public void NewProject_DetachesPreviousWorksheetAndUndoHistory()
+    {
+        var vm = new MainViewModel();
+        var previous = vm.ActiveWorksheet;
+        vm.CurrentFormulaText = "A * 2"; vm.ApplyFormulaCommand.Execute(null);
+        vm.NewProject();
+        Assert.NotSame(previous, vm.ActiveWorksheet);
+        Assert.False(vm.Commands.CanUndo);
+        Assert.Empty(vm.CurrentFormulaText);
+    }
+    [Fact]
     public void ExecuteSelected_WhenActionBecomesUnavailable_KeepsPaletteOpen()
     {
         var registry = new ActionRegistry();

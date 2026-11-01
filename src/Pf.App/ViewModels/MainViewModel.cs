@@ -7,11 +7,13 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using Pf.Api;
+using Pf.Analysis;
 using Pf.App.Models;
 using Pf.App.Rendering;
 using Pf.Core;
 using Pf.Core.Diagnostics;
 using Pf.Data;
+using Pf.Expr;
 using Pf.IO;
 using Pf.Plot;
 using Pf.Render;
@@ -103,6 +105,8 @@ public class MainViewModel : INotifyPropertyChanged
             {
                 _activeWorksheet = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(FormulaSuggestions));
+                UpdateFormulaPreview();
             }
         }
     }
@@ -197,9 +201,16 @@ public class MainViewModel : INotifyPropertyChanged
         get => _currentProject;
         set
         {
+            ArgumentNullException.ThrowIfNull(value);
             if (_currentProject != value)
             {
                 _currentProject = value;
+                _analysisSession = null;
+                Commands.Clear();
+                CurrentFormulaText = string.Empty;
+                ActiveGraph = null;
+                ActiveWorksheet = FindFirstWorksheet(value.RootFolder);
+                Properties.InspectObject(null);
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(WindowTitle));
                 Explorer.LoadProject(value);
@@ -238,6 +249,44 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand OpenPaletteCommand { get; }
     public WpfCommand SelectToolCommand { get; }
     public WpfCommand ZoomToolCommand { get; }
+    public WpfCommand ApplyFormulaCommand { get; }
+    /// <summary>Available column and built-in names for the formula editor.</summary>
+    public IReadOnlyList<string> FormulaSuggestions => (ActiveWorksheet?.Columns.Select(column => column.Name) ?? [])
+        .Concat(PlotforgeSession.GetFormulaCompletions(string.Empty)).ToArray();
+    public WpfCommand OpenAnalysisCommand { get; }
+    public WpfCommand OpenSmartFormulaCommand { get; }
+    private PlotforgeSession? _analysisSession;
+    private PlotforgeSession AnalysisSession => _analysisSession ??= new PlotforgeSession(CurrentProject, Commands, Audit);
+
+    private string _currentFormulaText = string.Empty;
+    private string _formulaStatusText = string.Empty;
+
+    public string CurrentFormulaText
+    {
+        get => _currentFormulaText;
+        set
+        {
+            if (_currentFormulaText != value)
+            {
+                _currentFormulaText = value;
+                OnPropertyChanged();
+                UpdateFormulaPreview();
+            }
+        }
+    }
+
+    public string FormulaStatusText
+    {
+        get => _formulaStatusText;
+        set
+        {
+            if (_formulaStatusText != value)
+            {
+                _formulaStatusText = value;
+                OnPropertyChanged();
+            }
+        }
+    }
     public WpfCommand PanToolCommand { get; }
     public WpfCommand DataReaderToolCommand { get; }
     public WpfCommand ScreenReaderToolCommand { get; }
@@ -313,6 +362,9 @@ public class MainViewModel : INotifyPropertyChanged
         LoadDoseResponseSampleCommand = new RelayCommand(() => LoadSampleProject(SampleProjectType.DoseResponse));
         OpenElementPropertiesCommand = new RelayCommand(OpenElementProperties, () => ActiveGraph != null);
         OpenMultiPanelLayoutCommand = new RelayCommand(OpenMultiPanelLayout, () => ActiveGraph != null);
+        ApplyFormulaCommand = new RelayCommand(ApplyFormula);
+        OpenAnalysisCommand = new RelayCommand(() => OpenAnalysis(AnalysisOperation.Summary));
+        OpenSmartFormulaCommand = new RelayCommand(OpenSmartFormula);
 
         CheckForRecoveries();
         Log.AddInfo("Plotforge shell initialized.");
@@ -766,9 +818,10 @@ public class MainViewModel : INotifyPropertyChanged
         Registry.Register(new PaletteAction("plot.export", "Export Graph Figure (PNG/SVG/PDF)...", "Plot", ExportActiveGraph, "Ctrl+E", ["export", "save", "pdf", "svg", "png", "dpi"], () => ActiveGraph != null));
         Registry.Register(new PaletteAction("plot.inspect", "Graph Customization & Element Dialog...", "Plot", OpenElementProperties, "Ctrl+G", ["format", "inspector", "dialog", "style", "painter"], () => ActiveGraph != null));
         Registry.Register(new PaletteAction("plot.multipanel", "Arrange Multi-Panel Figure Layout...", "Plot", OpenMultiPanelLayout, "Ctrl+Shift+M", ["grid", "panel", "lettering", "stacked", "shared x"], () => ActiveGraph != null));
-        Registry.Register(new PaletteAction("analysis.linear_fit", "Linear Fit (y = A + B*x)", "Analysis", () => Log.AddInfo("Command Palette triggered: Linear Fit"), "", ["regression", "trendline"]));
-        Registry.Register(new PaletteAction("analysis.nonlinear_fit", "Nonlinear Curve Fit (Auto-Fit Assistant)", "Analysis", () => Log.AddInfo("Command Palette triggered: Nonlinear Fit"), "", ["nlfit", "peak", "gaussian"]));
-        Registry.Register(new PaletteAction("analysis.stats", "Descriptive Statistics", "Analysis", () => Log.AddInfo("Command Palette triggered: Descriptive Statistics"), "", ["mean", "stddev", "median"]));
+        Registry.Register(new PaletteAction("analysis.linear_fit", "Linear Fit (y = A + B*x)", "Analysis", () => OpenAnalysis(AnalysisOperation.LinearFit), "", ["regression", "trendline"]));
+        Registry.Register(new PaletteAction("analysis.nonlinear_fit", "Nonlinear Curve Fit (Auto-Fit Assistant)", "Analysis", () => OpenAnalysis(AnalysisOperation.GaussianFit), "", ["nlfit", "peak", "gaussian"]));
+        Registry.Register(new PaletteAction("analysis.smart_formula", "Smart Formula from Examples…", "Analysis", OpenSmartFormula, "", ["text", "extract", "flash fill"]));
+        Registry.Register(new PaletteAction("analysis.stats", "Descriptive Statistics", "Analysis", () => OpenAnalysis(AnalysisOperation.Summary), "", ["mean", "stddev", "median"]));
         Registry.Register(new PaletteAction("tools.verify_audit", "Verify Audit Log Integrity", "Tools", () =>
         {
             var res = Audit.Verify();
@@ -1012,6 +1065,103 @@ public class MainViewModel : INotifyPropertyChanged
         folder.AddItem(wb);
 
         return project;
+    }
+
+    private void OpenSmartFormula()
+    {
+        if (ActiveWorksheet == null) { StatusText = "Open a worksheet first."; return; }
+        var dialog = new Views.SmartFormulaDialog(AnalysisSession, ActiveWorksheet);
+        if (Application.Current?.MainWindow != null) dialog.Owner = Application.Current.MainWindow;
+        dialog.ShowDialog();
+    }
+
+    private void OpenAnalysis(AnalysisOperation operation)
+    {
+        if (ActiveWorksheet == null)
+        {
+            StatusText = "Open a worksheet before starting an analysis.";
+            return;
+        }
+        using var dialog = new Views.AnalysisDialog(AnalysisSession, ActiveWorksheet, operation);
+        if (Application.Current?.MainWindow != null) dialog.Owner = Application.Current.MainWindow;
+        dialog.ShowDialog();
+        if (dialog.PublishedWorksheet != null)
+        {
+            Explorer.LoadProject(CurrentProject);
+            OpenDocument(dialog.PublishedWorksheet);
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Preview must not crash UI.")]
+    private void UpdateFormulaPreview()
+    {
+        if (string.IsNullOrWhiteSpace(_currentFormulaText))
+        {
+            FormulaStatusText = string.Empty;
+            return;
+        }
+
+        if (ActiveWorksheet == null)
+        {
+            FormulaStatusText = "(No active sheet)";
+            return;
+        }
+
+        if (PlotforgeSession.ValidateFormula(_currentFormulaText, out var err, out _, out _))
+        {
+            try
+            {
+                var ctx = AnalysisSession.CreateExpressionContext(ActiveWorksheet);
+                var preview = PlotforgeSession.PreviewFormula(_currentFormulaText, ctx, 3);
+                FormulaStatusText = $"Preview: [{string.Join(", ", preview.Select(v => double.IsNaN(v) ? "NaN" : v.ToString("G4", CultureInfo.InvariantCulture)))}]";
+            }
+            catch (Exception ex)
+            {
+                FormulaStatusText = $"Error: {ex.Message}";
+            }
+        }
+        else
+        {
+            FormulaStatusText = $"Syntax: {err}";
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Formula error displayed to user.")]
+    private void ApplyFormula()
+    {
+        if (ActiveWorksheet == null || string.IsNullOrWhiteSpace(_currentFormulaText)) return;
+
+        ColumnBase? targetCol = null;
+        if (ActiveWorksheet.Selection.Ranges.Count > 0)
+        {
+            int colIdx = ActiveWorksheet.Selection.Ranges[0].StartColumn;
+            if (colIdx >= 0 && colIdx < ActiveWorksheet.Columns.Count)
+            {
+                targetCol = ActiveWorksheet.Columns[colIdx];
+            }
+        }
+
+        if (targetCol == null && ActiveWorksheet.Columns.Count > 0)
+        {
+            targetCol = ActiveWorksheet.Columns[^1];
+        }
+
+        if (targetCol == null)
+        {
+            FormulaStatusText = "Select a numeric column before applying a formula.";
+            return;
+        }
+
+        try
+        {
+            AnalysisSession.SetColumnFormula(ActiveWorksheet, targetCol, _currentFormulaText);
+            StatusText = $"Applied formula to '{targetCol.Name}': {_currentFormulaText}";
+            FormulaStatusText = "Applied successfully";
+        }
+        catch (Exception ex)
+        {
+            FormulaStatusText = $"Apply failed: {ex.Message}";
+        }
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

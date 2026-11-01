@@ -165,7 +165,7 @@ public static class ExpressionCompiler
 
             TernaryAst ter =>
                 Expression.Condition(
-                    Expression.NotEqual(BuildRowExpression(ter.Condition, colLocalVars, indexVar, countParam), Expression.Constant(0.0)),
+                    BuildCondition(BuildRowExpression(ter.Condition, colLocalVars, indexVar, countParam)),
                     BuildRowExpression(ter.WhenTrue, colLocalVars, indexVar, countParam),
                     BuildRowExpression(ter.WhenFalse, colLocalVars, indexVar, countParam)
                 ),
@@ -175,6 +175,10 @@ public static class ExpressionCompiler
             _ => throw new NotSupportedException($"Node type {ast.GetType().Name} not supported in compiled kernel.")
         };
     }
+
+    private static BinaryExpression BuildCondition(Expression value) => Expression.AndAlso(
+        Expression.NotEqual(value, Expression.Constant(0.0)),
+        Expression.Not(Expression.Call(typeof(double).GetMethod(nameof(double.IsNaN), [typeof(double)])!, value)));
 
     private static Expression BuildBinaryExpression(BinaryAst bin, Dictionary<string, ParameterExpression> colLocalVars, ParameterExpression indexVar, ParameterExpression countParam)
     {

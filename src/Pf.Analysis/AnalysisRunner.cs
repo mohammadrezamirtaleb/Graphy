@@ -50,7 +50,7 @@ public static class AnalysisRunner
                 if (width <= 0) throw new ArgumentException("Gaussian fit requires increasing X and a positive span.", nameof(x));
                 var fit = CurveFitting.Nonlinear(x, y, FitModels.Gaussian, [s.Minimum, s.Maximum - s.Minimum, x[peak], width],
                     [double.NegativeInfinity, 0, x[0], width * 1e-6], [double.PositiveInfinity, double.PositiveInfinity, x[^1], width * 100],
-                    cancellationToken: cancellationToken);
+                    cancellationToken: cancellationToken, gradientFunction: FitModels.GaussianGradient);
                 return FitReport("Gaussian fit", fit, x);
             }
             case AnalysisOperation.OneSampleT: return TestReport(HypothesisTests.OneSampleT(y, parameter));

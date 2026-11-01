@@ -20,6 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\src\Pf.Analysis\Pf.Analysis.csproj" />
     <ProjectReference Include="..\..\..\src\Pf.Render\Pf.Render.csproj" />
     <ProjectReference Include="..\..\..\src\Pf.Data\Pf.Data.csproj" />
   </ItemGroup>

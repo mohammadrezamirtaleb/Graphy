@@ -41,6 +41,7 @@ public sealed class DictionaryExpressionContext : IExpressionContext
 
     public DictionaryExpressionContext(int rowCount)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(rowCount);
         _rowCount = rowCount;
     }
 
@@ -211,7 +212,7 @@ public sealed class Evaluator
                 {
                     UnaryOp.Negate => -val,
                     UnaryOp.Plus => val,
-                    UnaryOp.Not => Math.Abs(val) < 1e-12 ? 1.0 : 0.0,
+                    UnaryOp.Not => !IsTrue(val) ? 1.0 : 0.0,
                     _ => throw new ExpressionEvaluationException($"Unsupported unary operator '{unary.Op}'.", unary.StartPosition)
                 };
             }
@@ -219,8 +220,8 @@ public sealed class Evaluator
             case BinaryAst binary:
             {
                 double left = EvaluateScalar(binary.Left, rowIndex);
-                if (binary.Op == BinaryOp.And && left == 0) return 0;
-                if (binary.Op == BinaryOp.Or && left != 0) return 1;
+                if (binary.Op == BinaryOp.And && !IsTrue(left)) return 0;
+                if (binary.Op == BinaryOp.Or && IsTrue(left)) return 1;
                 double right = EvaluateScalar(binary.Right, rowIndex);
 
                 return binary.Op switch
@@ -237,8 +238,8 @@ public sealed class Evaluator
                     BinaryOp.LessOrEqual => left <= right ? 1.0 : 0.0,
                     BinaryOp.GreaterThan => left > right ? 1.0 : 0.0,
                     BinaryOp.GreaterOrEqual => left >= right ? 1.0 : 0.0,
-                    BinaryOp.And => (Math.Abs(left) >= 1e-12 && Math.Abs(right) >= 1e-12) ? 1.0 : 0.0,
-                    BinaryOp.Or => (Math.Abs(left) >= 1e-12 || Math.Abs(right) >= 1e-12) ? 1.0 : 0.0,
+                    BinaryOp.And => (IsTrue(left) && IsTrue(right)) ? 1.0 : 0.0,
+                    BinaryOp.Or => (IsTrue(left) || IsTrue(right)) ? 1.0 : 0.0,
                     _ => throw new ExpressionEvaluationException($"Unsupported binary operator '{binary.Op}'.", binary.StartPosition)
                 };
             }
@@ -246,7 +247,7 @@ public sealed class Evaluator
             case TernaryAst ternary:
             {
                 double cond = EvaluateScalar(ternary.Condition, rowIndex);
-                return Math.Abs(cond) >= 1e-12
+                return IsTrue(cond)
                     ? EvaluateScalar(ternary.WhenTrue, rowIndex)
                     : EvaluateScalar(ternary.WhenFalse, rowIndex);
             }
@@ -258,6 +259,8 @@ public sealed class Evaluator
                 throw new ExpressionEvaluationException($"Unknown AST node type '{ast.GetType().Name}'.", ast.StartPosition);
         }
     }
+
+    private static bool IsTrue(double value) => value != 0 && !double.IsNaN(value);
 
     private double ResolveVariable(string name, int rowIndex, int position)
     {
@@ -364,7 +367,7 @@ public sealed class Evaluator
             case "CLAMP" when args.Count == 3:
                 return Math.Clamp(EvaluateScalar(args[0], rowIndex), EvaluateScalar(args[1], rowIndex), EvaluateScalar(args[2], rowIndex));
             case "IF" when args.Count == 3:
-                return Math.Abs(EvaluateScalar(args[0], rowIndex)) >= 1e-12
+                return IsTrue(EvaluateScalar(args[0], rowIndex))
                     ? EvaluateScalar(args[1], rowIndex)
                     : EvaluateScalar(args[2], rowIndex);
 
@@ -477,7 +480,7 @@ public sealed class Evaluator
                 count++;
             }
         }
-        return count > 1 ? Math.Sqrt(sumSq / (count - 1)) : 0.0;
+        return count > 1 ? Math.Sqrt(sumSq / (count - 1)) : double.NaN;
     }
 
     private double CalculateStandardError(ExprAst colAst)
@@ -627,6 +630,7 @@ public static class ExpressionEngine
     {
         ArgumentNullException.ThrowIfNull(expression);
         ArgumentNullException.ThrowIfNull(context);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
         int n = Math.Min(count, context.RowCount);
         if (n <= 0) n = count; // If row count not known, generate count
         var result = new double[n];

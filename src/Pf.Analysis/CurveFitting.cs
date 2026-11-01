@@ -3,6 +3,9 @@ namespace Pf.Analysis;
 /// <summary>A scalar model evaluated without per-observation objects.</summary>
 public delegate double FitFunction(double x, ReadOnlySpan<double> parameters);
 
+/// <summary>Writes analytic derivatives for one observation into a caller-owned span.</summary>
+public delegate void FitGradient(double x, ReadOnlySpan<double> parameters, Span<double> derivatives);
+
 /// <summary>Least-squares estimates and diagnostics; standard errors use residual variance scaling.</summary>
 public sealed record FitResult(ReadOnlyMemory<double> Parameters, ReadOnlyMemory<double> StandardErrors,
     ReadOnlyMemory<double> Predicted, ReadOnlyMemory<double> Residuals, double SumSquaredError,
@@ -36,7 +39,7 @@ public static partial class CurveFitting
     public static FitResult Nonlinear(ReadOnlySpan<double> x, ReadOnlySpan<double> y, FitFunction model,
         ReadOnlySpan<double> initial, ReadOnlySpan<double> lowerBounds = default,
         ReadOnlySpan<double> upperBounds = default, int maximumIterations = 500,
-        CancellationToken cancellationToken = default)
+        FitGradient? gradientFunction = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(model);
         Validate(x, y, initial.Length);
@@ -61,7 +64,7 @@ public static partial class CurveFitting
         for (; iteration < maximumIterations && !converged; iteration++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            NormalEquations(x, y, model, p, hessian, gradient, derivatives);
+            NormalEquations(x, y, model, p, hessian, gradient, derivatives, gradientFunction);
             var damped = (double[])hessian.Clone();
             for (int j = 0; j < m; j++) damped[j * m + j] += damping * Math.Max(hessian[j * m + j], 1e-24);
             var delta = Solve(damped, gradient);
@@ -84,7 +87,7 @@ public static partial class CurveFitting
             if (damping > 1e20) break;
         }
         var result = BuildResult(x, y, model, p, iteration, converged);
-        NormalEquations(x, y, model, p, hessian, gradient, derivatives);
+        NormalEquations(x, y, model, p, hessian, gradient, derivatives, gradientFunction);
         var standardErrors = new double[m];
         for (int j = 0; j < m; j++)
         {
@@ -96,14 +99,15 @@ public static partial class CurveFitting
     }
 
     private static void NormalEquations(ReadOnlySpan<double> x, ReadOnlySpan<double> y, FitFunction model,
-        double[] p, double[] hessian, double[] gradient, double[] derivatives)
+        double[] p, double[] hessian, double[] gradient, double[] derivatives, FitGradient? gradientFunction)
     {
         Array.Clear(hessian); Array.Clear(gradient);
         int m = p.Length;
         for (int i = 0; i < x.Length; i++)
         {
             double residual = y[i] - model(x[i], p);
-            for (int j = 0; j < m; j++)
+            if (gradientFunction != null) gradientFunction(x[i], p, derivatives);
+            else for (int j = 0; j < m; j++)
             {
                 double value = p[j], step = 6e-6 * Math.Max(Math.Abs(value), 1e-3);
                 p[j] = value + step; double plus = model(x[i], p);

@@ -19,6 +19,7 @@
         Background="{DynamicResource StudioBase}" Foreground="{DynamicResource StudioText}">
 
     <Window.InputBindings>
+        <KeyBinding Key="A" Modifiers="Ctrl+Shift" Command="{Binding OpenAnalysisCommand}" />
         <KeyBinding Key="K" Modifiers="Ctrl" Command="{Binding OpenPaletteCommand}" />
         <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewProjectCommand}" />
         <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding OpenProjectCommand}" />
@@ -106,6 +107,10 @@
                 <MenuItem Header="_Copy Graph to Clipboard" Command="{Binding CopyGraphCommand}" InputGestureText="Ctrl+Shift+C" />
                 <MenuItem Header="_Export Graph Figure..." Command="{Binding ExportGraphCommand}" InputGestureText="Ctrl+E" />
             </MenuItem>
+            <MenuItem Header="_Analysis">
+                <MenuItem Header="_Smart Formula from Examples…" Command="{Binding OpenSmartFormulaCommand}" />
+                <MenuItem Header="_Analysis Studio…" Command="{Binding OpenAnalysisCommand}" InputGestureText="Ctrl+Shift+A" />
+            </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="_Quickstart Tour &amp; Samples..." Command="{Binding OpenTourCommand}" InputGestureText="F1" />
                 <Separator Background="{DynamicResource StudioBorder}" />
@@ -135,6 +140,7 @@
                 </Button>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding OpenProjectCommand}" Content="Open" Style="{StaticResource QuietAction}" ToolTip="Open project (Ctrl+O)" />
+                    <Button Command="{Binding OpenAnalysisCommand}" Content="Analyze…" ToolTip="Analysis studio (Ctrl+Shift+A)" />
                     <Button Command="{Binding SaveProjectCommand}" Content="Save" ToolTip="Save project (Ctrl+S)" />
                     <Button Command="{Binding ImportCsvCommand}" Content="Import data  ↗" Style="{StaticResource PrimaryAction}" ToolTip="Import CSV, TXT, or TSV (Ctrl+I)" />
                 </StackPanel>
@@ -176,7 +182,29 @@
                                 <views:WelcomeView />
                             </layout:LayoutDocument>
                             <layout:LayoutDocument Title="Data workspace" ContentId="Doc_ActiveWorksheet" CanClose="False">
-                                <controls:WorksheetControl x:Name="SheetViewportControl" Worksheet="{Binding ActiveWorksheet}" />
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                    </Grid.RowDefinitions>
+                                    <Border Grid.Row="0" Background="{DynamicResource StudioRaised}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0,0,0,1" Padding="8,5">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="Set values" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" Margin="4,0,8,0" />
+                                            <TextBlock Grid.Column="1" Text="ƒ(x)" VerticalAlignment="Center" FontStyle="Italic" FontWeight="Bold" Foreground="{DynamicResource StudioMuted}" Margin="0,0,8,0" />
+                                            <ComboBox IsEditable="True" IsTextSearchEnabled="True" ItemsSource="{Binding FormulaSuggestions}" AutomationProperties.Name="Column formula" Grid.Column="2" x:Name="FormulaTextBox" Text="{Binding CurrentFormulaText, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Padding="6,4" ToolTip="Formula expression (e.g. A*2 + 1, sin(A), A^2 - B)" />
+                                            <Button Grid.Column="3" Content="Apply" Command="{Binding ApplyFormulaCommand}" Margin="6,0,0,0" Padding="12,4" FontWeight="SemiBold" Style="{DynamicResource PrimaryAction}" />
+                                            <TextBlock Grid.Column="4" Text="{Binding FormulaStatusText}" Foreground="{DynamicResource StudioAccent}" VerticalAlignment="Center" Margin="8,0,4,0" FontSize="11" />
+                                        </Grid>
+                                    </Border>
+                                    <controls:WorksheetControl Grid.Row="1" x:Name="SheetViewportControl" Worksheet="{Binding ActiveWorksheet}" />
+                                </Grid>
                             </layout:LayoutDocument>
                             <layout:LayoutDocument Title="Figure canvas" ContentId="Doc_ActiveGraph" CanClose="False">
                                 <Grid Background="{DynamicResource StudioBase}">

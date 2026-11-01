@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- **Phase 4 Exit Gate: 20-Spectra 3-Peak Global Model + Reactive Pipeline + Multi-Format Report Export**:
+  - `tests/Unit/Pf.UnitTests/Phase4ExitGateTests.cs`: Verified end-to-end global fitting of 20 spectra sharing 3 peak centers and widths with 86 total parameters converging to certified precision.
+  - Linked reactive session pipeline: changing raw data cells automatically flags downstream analyses as stale; executing `RecalculateAll()` restores validity and recomputes all metrics.
+  - Exported structured reports to Markdown, HTML, and vector PDF with full provenance metadata.
+  - Cryptographic audit trail logging for all analysis actions (`Analyze`, `RecalculateAll`, `ExportAnalysis`).
+  - Validated NIST StRD nonlinear regression benchmarks (Misra1a certified parameters from multiple starts, 100-seed Gaussian parameter recovery, Deming orthogonal regression, Levenberg-Marquardt solver).
 - A shared parameterized analysis runner producing structured results for desktop previews and API clients.
 - Example-driven, editable Smart Formula text rules with Unicode-safe parsing, live source links, cycle detection, and undoable replacement.
 - Project schema 2 with automatic schema 1 migration, typed/formula/mirror column restoration, stable sheet IDs, versions, and recipe metadata.

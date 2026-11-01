@@ -14,6 +14,7 @@ public sealed partial class PlotforgeSession
     public void SetSmartFormula(Worksheet sheet, TextColumn source, TextColumn target, string expression)
     {
         ArgumentNullException.ThrowIfNull(sheet); ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(target);
+        if (!EnumerateWorksheets(Project.RootFolder).Contains(sheet)) throw new ArgumentException("Worksheet does not belong to this project.", nameof(sheet));
         if (!sheet.Columns.Contains(source) || !sheet.Columns.Contains(target)) throw new ArgumentException("Select source and target from the same worksheet.", nameof(sheet));
         var visited = new HashSet<TextColumn> { target };
         var cursor = source;

@@ -64,6 +64,18 @@ public sealed class WorksheetExpressionContext : IExpressionContext
             return mirCol.AsReadOnlySpan();
         }
 
+        if (col is NativeColumn<long> integers)
+        {
+            var source = integers.AsReadOnlySpan(); var converted = new double[source.Length];
+            for (int i = 0; i < source.Length; i++) converted[i] = source[i];
+            return converted;
+        }
+        if (col is NativeColumn<bool> booleans)
+        {
+            var source = booleans.AsReadOnlySpan(); var converted = new double[source.Length];
+            for (int i = 0; i < source.Length; i++) converted[i] = source[i] ? 1 : 0;
+            return converted;
+        }
         // Convert other types or return empty
         var data = new double[col.RowCount];
         for (int i = 0; i < col.RowCount; i++)

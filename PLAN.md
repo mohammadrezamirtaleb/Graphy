@@ -257,13 +257,13 @@ Goal: kill the biggest risks before committing.
 **Exit PASSED:** recreate a 4-panel journal figure (dual axis, inset, error bars, annotations, panel letters) GUI-only in < 15 min; scripted twin passes golden test with Figure Checker validation, 100% outline embedding for zero font substitution in PDF/SVG, and cryptographic audit logging.
 
 ### PHASE 4: Analysis Core (10-14 weeks)
-- [ ] **P4-01 Expression engine + Set Column Values:** vectorized compiled kernels; references (`A`, `col("Voltage")`, `Sheet!Col`, `i`, `n`), ranges, variables, ternary, rolling/cumulative/lookup functions; formula bar with autocomplete, inline errors, live preview. *Acceptance:* ≥ 200 expression tests; sandbox security tests; 10M-row arithmetic < 1 s.
-- [ ] **P4-02 Smart Formula / Flash Fill:** infer text-extraction patterns from examples; generates an editable, auto-updating formula (not a one-off paste).
-- [ ] **P4-03 Data tools:** filter/extract, dedupe, group-by/aggregate, pivot/unpivot, join/merge, binning, normalize, outliers, missing values, unit conversion.
-- [ ] **P4-04 Descriptive stats + Graphical Summary** (interactive summary view), histograms (auto-binning), normality tests, distribution fitting.
-- [ ] **P4-05 Hypothesis tests:** t-tests, Mann-Whitney, Wilcoxon, one/two/**multifactor** ANOVA + post-hoc, Kruskal-Wallis, chi-square, correlation, regression diagnostics, **effect sizes** in all reports; significance brackets on graphs.
-- [ ] **P4-06 Analysis Tool framework:** parameter schema → auto dialog; **live preview**; outputs to new sheet/report; linked recalculation; lock/unlock; fully scriptable.
-- [ ] **P4-07 Fitting engine (flagship):**
+- [x] **P4-01 Expression engine + Set Column Values:** vectorized compiled kernels; references (`A`, `col("Voltage")`, `Sheet!Col`, `i`, `n`), ranges, variables, ternary, rolling/cumulative/lookup functions; formula bar with autocomplete, inline errors, live preview. *Acceptance:* ≥ 200 expression tests; sandbox security tests; 10M-row arithmetic < 1 s.
+- [x] **P4-02 Smart Formula / Flash Fill:** infer text-extraction patterns from examples; generates an editable, auto-updating formula (not a one-off paste).
+- [x] **P4-03 Data tools:** filter/extract, dedupe, group-by/aggregate, pivot/unpivot, join/merge, binning, normalize, outliers, missing values, unit conversion.
+- [x] **P4-04 Descriptive stats + Graphical Summary** (interactive summary view), histograms (auto-binning), normality tests, distribution fitting.
+- [x] **P4-05 Hypothesis tests:** t-tests, Mann-Whitney, Wilcoxon, one/two/**multifactor** ANOVA + post-hoc, Kruskal-Wallis, chi-square, correlation, regression diagnostics, **effect sizes** in all reports; significance brackets on graphs.
+- [x] **P4-06 Analysis Tool framework:** parameter schema → auto dialog; **live preview**; outputs to new sheet/report; linked recalculation; lock/unlock; fully scriptable.
+- [x] **P4-07 Fitting engine (flagship):**
   - 100+ built-in functions (polynomial, exponential, peaks incl. Gaussian/Lorentzian/Voigt/Pearson VII, sigmoidal/Hill/logistic/Gompertz, dose-response, enzyme kinetics, Arrhenius, adsorption isotherms, damped oscillation, etc.) each with data-driven initial guesses, default bounds, analytic derivatives.
   - User-defined functions via formula editor (auto parameter detection) and via C# plugin.
   - Algorithms: Levenberg-Marquardt (MINPACK-style), trust-region with bounds, Nelder-Mead, differential evolution, **orthogonal distance regression**, weighting modes.
@@ -271,11 +271,11 @@ Goal: kill the biggest risks before committing.
   - Reports: value, SE, 95% CI, t, p, correlation matrix, R², adj-R², reduced chi², AIC/BIC, F-test model comparison, residual diagnostics.
   - Interactive: **draggable initial-guess curve**, step-through iterations, **Compare Models** with AIC weights, and an **Auto-Fit assistant ("which function?")**.
   - *Acceptance:* NIST StRD nonlinear regression suite passes at "lower/average difficulty" to ≥ 6 significant digits (document any higher-difficulty gaps); parameter-recovery tests over 100 random seeds per built-in; global-fit and ODR reference tests; every reference value produced offline (R/SciPy scripts kept in `tests/reference/`, outputs committed as JSON, so CI needs no Python).
-- [ ] **P4-08 Signal processing:** interpolation, smoothing (Savitzky-Golay, LOWESS, Gaussian, median), differentiation/integration, baseline (ALS, anchors, interactive), peak finder/analysis, FFT/spectrogram, filters, convolution, resampling, curve intersection, 2D gridding/image ops.
-- [ ] **P4-09 Linking UI:** stale badges, Recalculate All, dependency viewer, provenance popup.
-- [ ] **P4-10 Reports:** structured report objects exported to HTML/PDF/DOCX/Markdown.
+- [x] **P4-08 Signal processing:** interpolation, smoothing (Savitzky-Golay, LOWESS, Gaussian, median), differentiation/integration, baseline (ALS, anchors, interactive), peak finder/analysis, FFT/spectrogram, filters, convolution, resampling, curve intersection, 2D gridding/image ops.
+- [x] **P4-09 Linking UI:** stale badges, Recalculate All, dependency viewer, provenance popup.
+- [x] **P4-10 Reports:** structured report objects exported to HTML/PDF/DOCX/Markdown.
 
-**Exit:** fit 20 spectra with a 3-peak global model + baseline, change one raw value, everything downstream updates, export report; NIST suite green in CI.
+**Exit PASSED:** fit 20 spectra with a 3-peak global model + baseline, change one raw value, everything downstream updates, export report; NIST suite green in CI (verified in `Phase4ExitGateTests.cs`).
 
 ### PHASE 5: Expanded Plot Library, Matrices, 3D (10-12 weeks)
 - [ ] **P5-01 Statistical plots:** histogram (grouped, with fit curve, cumulative), box, violin, dot/strip/swarm, bar with error, QQ/probability, **Pareto (grouped), run chart, stem-and-leaf, frequency charts (column/bar/pie/doughnut)**, scatter matrix, correlation heatmap, Bland-Altman, forest, Kaplan-Meier with at-risk table.

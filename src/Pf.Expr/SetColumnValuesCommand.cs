@@ -11,18 +11,21 @@ public sealed class SetColumnValuesCommand : IRepeatableCommand
     private readonly ColumnBase _column;
     private readonly string _formula;
     private readonly IExpressionContext _context;
+    private readonly Func<Worksheet, IExpressionContext>? _contextFactory;
     private readonly double[] _oldValues;
     private double[]? _newValues;
     private readonly string? _oldFormula;
 
     public string Description => $"Set values of '{_column.Name}' using formula: {_formula}";
 
-    public SetColumnValuesCommand(Worksheet worksheet, ColumnBase column, string formula, IExpressionContext? context = null)
+    public SetColumnValuesCommand(Worksheet worksheet, ColumnBase column, string formula, IExpressionContext? context = null,
+        Func<Worksheet, IExpressionContext>? contextFactory = null)
     {
         _worksheet = worksheet ?? throw new ArgumentNullException(nameof(worksheet));
         _column = column ?? throw new ArgumentNullException(nameof(column));
         _formula = formula ?? throw new ArgumentNullException(nameof(formula));
         _context = context ?? new WorksheetExpressionContext(worksheet);
+        _contextFactory = contextFactory;
 
         if (!worksheet.Columns.Contains(column)) throw new ArgumentException("Column must belong to the worksheet.", nameof(column));
         if (column is not NativeColumn<double> && column is not FormulaColumn<double>)
@@ -82,9 +85,17 @@ public sealed class SetColumnValuesCommand : IRepeatableCommand
 
     public ICommand? CreateRepeatCommand(object? currentTarget)
     {
+        if (currentTarget == null) return new SetColumnValuesCommand(_worksheet, _column, _formula, _context, _contextFactory);
+        if (currentTarget is Worksheet sheet)
+        {
+            int selected = sheet.Selection.Ranges.Count > 0 ? sheet.Selection.Ranges[0].StartColumn : -1;
+            currentTarget = sheet.Selection.Ranges.Count > 0 && selected >= 0 && selected < sheet.ColumnCount
+                ? sheet.Columns[selected] : sheet.FindColumn(_column.Name);
+        }
         if (currentTarget is ColumnBase targetCol && targetCol.Parent is Worksheet targetSheet)
         {
-            return new SetColumnValuesCommand(targetSheet, targetCol, _formula);
+            var context = _contextFactory?.Invoke(targetSheet) ?? (targetSheet == _worksheet ? _context : new WorksheetExpressionContext(targetSheet));
+            return new SetColumnValuesCommand(targetSheet, targetCol, _formula, context, _contextFactory);
         }
         return null;
     }

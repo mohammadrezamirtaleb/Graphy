@@ -6,6 +6,18 @@ namespace Pf.UnitTests;
 
 public sealed class ExpressionSafetyTests
 {
+    [Theory]
+    [InlineData("1e-15 ? 1 : 0", 1)]
+    [InlineData("sqrt(-1) ? 1 : 0", 0)]
+    [InlineData("not 1e-15", 0)]
+    [InlineData("sqrt(-1) or 0", 0)]
+    public void ScalarAndVectorTruthSemantics_Agree(string expression, double expected)
+    {
+        var context = new DictionaryExpressionContext(1);
+        Assert.Equal(expected, ExpressionEngine.EvaluateScalar(expression, context));
+        double[] output = new double[1]; ExpressionEngine.EvaluateVector(expression, context, output);
+        Assert.Equal(expected, output[0]);
+    }
     [Fact]
     public void SessionFormula_ResolvesOtherSheetsAndInvariantVariables()
     {
@@ -15,6 +27,8 @@ public sealed class ExpressionSafetyTests
         session.AddNativeColumn(second, "A", new[] { 2.0, 4 });
         session.Project.Variables["gain"] = "1.25";
         session.SetColumnFormula(first, target, "Two!A * gain");
+        Assert.Equal([2.5, 5], target.AsReadOnlySpan().ToArray());
+        Assert.NotNull(session.Commands.RepeatLastAction(first));
         Assert.Equal([2.5, 5], target.AsReadOnlySpan().ToArray());
     }
     [Fact]
