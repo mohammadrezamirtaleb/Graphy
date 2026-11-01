@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P1-06 Project format v1:** save/load, atomic writes, migrations framework, folder mode, spec at `docs/dev/file-format.md`.
+- `src/Pf.IO`: Project storage container format (`ProjectStorage`, `ProjectManifest`, `ProjectDto`), atomic file replacement, `.pfp.d/` folder mode, schema migrations registry (`MigrationRegistry`), and archive security (ZipSlip path validation, ZipBomb compression ratio limits).
+- `tests/Unit/Pf.UnitTests/ProjectStorageTests.cs`: Unit tests verifying save/load round-trips for both `.pfp` and folder modes, schema migration, graceful handling of corrupt archives, and ZipSlip path traversal prevention.
 - Repository initialization with `PLAN.md`, `AGENTS.md`.
 - `docs/decisions/0000-stack.md`: Architecture and technology stack decision.
 - `docs/decisions/0001-dependencies.md`: Third-party dependencies and license verification (P0-01).
