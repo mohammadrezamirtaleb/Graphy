@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P3-09 Journal-size presets, physical-size WYSIWYG, and font-size linter**:
+  - `src/Pf.Plot`: Built `JournalPresets` (`JournalDimension`) covering standard physical print dimensions for Nature Portfolio (1-col 89 mm, 1.5-col 120 mm, 2-col 180 mm), Science/AAAS (1-col 55 mm, 2-col 120 mm, full-page 175 mm), IEEE Transactions (1-col 88.9 mm, 2-col 181 mm), Cell Press (85 mm / 174 mm), ACS (84 mm / 177 mm), APS (86 mm / 178 mm), A4, Letter, and Widescreen 16:9 slides.
+  - `src/Pf.Plot`: Implemented physical conversions across millimeters, inches, typographic points (72 DPI), and pixel outputs at 300 DPI and 600 DPI publication resolutions.
+  - `src/Pf.Plot`: Built `FontSizeLinter` actively auditing graph axes and annotations against publisher-enforced minimum typography thresholds (e.g. flagging unreadable text < 5.0 pt).
+  - `src/Pf.Plot`: Created `ApplyJournalPresetCommand` with undo/redo and Repeat Last Action (`IRepeatableCommand`).
+  - `src/Pf.Api`: Added session methods `SetJournalSize`, `SetCustomPhysicalSize`, and `RunFontSizeLint` with cryptographic audit logging.
+  - `tests/Unit/Pf.UnitTests/JournalPresetsTests.cs`: Added 5 unit tests verifying physical mm-to-pt and mm-to-pixel conversions, publisher dimensions, font size lint checks, and command undo/redo/repeat.
 - [x] **P3-08 Publication themes and graph templates**:
   - `src/Pf.Plot`: Built `GraphTheme` with 10 standard journal presets: `Clean` (default), `Nature` (8 pt Arial, unboxed, inside ticks, Nature palette), `Science` (framed box, opposite mirrored ticks, Science palette), `IEEE` (Times New Roman, boxed, IEEE palette), `ACS` (Helvetica, bold clarity), `APS` (Physical Review, Times, inside ticks, dashed monochrome styles), `Presentation` (large bold typography, high contrast for lecture halls), `Dark` (dark canvas/plot area with neon/pastel series), `ColorblindSafe` (Okabe-Ito/Wong palette with distinct marker shapes and line styles), and `GrayscalePrint` (pure black & white with distinct dash patterns).
   - `src/Pf.Plot`: Implemented `GraphTemplate` capturing full theme styling with metadata (name, description, category, thumbnail) to save and re-apply across graphs.

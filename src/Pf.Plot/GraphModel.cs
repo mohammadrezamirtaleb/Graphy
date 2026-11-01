@@ -53,6 +53,8 @@ public class GraphModel : ProjectObject
     public CoordinateTransform? LastTransform { get; internal set; }
     public SceneNode? OverlayNode { get; set; }
     public double DefaultPaddingPercent { get; set; } = 0.05;
+    public double PhysicalWidthMm { get; set; } = 89.0;
+    public double PhysicalHeightMm { get; set; } = 75.0;
 
     public GraphModel(string name) : base(name)
     {

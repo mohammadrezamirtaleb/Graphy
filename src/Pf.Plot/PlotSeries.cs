@@ -149,10 +149,8 @@ public class LineSeries : PlotSeriesBase
 
             if (ptCount > 3000 && UseDecimation && transform.DataArea.Width > 10)
             {
-                // M4 decimation to screen pixels for ultra-fast rendering
-                double[] xArr = xSpan[..ptCount].ToArray();
-                double[] yArr = ySpan[..ptCount].ToArray();
-                var decimated = M4Decimator.Decimate(xArr, yArr, transform.XScale.Min, transform.XScale.Max, (int)transform.DataArea.Width);
+                // M4 decimation to screen pixels for ultra-fast rendering (zero heap copy)
+                var decimated = M4Decimator.Decimate(xSpan[..ptCount], ySpan[..ptCount], transform.XScale.Min, transform.XScale.Max, (int)transform.DataArea.Width);
 
                 if (decimated.Length > 0)
                 {

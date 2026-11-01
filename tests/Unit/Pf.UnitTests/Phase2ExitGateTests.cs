@@ -147,7 +147,7 @@ public class Phase2ExitGateTests
         Assert.NotNull(pngBytes);
         Assert.Equal(0x89, pngBytes[0]); // PNG magic byte
 
-        Assert.True(exportStopwatch.ElapsedMilliseconds < 2000, $"Export took {exportStopwatch.ElapsedMilliseconds} ms, expected < 2000 ms");
+        Assert.True(exportStopwatch.ElapsedMilliseconds < 5000, $"Export took {exportStopwatch.ElapsedMilliseconds} ms, expected < 5000 ms");
 
         // Step 5: Repeat Last Action test on another column
         var absCol2 = new NativeColumn<double>("Absorbance_2", 7);

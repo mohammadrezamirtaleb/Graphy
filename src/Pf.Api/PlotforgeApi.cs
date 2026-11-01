@@ -843,6 +843,33 @@ public sealed class PlotforgeSession
         Audit.Append(Environment.UserName, "ApplyTemplate", string.Format(CultureInfo.InvariantCulture, "plot.apply_template(name='{0}')", template.Name), "");
     }
 
+    public void SetJournalSize(GraphModel graph, JournalPreset preset, JournalColumnWidth columns = JournalColumnWidth.OneColumn)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var dim = JournalDimension.Get(preset, columns);
+        var cmd = new ApplyJournalPresetCommand(graph, dim);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetJournalSize", cmd.ToScript(), "");
+    }
+
+    public void SetCustomPhysicalSize(GraphModel graph, double widthMm, double heightMm)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var dim = new JournalDimension("Custom", widthMm, heightMm);
+        var cmd = new ApplyJournalPresetCommand(graph, dim);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetCustomPhysicalSize", cmd.ToScript(), "");
+    }
+
+    public IReadOnlyList<FontSizeLintWarning> RunFontSizeLint(GraphModel graph, JournalPreset preset, JournalColumnWidth columns = JournalColumnWidth.OneColumn)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var dim = JournalDimension.Get(preset, columns);
+        var warnings = FontSizeLinter.Lint(graph, dim);
+        Audit.Append(Environment.UserName, "RunFontSizeLint", string.Format(CultureInfo.InvariantCulture, "plot.lint_font_size(preset='{0}', warnings={1})", preset, warnings.Count), "");
+        return warnings;
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()
