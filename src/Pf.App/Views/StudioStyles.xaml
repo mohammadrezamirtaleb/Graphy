@@ -151,29 +151,8 @@
         </Setter>
     </Style>
     <Style TargetType="ad:LayoutDocumentTabItem">
-        <Setter Property="Model" Value="{Binding}" />
         <Setter Property="Foreground" Value="{StaticResource StudioText}" />
         <Setter Property="Background" Value="{StaticResource StudioRaised}" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="ad:LayoutDocumentTabItem">
-                    <Border x:Name="TabChrome" Background="{DynamicResource StudioPanel}" Padding="16,10"
-                            BorderBrush="Transparent" BorderThickness="0,0,0,2" Margin="0,0,4,0">
-                        <TextBlock Text="{Binding Model.Title, RelativeSource={RelativeSource TemplatedParent}}"
-                                   Foreground="{DynamicResource StudioMuted}" FontSize="12" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <DataTrigger Binding="{Binding Model.IsSelected, RelativeSource={RelativeSource Self}}" Value="True">
-                            <Setter TargetName="TabChrome" Property="BorderBrush" Value="{DynamicResource StudioAccent}" />
-                            <Setter TargetName="TabChrome" Property="Background" Value="{DynamicResource StudioRaised}" />
-                        </DataTrigger>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="TabChrome" Property="Background" Value="{DynamicResource StudioRaised}" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
     </Style>
     <Style TargetType="ad:AnchorablePaneTitle">
         <Setter Property="Background" Value="{StaticResource StudioPanel}" />

@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the available desktop work area.
 
 ### Fixed
+- Preserved AvalonDock's native document tab template so workspace titles remain visible
+  after restoring a saved layout.
 - Connected advertised graph shortcuts and wrapped graph tools in narrow panels.
 - Kept command search open when the selected action becomes unavailable.
 - Added English empty-search guidance and an accessible command-search name.

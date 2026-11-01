@@ -35,11 +35,13 @@ public sealed class StudioNavigationTests
                 var start = Assert.Single(dock.Layout.Descendents().OfType<LayoutDocument>(),
                     document => document.ContentId == "Doc_Start");
                 Assert.True(start.IsSelected);
+                Assert.Equal("Start", start.Title);
 
                 window.ViewModel.LoadSpectroscopySampleCommand.Execute(null);
                 var figure = Assert.Single(dock.Layout.Descendents().OfType<LayoutDocument>(),
                     document => document.ContentId == "Doc_ActiveGraph");
                 Assert.True(figure.IsSelected);
+                Assert.Equal("Figure canvas", figure.Title);
                 Assert.False(start.IsSelected);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
