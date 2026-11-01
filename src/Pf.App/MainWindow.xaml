@@ -12,7 +12,17 @@
         WindowStartupLocation="CenterScreen"
         Background="#1E1E1E" Foreground="#ECECEC">
 
+    <Window.InputBindings>
+        <KeyBinding Key="K" Modifiers="Ctrl" Command="{Binding OpenPaletteCommand}" />
+        <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewProjectCommand}" />
+        <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding OpenProjectCommand}" />
+        <KeyBinding Key="S" Modifiers="Ctrl" Command="{Binding SaveProjectCommand}" />
+        <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding UndoCommand}" />
+        <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding RedoCommand}" />
+    </Window.InputBindings>
+
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
         <SolidColorBrush x:Key="PanelBackground" Color="#252526" />
         <SolidColorBrush x:Key="HeaderBackground" Color="#2D2D30" />
         <SolidColorBrush x:Key="BorderBrush" Color="#3E3E42" />
@@ -63,6 +73,8 @@
                 <MenuItem Header="_Redo" Command="{Binding RedoCommand}" InputGestureText="Ctrl+Y" />
             </MenuItem>
             <MenuItem Header="_View">
+                <MenuItem Header="Command _Palette..." Command="{Binding OpenPaletteCommand}" InputGestureText="Ctrl+K" />
+                <Separator Background="#3E3E42" />
                 <MenuItem Header="Toggle Light/Dark _Theme" Command="{Binding ToggleThemeCommand}" />
                 <Separator Background="#3E3E42" />
                 <MenuItem Header="_Reset Window Layout" Command="{Binding ResetLayoutCommand}" />
@@ -81,6 +93,8 @@
                 <Separator Background="#555555" Margin="4,0" />
                 <Button Command="{Binding UndoCommand}" ToolTip="Undo (Ctrl+Z)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Undo</Button>
                 <Button Command="{Binding RedoCommand}" ToolTip="Redo (Ctrl+Y)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Redo</Button>
+                <Separator Background="#555555" Margin="4,0" />
+                <Button Command="{Binding OpenPaletteCommand}" ToolTip="Command Palette (Ctrl+K)" Margin="2" Padding="6,2" Background="#007ACC" Foreground="#FFFFFF">Palette (Ctrl+K)</Button>
                 <Separator Background="#555555" Margin="4,0" />
                 <Button Command="{Binding ResetLayoutCommand}" ToolTip="Reset Panels to Default" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Reset Layout</Button>
             </ToolBar>
@@ -200,5 +214,70 @@
                 <TextBlock Text="Plotforge v0.1.0 (.NET 10 LTS)" Margin="0,0,8,0" />
             </StatusBarItem>
         </StatusBar>
+
+        <!-- 5. Command Palette Overlay (Ctrl+K) -->
+        <Grid Grid.Row="0" Grid.RowSpan="4" Background="#80000000"
+              Visibility="{Binding Palette.IsOpen, Converter={StaticResource BoolToVisibilityConverter}}"
+              MouseDown="OnPaletteBackdrop_MouseDown">
+            <Border Width="640" MaxHeight="450" VerticalAlignment="Top" Margin="0,60,0,0"
+                    Background="#252526" BorderBrush="#007ACC" BorderThickness="1.5" CornerRadius="6">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="25" ShadowDepth="8" Opacity="0.6" Color="#000000" />
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Search Input -->
+                    <Border Grid.Row="0" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="12,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="🔍" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#888888" />
+                            <TextBox x:Name="PaletteSearchBox" Grid.Column="1"
+                                     Text="{Binding Palette.SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     Background="Transparent" Foreground="#FFFFFF" BorderThickness="0" FontSize="15"
+                                     PreviewKeyDown="OnPaletteSearchBox_PreviewKeyDown" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Filtered Actions List -->
+                    <ListBox Grid.Row="1" ItemsSource="{Binding Palette.FilteredActions}"
+                             SelectedItem="{Binding Palette.SelectedAction, Mode=TwoWay}"
+                             Background="#252526" Foreground="#ECECEC" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             MouseDoubleClick="OnPaletteListBox_MouseDoubleClick">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="4,3">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Background="#3E3E42" CornerRadius="3" Padding="6,2" Margin="0,0,10,0">
+                                        <TextBlock Text="{Binding Category}" FontSize="11" Foreground="#AAAAAA" />
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="Medium" Foreground="#ECECEC" VerticalAlignment="Center" />
+                                    <Border Grid.Column="2" Background="#1E1E1E" CornerRadius="3" Padding="6,2" Margin="4,0">
+                                        <TextBlock Text="{Binding Shortcut}" FontSize="11" Foreground="#007ACC" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Footer hint -->
+                    <Border Grid.Row="2" Background="#2D2D30" Padding="8,4" BorderBrush="#3E3E42" BorderThickness="0,1,0,0">
+                        <TextBlock Text="Use ↑ ↓ to navigate, Enter to run, Esc to dismiss" FontSize="11" Foreground="#888888" HorizontalAlignment="Right" />
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

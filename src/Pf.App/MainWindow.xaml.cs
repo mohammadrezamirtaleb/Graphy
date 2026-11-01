@@ -22,6 +22,17 @@ public partial class MainWindow : Window
         var vm = new MainViewModel();
         DataContext = vm;
         vm.RequestResetLayout += (s, e) => ResetToDefaultLayout();
+        vm.Palette.PropertyChanged += (s, e) =>
+        {
+            if (string.Equals(e.PropertyName, nameof(vm.Palette.IsOpen), StringComparison.Ordinal) && vm.Palette.IsOpen)
+            {
+                Dispatcher.InvokeAsync(() =>
+                {
+                    PaletteSearchBox.Focus();
+                    PaletteSearchBox.SelectAll();
+                });
+            }
+        };
 
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
@@ -121,6 +132,43 @@ public partial class MainWindow : Window
             }
             e.Handled = true;
         }
+    }
+
+    private void OnPaletteSearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Down)
+        {
+            ViewModel.Palette.MoveNext();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Up)
+        {
+            ViewModel.Palette.MovePrevious();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter)
+        {
+            ViewModel.Palette.ExecuteSelected();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            ViewModel.Palette.IsOpen = false;
+            e.Handled = true;
+        }
+    }
+
+    private void OnPaletteBackdrop_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (ReferenceEquals(e.OriginalSource, sender))
+        {
+            ViewModel.Palette.IsOpen = false;
+        }
+    }
+
+    private void OnPaletteListBox_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        ViewModel.Palette.ExecuteSelected();
     }
 
     private void OnFileExit_Click(object sender, RoutedEventArgs e)

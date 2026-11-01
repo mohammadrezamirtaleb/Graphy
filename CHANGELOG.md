@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P1-10 Command palette with action registry.**
+- `src/Pf.Core`: Global `ActionRegistry` and `PaletteAction` with multi-tier fuzzy and whole-word relevance scoring, keyword matching, and execution guards.
+- `src/Pf.App`: Global `Ctrl+K` Command Palette overlay with real-time action filtering, category badges, keyboard navigation (Up/Down/Enter/Esc), and core action registrations across File, Edit, View, Plot, Analysis, and Tools.
+- `tests/Unit/Pf.UnitTests/ActionRegistryTests.cs`: Unit tests verifying action registration, unregistration, ranking, and disabled state filtering.
+- `tests/Ui/Pf.UiTests/CommandPaletteTests.cs`: UI tests verifying command palette open/close, live search filtering, wrap-around keyboard navigation, and execution.
 - [x] **P1-09 WPF shell:** main window, dockable panels (Project Explorer/Project Browser, Properties/Inspector, Log, Console), theme, settings, recent files, window layout save/reset.
 - `src/Pf.App`: WPF desktop shell built with C# 14 / .NET 10 LTS and AvalonDock docking system, featuring:
   - Dockable panel layout: Project Explorer tree, Properties/Inspector data grid, Audit & Events Log, and Interactive Console.

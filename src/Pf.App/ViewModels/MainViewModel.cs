@@ -70,11 +70,13 @@ public class MainViewModel : INotifyPropertyChanged
     public AppSettings Settings { get; }
     public PfCommandManager Commands { get; } = new();
     public AuditLog Audit { get; } = new();
+    public ActionRegistry Registry { get; } = new();
 
     public ProjectExplorerViewModel Explorer { get; } = new();
     public PropertiesViewModel Properties { get; } = new();
     public LogViewModel Log { get; } = new();
     public ConsoleViewModel Console { get; } = new();
+    public CommandPaletteViewModel Palette { get; }
 
     public ObservableCollection<DocumentViewModel> Documents { get; } = [];
     public ObservableCollection<string> RecentFiles { get; } = [];
@@ -119,6 +121,7 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand RedoCommand { get; }
     public WpfCommand ResetLayoutCommand { get; }
     public WpfCommand ToggleThemeCommand { get; }
+    public WpfCommand OpenPaletteCommand { get; }
 
     public event EventHandler? RequestResetLayout;
 
@@ -129,6 +132,10 @@ public class MainViewModel : INotifyPropertyChanged
         {
             RecentFiles.Add(file);
         }
+
+        Palette = new CommandPaletteViewModel(Registry);
+        OpenPaletteCommand = Palette.OpenCommand;
+        RegisterDefaultActions();
 
         _currentProject = CreateDefaultProject();
         Explorer.LoadProject(_currentProject);
@@ -303,6 +310,29 @@ public class MainViewModel : INotifyPropertyChanged
             $"Worksheet: {sheet.Name} ({sheet.ColumnCount} columns, {sheet.RowCount} rows)");
         Documents.Add(newDoc);
         newDoc.IsSelected = true;
+    }
+
+    private void RegisterDefaultActions()
+    {
+        Registry.Register(new PaletteAction("file.new", "New Project", "File", NewProject, "Ctrl+N", ["create", "empty"]));
+        Registry.Register(new PaletteAction("file.open", "Open Project...", "File", OpenProject, "Ctrl+O", ["load", "pfp"]));
+        Registry.Register(new PaletteAction("file.save", "Save Project", "File", SaveProject, "Ctrl+S", ["write"]));
+        Registry.Register(new PaletteAction("file.saveas", "Save Project As...", "File", SaveProjectAs, "", ["export", "copy"]));
+        Registry.Register(new PaletteAction("edit.undo", "Undo", "Edit", Undo, "Ctrl+Z", ["revert", "step back"], () => Commands.CanUndo));
+        Registry.Register(new PaletteAction("edit.redo", "Redo", "Edit", Redo, "Ctrl+Y", ["repeat", "step forward"], () => Commands.CanRedo));
+        Registry.Register(new PaletteAction("view.reset_layout", "Reset Window Layout", "View", ResetLayout, "", ["docking", "panels", "restore"]));
+        Registry.Register(new PaletteAction("view.toggle_theme", "Toggle Light/Dark Theme", "View", ToggleTheme, "", ["dark", "light", "color"]));
+        Registry.Register(new PaletteAction("plot.line", "New 2D Line Plot", "Plot", () => Log.AddInfo("Command Palette triggered: 2D Line Plot"), "", ["graph", "curve", "series"]));
+        Registry.Register(new PaletteAction("plot.scatter", "New 2D Scatter Plot", "Plot", () => Log.AddInfo("Command Palette triggered: 2D Scatter Plot"), "", ["points", "xy", "markers"]));
+        Registry.Register(new PaletteAction("plot.bar", "New Column / Bar Chart", "Plot", () => Log.AddInfo("Command Palette triggered: Column / Bar Chart"), "", ["histogram", "bars"]));
+        Registry.Register(new PaletteAction("analysis.linear_fit", "Linear Fit (y = A + B*x)", "Analysis", () => Log.AddInfo("Command Palette triggered: Linear Fit"), "", ["regression", "trendline"]));
+        Registry.Register(new PaletteAction("analysis.nonlinear_fit", "Nonlinear Curve Fit (Auto-Fit Assistant)", "Analysis", () => Log.AddInfo("Command Palette triggered: Nonlinear Fit"), "", ["nlfit", "peak", "gaussian"]));
+        Registry.Register(new PaletteAction("analysis.stats", "Descriptive Statistics", "Analysis", () => Log.AddInfo("Command Palette triggered: Descriptive Statistics"), "", ["mean", "stddev", "median"]));
+        Registry.Register(new PaletteAction("tools.verify_audit", "Verify Audit Log Integrity", "Tools", () =>
+        {
+            var res = Audit.Verify();
+            Log.AddInfo(res.IsValid ? $"Audit integrity check passed ({Audit.Count} entries verified)." : $"Audit check failed: {res.Message}");
+        }, "", ["cryptography", "hash", "tamper"]));
     }
 
     private static Project CreateDefaultProject()

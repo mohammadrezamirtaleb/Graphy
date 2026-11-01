@@ -218,7 +218,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P1-07 Culture hardening:** analyzer rules, locale test harness (de-DE, fr-FR, tr-TR, ja-JP, fa-IR). *Acceptance:* entire unit suite passes in all locales.
 - [x] **P1-08 Plugin abstractions + loader skeleton.**
 - [x] **P1-09 WPF shell:** main window, dockable panels (Project Explorer/Project Browser, Properties/Inspector, Log, Console), theme, settings, recent files, window layout save/reset.
-- [ ] **P1-10 Command palette** with action registry.
+- [x] **P1-10 Command palette** with action registry.
 - [ ] **P1-11 Crash handling, autosave, recovery, structured logging.**
 
 **Exit:** create project, add workbook with a mirror column, edit via API, save, reload, undo/redo, verify audit chain.
