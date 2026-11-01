@@ -57,6 +57,7 @@ public class Axis
 
     public AxisLinkage? Linkage { get; set; }
     public AxisBreak? Break { get; set; }
+    public LiveFieldContext? Context { get; set; }
 
     [SuppressMessage("Usage", "CA2227:Collection properties should be read only", Justification = "Allows setting custom tick label dictionary directly.")]
     public Dictionary<double, string>? CustomTickLabels { get; set; }
@@ -457,12 +458,13 @@ public class Axis
     private TextNode? CreateTitleNode(SKRect dataArea)
     {
         float offset = AxisOffset;
+        string resolvedTitle = Context != null ? LiveFieldResolver.Resolve(Title, Context) : Title;
 
         return Position switch
         {
             AxisPosition.Bottom => new TextNode
             {
-                Text = Title,
+                Text = resolvedTitle,
                 Position = new SKPoint(dataArea.MidX, dataArea.Bottom + offset + MajorTickLength + TickLabelFontSize + 16f),
                 FontFamily = TitleFontFamily,
                 TextSize = TitleFontSize,
@@ -471,7 +473,7 @@ public class Axis
             },
             AxisPosition.Top => new TextNode
             {
-                Text = Title,
+                Text = resolvedTitle,
                 Position = new SKPoint(dataArea.MidX, dataArea.Top - offset - MajorTickLength - TickLabelFontSize - 16f),
                 FontFamily = TitleFontFamily,
                 TextSize = TitleFontSize,
@@ -480,7 +482,7 @@ public class Axis
             },
             AxisPosition.Left => new TextNode
             {
-                Text = Title,
+                Text = resolvedTitle,
                 Position = new SKPoint(dataArea.Left - offset - MajorTickLength - 40f, dataArea.MidY),
                 FontFamily = TitleFontFamily,
                 TextSize = TitleFontSize,
@@ -490,7 +492,7 @@ public class Axis
             },
             AxisPosition.Right => new TextNode
             {
-                Text = Title,
+                Text = resolvedTitle,
                 Position = new SKPoint(dataArea.Right + offset + MajorTickLength + 40f, dataArea.MidY),
                 FontFamily = TitleFontFamily,
                 TextSize = TitleFontSize,

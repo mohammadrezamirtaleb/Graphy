@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P3-05 Rich text, LaTeX math subset, and live metadata fields**:
+  - `src/Pf.Render`: Enhanced `TextLayout` rich text parser with superscript (`^{...}`, `<sup>...</sup>`), subscript (`_{...}`, `<sub>...</sub>`), Greek/symbol replacements (`\alpha`, `\beta`, `\Delta`, `\pi`, `\sigma`, `\mu`, `\circ`, `\pm`, `\approx`, `\leq`, `\geq`, `\times`), and automatic stripping of enclosing LaTeX `$...$` delimiters.
+  - `src/Pf.Plot`: Built `LiveFieldResolver` and `LiveFieldContext` dynamically resolving template tokens (`{col.name}`, `{col.longname}`, `{col.units}`, `{col.comments}`, `{fit.r2}`, `{fit.chi2}`, `{fit.equation}`, `{graph.name}`, `{sheet.name}`) in axis titles, plot titles, and annotations.
+  - `src/Pf.Plot`: Integrated `LiveFieldContext` into `Axis` and `GraphModel` scene generation, dynamically updating titles when column units, long names, or fit results are updated.
+  - `tests/Unit/Pf.UnitTests/RichTextAndMathLabelTests.cs`: Added 7 comprehensive unit tests verifying sub/superscript parsing, HTML subscript/superscript tags, LaTeX symbol mappings, live column metadata resolution, live fit metrics formatting, end-to-end dynamic axis title updates on column unit modifications, and math mode rendering.
 - [x] **P3-04 Advanced axes: breaks, custom tick labels, rotated, opposite, and offset**:
   - `src/Pf.Plot`: Implemented `AxisBreak` and `BrokenScale` projecting piecewise linear and non-linear data segments across omitted intervals with visual break marks (`//` diagonal slashes) and tick suppression within the omitted range.
   - `src/Pf.Plot`: Added `CustomTickLabels` (categorical and string replacement dictionary) and `ExplicitTicks` on `Axis` for custom placement and labeling.

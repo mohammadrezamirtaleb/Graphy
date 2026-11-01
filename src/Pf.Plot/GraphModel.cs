@@ -245,6 +245,20 @@ public class GraphModel : ProjectObject
         {
             if (!layer.IsVisible) continue;
 
+            var firstSeries = layer.Series.FirstOrDefault(s => s.IsVisible);
+            if (layer.BottomAxis.Context == null && firstSeries?.XColumn != null)
+            {
+                layer.BottomAxis.Context = new LiveFieldContext { Column = firstSeries.XColumn, Graph = this, Worksheet = (firstSeries.XColumn as ColumnBase)?.Parent as Worksheet };
+            }
+            if (layer.LeftAxis.Context == null && firstSeries?.YColumn != null)
+            {
+                layer.LeftAxis.Context = new LiveFieldContext { Column = firstSeries.YColumn, Graph = this, Worksheet = (firstSeries.YColumn as ColumnBase)?.Parent as Worksheet };
+            }
+            if (layer.RightAxis != null && layer.RightAxis.Context == null && firstSeries?.YColumn != null)
+            {
+                layer.RightAxis.Context = new LiveFieldContext { Column = firstSeries.YColumn, Graph = this, Worksheet = (firstSeries.YColumn as ColumnBase)?.Parent as Worksheet };
+            }
+
             SKRect layerDataArea;
             bool isInset = layer.NormalizedBounds != new SKRect(0f, 0f, 1f, 1f);
 

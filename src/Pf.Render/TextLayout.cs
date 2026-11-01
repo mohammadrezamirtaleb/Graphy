@@ -97,6 +97,7 @@ public static class RichTextParser
         ["\\sqrt"] = "\u221A",
         ["\\degree"] = "\u00B0",
         ["\\deg"] = "\u00B0",
+        ["\\circ"] = "\u00B0",
         ["\\hbar"] = "\u210F",
         ["\\AA"] = "\u00C5",
         ["\\angstrom"] = "\u00C5",
@@ -110,6 +111,24 @@ public static class RichTextParser
     public static string ReplaceLatexSymbols(string input)
     {
         if (string.IsNullOrEmpty(input)) return string.Empty;
+
+        // Support LaTeX math enclosing '$' delimiters (e.g. "$T_{avg}$" -> "T_{avg}")
+        if (input.StartsWith('$') && input.EndsWith('$') && input.Length >= 2)
+        {
+            input = input[1..^1];
+        }
+
+        // Support HTML-style <sub> and <sup>
+        if (input.Contains("<sub", StringComparison.OrdinalIgnoreCase))
+        {
+            input = Regex.Replace(input, @"<sub\s*>", "_{", RegexOptions.IgnoreCase);
+            input = Regex.Replace(input, @"</sub\s*>", "}", RegexOptions.IgnoreCase);
+        }
+        if (input.Contains("<sup", StringComparison.OrdinalIgnoreCase))
+        {
+            input = Regex.Replace(input, @"<sup\s*>", "^{", RegexOptions.IgnoreCase);
+            input = Regex.Replace(input, @"</sup\s*>", "}", RegexOptions.IgnoreCase);
+        }
 
         var fracRegex = new Regex(@"\\frac\{([^{}]+)\}\{([^{}]+)\}", RegexOptions.Compiled);
         string result = fracRegex.Replace(input, "$1/$2");
