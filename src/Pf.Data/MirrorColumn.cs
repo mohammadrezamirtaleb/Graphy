@@ -20,8 +20,14 @@ public class MirrorColumn<T> : ColumnBase where T : struct
     {
         ArgumentNullException.ThrowIfNull(sourceColumn);
         _sourceColumn = sourceColumn;
+        _sourceColumn.DataChanged += OnSourceDataChanged;
         LongName = sourceColumn.LongName;
         Units = sourceColumn.Units;
+    }
+
+    private void OnSourceDataChanged(object? sender, EventArgs e)
+    {
+        NotifyDataChanged();
     }
 
     public T this[int index]

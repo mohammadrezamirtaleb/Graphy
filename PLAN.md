@@ -230,7 +230,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P2-04 Excel import** (sheet/range picker; bring cell formulas in as column formulas where translatable).
 - [x] **P2-05 Scene graph + Skia screen backend + text layout.**
 - [x] **P2-06 Axes/scales:** linear, log10/log2/ln, reciprocal, date/time; nice ticks; minor ticks; SI/engineering/scientific formats; inversion.
-- [ ] **P2-07 Plot types:** line, scatter, line+symbol, column/bar (grouped, stacked); live-linked to columns. *Acceptance:* cell edit updates a 100k-point graph < 100 ms.
+- [x] **P2-07 Plot types:** line, scatter, line+symbol, column/bar (grouped, stacked); live-linked to columns. *Acceptance:* cell edit updates a 100k-point graph < 100 ms.
 - [ ] **P2-08 Graph window:** title, auto axis titles, legend, grid, tight layout.
 - [ ] **P2-09 Interaction tools:** select, zoom (rect/wheel/axis), pan, data reader, screen reader, data selector, reset.
 - [ ] **P2-10 Smart Plot + drag-and-drop;** Plot Setup panel.

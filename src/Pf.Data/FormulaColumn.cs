@@ -33,7 +33,7 @@ public class FormulaColumn<T> : ColumnBase where T : struct
         ArgumentNullException.ThrowIfNull(data);
         _evaluatedData = data;
         _count = data.Length;
-        Touch();
+        NotifyDataChanged();
     }
 
     public ReadOnlySpan<T> AsReadOnlySpan() => _evaluatedData.AsSpan(0, _count);

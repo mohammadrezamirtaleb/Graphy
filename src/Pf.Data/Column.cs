@@ -79,6 +79,7 @@ public interface IColumn
     int RowCount { get; }
     ColumnMask Mask { get; }
     Dictionary<string, string> UserParameters { get; }
+    event EventHandler? DataChanged;
     string GetFormattedValue(int row);
 }
 
@@ -90,6 +91,14 @@ public abstract class ColumnBase : ProjectObject, IColumn
     public abstract int RowCount { get; }
     public ColumnMask Mask { get; } = new();
     public Dictionary<string, string> UserParameters { get; } = new(StringComparer.Ordinal);
+
+    public event EventHandler? DataChanged;
+
+    public void NotifyDataChanged()
+    {
+        Touch();
+        DataChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     protected ColumnBase(string name) : base(name) { }
 
@@ -139,7 +148,7 @@ public class NativeColumn<T> : ColumnBase where T : struct
             Array.Resize(ref _data, newCap);
         }
         _count = newRowCount;
-        Touch();
+        NotifyDataChanged();
     }
 
     public T this[int index]
@@ -152,7 +161,7 @@ public class NativeColumn<T> : ColumnBase where T : struct
                 Resize(index + 1);
             }
             _data[index] = value;
-            Touch();
+            NotifyDataChanged();
         }
     }
 

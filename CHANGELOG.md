@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-07 Plot types live-linked to columns**:
+  - `src/Pf.Data`: Enhanced `IColumn` and `ColumnBase` with `event EventHandler? DataChanged` and `NotifyDataChanged()`, notifying downstream consumers when column data is modified, resized, or re-evaluated.
+  - `src/Pf.Plot`: Built `IPlotSeries` and `PlotSeriesBase` supporting automated subscription and live-linking to source worksheet columns (`XColumn`, `YColumn`).
+  - `src/Pf.Plot`: Implemented `LineSeries` with automatic M4 decimation for high point counts, `ScatterSeries` utilizing `MarkerNode` and `MarkerAtlas`, `LineAndSymbolSeries`, and `BarSeries` with grouped and stacked modes for horizontal/vertical layouts.
+  - `tests/Unit/Pf.UnitTests/PlotSeriesTests.cs`: Verified data bounding boxes, path and marker scene generation, grouped/stacked bar rect math, column mutation event propagation, and the performance acceptance gate (cell edit updating a 100k-point graph in < 100 ms).
 - [x] **P2-06 Axes, scales, and coordinate transforms**:
   - `src/Pf.Plot`: Implemented comprehensive scale hierarchy: `LinearScale`, `Log10Scale`, `Log2Scale`, `LnScale`, `ReciprocalScale`, and `DateTimeScale` with forward/inverse normalization transforms and axis inversion support.
   - `src/Pf.Plot`: Implemented Heckbert / Wilkinson nice numbers algorithm (`NiceNumber`) for automatic major tick intervals and multi-subtick generation.
