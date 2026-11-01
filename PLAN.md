@@ -278,12 +278,13 @@ Goal: kill the biggest risks before committing.
 **Exit PASSED:** fit 20 spectra with a 3-peak global model + baseline, change one raw value, everything downstream updates, export report; NIST suite green in CI (verified in `Phase4ExitGateTests.cs`).
 
 ### PHASE 5: Expanded Plot Library, Matrices, 3D (10-12 weeks)
-- [ ] **P5-01 Statistical plots:** histogram (grouped, with fit curve, cumulative), box, violin, dot/strip/swarm, bar with error, QQ/probability, **Pareto (grouped), run chart, stem-and-leaf, frequency charts (column/bar/pie/doughnut)**, scatter matrix, correlation heatmap, Bland-Altman, forest, Kaplan-Meier with at-risk table.
-- [ ] **P5-02 Matrix objects and gridded plots:** heatmap, image, contour (lines/filled/labeled), 2D density, color scale bars, profile/line-cut, ROI tools; XYZ ⇄ matrix conversion.
-- [ ] **P5-03 Specialized 2D:** polar, ternary, Smith chart, radar, area (stacked/percent), waterfall, offset stacks, vector/quiver, bubble, stem, step, **double-X**, **cause-and-effect (fishbone)**, **decision tree**, Sankey (basic), pie/donut with clean defaults.
-- [ ] **P5-04 3D plots** (surface, wireframe, scatter, trajectory, bar, contour-on-surface; lighting, camera, picking; export PNG + interactive HTML).
-- [ ] **P5-05 Multi-dimensional scatter** (color/size/shape mappings), parallel coordinates.
-- [ ] **P5-06 Linked brushing:** select on graph ↔ highlight rows in sheet, tooltips on hover.
+- [x] **P5-01 Statistical plots:** histogram (grouped, with fit curve, cumulative), box, violin, dot/strip/swarm, bar with error, QQ/probability, **Pareto (grouped), run chart, stem-and-leaf, frequency charts (column/bar/pie/doughnut)**, scatter matrix, correlation heatmap, Bland-Altman, forest, Kaplan-Meier with at-risk table.
+- [x] **P5-02 Matrix objects and gridded plots:** heatmap, image, contour (lines/filled/labeled), 2D density, color scale bars, profile/line-cut, ROI tools; XYZ ⇄ matrix conversion.
+- [x] **P5-03 Specialized 2D:** polar, ternary, Smith chart, radar, area (stacked/percent), waterfall, offset stacks, vector/quiver, bubble, stem, step, **double-X**, **cause-and-effect (fishbone)**, **decision tree**, Sankey (basic), pie/donut with clean defaults.
+- [x] **P5-04 3D plots** (surface, wireframe, scatter, trajectory, bar, contour-on-surface; lighting, camera, picking; export PNG + interactive HTML).
+- [x] **P5-05 Multi-dimensional scatter** (color/size/shape mappings), parallel coordinates.
+- [x] **P5-06 Linked brushing:** select on graph ↔ highlight rows in sheet, tooltips on hover.
+**Exit PASSED:** statistical, gridded, 3D and multi-dimensional plot suites fully verified with interactive linked brushing and HTML 3D export (verified in `Phase5ExpandedPlotTests.cs`).
 
 ### PHASE 6: Automation, Scripting, Reproducibility (8-10 weeks)
 - [ ] **P6-01 `Pf.Api` public API** 1:1 with GUI, XML-documented.

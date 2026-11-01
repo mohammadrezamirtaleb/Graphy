@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- **Phase 5: Expanded Plot Library, Matrix Objects, 3D Visualizations, and Linked Brushing**:
+  - `StatisticalSeries`: Grouped and auto-binned `HistogramPlotSeries`, `BoxPlotSeries` with customizable whiskers and outliers, `ViolinPlotSeries` with kernel density estimation, `DotPlotSeries` with deterministic jitter, `QQPlotSeries` with normal theoretical quantiles and Blom plotting positions, `ParetoSeries` with cumulative percentage curve, `BlandAltmanSeries` with mean bias and $\pm 1.96$ SD agreement limits, and `KaplanMeierSeries` survival curves with censored tick markers.
+  - `MatrixData` and `GriddedSeries`: 2D memory-contiguous matrix structure with bilinear interpolation, arbitrary line profile extraction, and Inverse Distance Weighting (IDW) gridding from scattered XYZ points. `HeatmapPlotSeries` with integrated color scale bars and `ContourPlotSeries` isoline generation using the Marching Squares algorithm.
+  - `Specialized2DSeries`: `PolarPlotSeries` (polar to Cartesian transformation), `TernaryPlotSeries` (barycentric equilateral triangle projection), `RadarPlotSeries` (multi-variable spider polygon web), `QuiverPlotSeries` (vector field arrow shafts and heads), `StepPlotSeries` (pre/post/mid step transitions), and `PieDonutPlotSeries` with configurable inner hole ratio and percentage labeling.
+  - `Plot3D`: `Camera3D` with perspective/orthographic projection, azimuth, and elevation controls; `Scatter3DSeries` depth-sorted point clouds; `Trajectory3DSeries` 3D space curves; `Surface3DSeries` with colormap elevations and wireframes; and `Html3DExporter` for standalone interactive WebGL/Three.js 3D HTML exports.
+  - `MultiDimensionalSeries`: `MultiDimensionalScatterSeries` with simultaneous position, bubble size, and perceptual colormap mapping; `ParallelCoordinatesSeries` with normalized multi-axis polylines.
+  - `LinkedBrushingController`: Bi-directional synchronized selection between Skia graph canvases and virtual worksheet grids with selection event notification and point masking.
 - **Phase 4 Exit Gate: 20-Spectra 3-Peak Global Model + Reactive Pipeline + Multi-Format Report Export**:
   - `tests/Unit/Pf.UnitTests/Phase4ExitGateTests.cs`: Verified end-to-end global fitting of 20 spectra sharing 3 peak centers and widths with 86 total parameters converging to certified precision.
   - Linked reactive session pipeline: changing raw data cells automatically flags downstream analyses as stale; executing `RecalculateAll()` restores validity and recomputes all metrics.
