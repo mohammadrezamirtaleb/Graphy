@@ -254,7 +254,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P3-11 Font strategy:** bundled open fonts for identical output on every machine; embed in PDF/SVG or convert to outlines.
 - [x] **P3-12 Figure Checker:** overlaps, tiny fonts, missing units, low contrast, inconsistent decimals.
 
-**Exit:** recreate a 4-panel journal figure (dual axis, inset, error bars, annotations, panel letters) GUI-only in < 15 min; scripted twin passes golden test.
+**Exit PASSED:** recreate a 4-panel journal figure (dual axis, inset, error bars, annotations, panel letters) GUI-only in < 15 min; scripted twin passes golden test with Figure Checker validation, 100% outline embedding for zero font substitution in PDF/SVG, and cryptographic audit logging.
 
 ### PHASE 4: Analysis Core (10-14 weeks)
 - [ ] **P4-01 Expression engine + Set Column Values:** vectorized compiled kernels; references (`A`, `col("Voltage")`, `Sheet!Col`, `i`, `n`), ranges, variables, ternary, rolling/cumulative/lookup functions; formula bar with autocomplete, inline errors, live preview. *Acceptance:* ≥ 200 expression tests; sandbox security tests; 10M-row arithmetic < 1 s.

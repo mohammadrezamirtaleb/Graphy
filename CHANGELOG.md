@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **Phase 3 Exit Gate: 4-Panel Publication Journal Figure Golden Test**:
+  - `tests/Unit/Pf.UnitTests/Phase3ExitGateTests.cs`: Verified end-to-end recreation of a 4-panel publication figure ((a) Dual-axis Absorbance vs Temperature, (b) Main spectrum with zoomed peak inset, (c) Error bars with translucent confidence band area fill, (d) Rich text math labels with curly brace, scale bar, and arrow annotations).
+  - Validated with Nature 2-column physical sizing (180 mm x 120 mm @ 300 DPI), passed `FigureChecker` rule-based audit with 0 errors and 0 warnings, verified vector outline PDF and SVG export with zero font substitution (`<path` vector glyphs and no unresolved `<text`), and verified cryptographic audit trail.
 - [x] **P3-12 Figure Checker: rule-based audit and auto-fix suggestions**:
   - `src/Pf.Plot`: Implemented `FigureChecker` and `FigureCheckerReport` providing rule-based inspection across font sizes (comparing against publisher thresholds), W3C contrast ratios (luminance checking on light/dark backgrounds), decimal consistency across tick labels, and text element bounding-box collisions.
   - `src/Pf.Plot`: Built auto-fix actions for all flagged issues and created `AutoFixFigureCommand` implementing `IRepeatableCommand`.
