@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-01 Worksheet control**:
+  - `src/Pf.Data`: Added `CellRange` and `WorksheetSelection` supporting disjoint multi-range selections, active cell focus, intersection checks, and selection change notifications.
+  - `src/Pf.Data`: Enhanced `Worksheet` with frozen header metadata support (`HeaderRowType`: ShortName, Designation, LongName, Units, Comments, UserParameters) and `VirtualGridViewport` with hit-testing for headers and data cells.
+  - `src/Pf.App`: Implemented `WorksheetControl` virtualized WPF control with custom `OnRender` and frozen pens/brushes, rendering frozen header rows, frozen row index headers, data cells, selection highlights, active cell borders, and masked row styling with 0 Gen-2 GCs.
+  - `src/Pf.Api`: Added session selection methods (`SelectRange`, `ClearSelection`) guaranteeing complete API parity with GUI capabilities.
+  - `tests/Unit/Pf.UnitTests/WorksheetSelectionTests.cs`: Unit tests for cell range math, multi-range selection, viewport hit-testing, and API parity.
+  - `tests/Ui/Pf.UiTests/WorksheetControlTests.cs`: UI tests for STA control layout, column/row selection, and 5M-row smooth scrolling benchmark meeting §9 perf budget (>= 60 FPS, 0 Gen-2 GCs).
 - **Phase 1 Milestone Exit Verification**: Complete end-to-end integration test (`Phase1ExitTests`) verifying project creation, nested workbooks, zero-copy `MirrorColumn<T>` views, headless manipulation via `Pf.Api` (`PlotforgeSession`), `.pfp` container and `.pfp.d/` folder persistence, round-trip reload, atomic Undo/Redo restoration, and cryptographic audit log chain verification.
 - `src/Pf.Api`: Implemented public headless API facade (`PlotforgeSession`) providing high-level commands for project manipulation, columnar operations, mirror bindings, cell edits, and audit tracking.
 - [x] **P1-11 Crash handling, autosave, recovery, structured logging.**

@@ -5,17 +5,48 @@ using Pf.Core;
 
 namespace Pf.Data;
 
+public enum HeaderRowType
+{
+    ShortName,
+    Designation,
+    LongName,
+    Units,
+    Comments,
+    UserParameter
+}
+
 public class Worksheet : ProjectObject
 {
     private readonly List<ColumnBase> _columns = [];
+    private readonly List<string> _userParameterRows = [];
 
     public IReadOnlyList<ColumnBase> Columns => _columns;
+
+    public IList<string> UserParameterRows => _userParameterRows;
+
+    public WorksheetSelection Selection { get; } = new();
 
     public int ColumnCount => _columns.Count;
 
     public int RowCount => _columns.Count > 0 ? _columns.Max(c => c.RowCount) : 0;
 
     public Worksheet(string name) : base(name) { }
+
+    public string GetHeaderValue(HeaderRowType type, int columnIndex, string? userParamName = null)
+    {
+        if ((uint)columnIndex >= (uint)_columns.Count) return string.Empty;
+        var col = _columns[columnIndex];
+        return type switch
+        {
+            HeaderRowType.ShortName => col.Name,
+            HeaderRowType.Designation => $"({col.Designation})",
+            HeaderRowType.LongName => col.LongName,
+            HeaderRowType.Units => col.Units,
+            HeaderRowType.Comments => col.Comments,
+            HeaderRowType.UserParameter => userParamName != null && col.UserParameters.TryGetValue(userParamName, out var v) ? v : string.Empty,
+            _ => string.Empty
+        };
+    }
 
     public void AddColumn(ColumnBase column)
     {

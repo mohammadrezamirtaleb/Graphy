@@ -67,6 +67,7 @@ public class MainViewModel : INotifyPropertyChanged
     private Project _currentProject;
     private string? _currentFilePath;
     private string _statusText = "Ready";
+    private Worksheet? _activeWorksheet;
 
     public AppSettings Settings { get; }
     public PfCommandManager Commands { get; } = new();
@@ -78,6 +79,19 @@ public class MainViewModel : INotifyPropertyChanged
     public LogViewModel Log { get; } = new();
     public ConsoleViewModel Console { get; } = new();
     public CommandPaletteViewModel Palette { get; }
+
+    public Worksheet? ActiveWorksheet
+    {
+        get => _activeWorksheet;
+        set
+        {
+            if (_activeWorksheet != value)
+            {
+                _activeWorksheet = value;
+                OnPropertyChanged();
+            }
+        }
+    }
 
     public ObservableCollection<DocumentViewModel> Documents { get; } = [];
     public ObservableCollection<string> RecentFiles { get; } = [];
@@ -144,6 +158,15 @@ public class MainViewModel : INotifyPropertyChanged
 
         _currentProject = CreateDefaultProject();
         Explorer.LoadProject(_currentProject);
+
+        if (_currentProject.RootFolder.Items.Count > 0 &&
+            _currentProject.RootFolder.Items[0] is Folder rootFolder &&
+            rootFolder.Items.Count > 0 &&
+            rootFolder.Items[0] is Workbook initWb &&
+            initWb.Sheets.Count > 0)
+        {
+            OpenDocument(initWb.Sheets[0]);
+        }
 
         Explorer.NodeSelected += (s, e) =>
         {
@@ -302,6 +325,7 @@ public class MainViewModel : INotifyPropertyChanged
     public void OpenDocument(Worksheet sheet)
     {
         ArgumentNullException.ThrowIfNull(sheet);
+        ActiveWorksheet = sheet;
         foreach (var doc in Documents)
         {
             if (doc.Model == sheet)

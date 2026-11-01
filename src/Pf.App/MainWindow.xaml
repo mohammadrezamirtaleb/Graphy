@@ -6,6 +6,7 @@
         xmlns:dock="clr-namespace:AvalonDock;assembly=AvalonDock"
         xmlns:layout="clr-namespace:AvalonDock.Layout;assembly=AvalonDock"
         xmlns:vm="clr-namespace:Pf.App.ViewModels"
+        xmlns:controls="clr-namespace:Pf.App.Controls"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}"
         Height="768" Width="1200"
@@ -129,13 +130,8 @@
 
                         <!-- Center: Document Area for Worksheets and Graphs -->
                         <layout:LayoutDocumentPane x:Name="CentralDocumentPane">
-                            <layout:LayoutDocument Title="Sheet1 (Active)" ContentId="Doc_Sheet1" CanClose="True">
-                                <Grid Background="#1E1E1E">
-                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                                        <TextBlock Text="📊 Plotforge Virtualized Worksheet Viewport" FontSize="18" FontWeight="SemiBold" Foreground="#ECECEC" HorizontalAlignment="Center" Margin="0,0,0,8" />
-                                        <TextBlock Text="Double click columns in Project Explorer to view or edit cell buffers." FontSize="13" Foreground="#999999" HorizontalAlignment="Center" />
-                                    </StackPanel>
-                                </Grid>
+                            <layout:LayoutDocument Title="Active Worksheet" ContentId="Doc_ActiveWorksheet" CanClose="False">
+                                <controls:WorksheetControl x:Name="SheetViewportControl" Worksheet="{Binding ActiveWorksheet}" />
                             </layout:LayoutDocument>
                         </layout:LayoutDocumentPane>
 

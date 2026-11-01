@@ -123,6 +123,28 @@ public sealed class PlotforgeSession
         return false;
     }
 
+    public void SelectRange(Worksheet sheet, int startRow, int startCol, int endRow, int endCol, bool addToExisting = false)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        var range = new CellRange(startRow, startCol, endRow, endCol);
+        if (addToExisting)
+        {
+            sheet.Selection.AddRange(range);
+        }
+        else
+        {
+            sheet.Selection.SetRange(range);
+        }
+        Audit.Append(Environment.UserName, "SelectRange", $"R{startRow}C{startCol}:R{endRow}C{endCol}", "");
+    }
+
+    public void ClearSelection(Worksheet sheet)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        sheet.Selection.Clear();
+        Audit.Append(Environment.UserName, "ClearSelection", sheet.Name, "");
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()
