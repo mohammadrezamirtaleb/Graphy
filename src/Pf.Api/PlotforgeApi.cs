@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using Pf.Core;
@@ -707,6 +708,92 @@ public sealed class PlotforgeSession
         var cmd = new ConfigureCategoricalMappingCommand(series, mapping);
         Commands.Execute(cmd);
         Audit.Append(Environment.UserName, "SetCategoricalMapping", cmd.ToScript(), "");
+    }
+
+    public void AddAnnotation(GraphModel graph, AnnotationBase annotation)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(annotation);
+        var cmd = new AddAnnotationCommand(graph, annotation);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "AddAnnotation", cmd.ToScript(), "");
+    }
+
+    public void RemoveAnnotation(GraphModel graph, AnnotationBase annotation)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(annotation);
+        var cmd = new RemoveAnnotationCommand(graph, annotation);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "RemoveAnnotation", cmd.ToScript(), "");
+    }
+
+    public TextAnnotation AddTextAnnotation(GraphModel graph, string text, double x, double y)
+    {
+        var ann = new TextAnnotation { Text = text, X = x, Y = y };
+        AddAnnotation(graph, ann);
+        return ann;
+    }
+
+    public ArrowAnnotation AddArrowAnnotation(GraphModel graph, double x1, double y1, double x2, double y2, bool doubleHeaded = false)
+    {
+        var ann = new ArrowAnnotation { X1 = x1, Y1 = y1, X2 = x2, Y2 = y2, IsDoubleHeaded = doubleHeaded };
+        AddAnnotation(graph, ann);
+        return ann;
+    }
+
+    public ShapeAnnotation AddShapeAnnotation(GraphModel graph, ShapeType type, double x1, double y1, double x2, double y2)
+    {
+        var ann = new ShapeAnnotation { Type = type, X1 = x1, Y1 = y1, X2 = x2, Y2 = y2 };
+        AddAnnotation(graph, ann);
+        return ann;
+    }
+
+    public CurlyBraceAnnotation AddCurlyBraceAnnotation(GraphModel graph, double x1, double y1, double x2, double y2, string label = "")
+    {
+        var ann = new CurlyBraceAnnotation { X1 = x1, Y1 = y1, X2 = x2, Y2 = y2, Label = label };
+        AddAnnotation(graph, ann);
+        return ann;
+    }
+
+    public ScaleBarAnnotation AddScaleBarAnnotation(GraphModel graph, double x, double y, double length, string unit = "µm")
+    {
+        var ann = new ScaleBarAnnotation { X = x, Y = y, DataLength = length, UnitLabel = unit };
+        AddAnnotation(graph, ann);
+        return ann;
+    }
+
+    public CalloutAnnotation AddCalloutAnnotation(GraphModel graph, string text, double targetX, double targetY, double boxX, double boxY)
+    {
+        var ann = new CalloutAnnotation { Text = text, TargetX = targetX, TargetY = targetY, BoxX = boxX, BoxY = boxY };
+        AddAnnotation(graph, ann);
+        return ann;
+    }
+
+    public InkAnnotation AddInkAnnotation(GraphModel graph, IEnumerable<IEnumerable<SKPoint>> strokes, SKColor color)
+    {
+        ArgumentNullException.ThrowIfNull(strokes);
+        var ann = new InkAnnotation { Color = color };
+        foreach (var stroke in strokes)
+        {
+            ann.Strokes.Add(stroke.ToList());
+        }
+        AddAnnotation(graph, ann);
+        return ann;
+    }
+
+    public void GroupAnnotations(IEnumerable<AnnotationBase> annotations, string groupId)
+    {
+        ArgumentNullException.ThrowIfNull(annotations);
+        var cmd = new GroupAnnotationsCommand(annotations, groupId);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "GroupAnnotations", cmd.ToScript(), "");
+    }
+
+    public void AlignAnnotations(IReadOnlyList<AnnotationBase> annotations, AnnotationAlignment alignment, CoordinateTransform transform, SKRect canvasRect)
+    {
+        AnnotationAligner.Align(annotations, alignment, transform, canvasRect);
+        Audit.Append(Environment.UserName, "AlignAnnotations", string.Format(CultureInfo.InvariantCulture, "plot.align_annotations(alignment='{0}')", alignment), "");
     }
 
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();

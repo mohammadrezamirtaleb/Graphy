@@ -32,6 +32,7 @@ public class GraphModel : ProjectObject
     }
 
     public ObservableCollection<GraphLayer> Layers { get; } = [];
+    public ObservableCollection<AnnotationBase> Annotations { get; } = [];
 
     public GraphLayer PrimaryLayer => Layers.Count > 0 ? Layers[0] : throw new InvalidOperationException("Graph has no layers.");
 
@@ -380,7 +381,19 @@ public class GraphModel : ProjectObject
             }
         }
 
-        // 6. Overlay
+        // 6. Annotations
+        var canvasRect = new SKRect(0f, 0f, width, height);
+        foreach (var ann in Annotations)
+        {
+            if (!ann.IsVisible) continue;
+            var targetLayer = (ann.TargetLayerIndex >= 0 && ann.TargetLayerIndex < Layers.Count)
+                ? Layers[ann.TargetLayerIndex]
+                : PrimaryLayer;
+            var trans = targetLayer.LastTransform ?? LastTransform ?? targetLayer.CreateTransform(primaryDataArea);
+            scene.Root.AddChild(ann.GenerateSceneNodes(trans, canvasRect));
+        }
+
+        // 7. Overlay
         if (OverlayNode != null)
         {
             scene.Root.AddChild(OverlayNode);

@@ -247,7 +247,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P3-04 Advanced axes:** breaks, custom tick labels, rotated, opposite, offset, formula-linked secondary axes, smart date ticks.
 - [x] **P3-05 Rich text and math labels:** sub/superscript, Greek, LaTeX subset; live fields `{col.units}`, `{fit.r2}`.
 - [x] **P3-06 Error bars, fills, colormaps, transparency, symbol/line mapping by column or group.**
-- [ ] **P3-07 Annotations** (text, arrows, shapes, braces, scale bars, callouts), snapping, alignment guides, groups; Windows Ink pen annotation.
+- [x] **P3-07 Annotations** (text, arrows, shapes, braces, scale bars, callouts), snapping, alignment guides, groups; Windows Ink pen annotation.
 - [ ] **P3-08 Themes and templates:** Clean (default), Nature-like, Science-like, IEEE, ACS, APS, Presentation, Dark, Colorblind, B&W print; "Save as template" with thumbnail; apply to many graphs.
 - [ ] **P3-09 Journal-size presets** with physical-size WYSIWYG and font-size lints.
 - [ ] **P3-10 Color system:** perceptual palettes, colormap editor, colorblind simulation toggle.

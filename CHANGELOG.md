@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P3-07 Publication Annotations and Windows Ink pen support**:
+  - `src/Pf.Plot`: Built extensible `Annotations` model (`AnnotationBase`) supporting data coordinates (`DataCoordinates`), normalized page coordinates (`NormalizedCoordinates`), and absolute screen pixel coordinates.
+  - `src/Pf.Plot`: Implemented `TextAnnotation` (with rich text & math, background box, border, padding, and rotation), `ArrowAnnotation` (single and double-headed with customizable head geometry and dash patterns), and `ShapeAnnotation` (rectangles and ellipses with alpha fills).
+  - `src/Pf.Plot`: Implemented publication `CurlyBraceAnnotation` (generating smooth bezier bracket paths spanning features with centered text labels) and scientific `ScaleBarAnnotation` (automatically converting data scale lengths into pixel bar dimensions with end tick marks and unit labels, e.g. "10 µm").
+  - `src/Pf.Plot`: Implemented `CalloutAnnotation` (connecting target data features to styled text callout boxes) and `InkAnnotation` (capturing freehand Windows Ink pen strokes).
+  - `src/Pf.Plot`: Built `AnnotationAligner` supporting left, right, top, bottom, horizontal center, and vertical center alignment guides across selected annotations.
+  - `src/Pf.Plot`: Created `AddAnnotationCommand`, `RemoveAnnotationCommand`, and `GroupAnnotationsCommand` supporting undo/redo and Repeat Last Action (`IRepeatableCommand`).
+  - `src/Pf.Api`: Added session methods `AddAnnotation`, `RemoveAnnotation`, `AddTextAnnotation`, `AddArrowAnnotation`, `AddShapeAnnotation`, `AddCurlyBraceAnnotation`, `AddScaleBarAnnotation`, `AddCalloutAnnotation`, `AddInkAnnotation`, `GroupAnnotations`, and `AlignAnnotations` with cryptographic audit logging.
+  - `tests/Unit/Pf.UnitTests/AnnotationTests.cs`: Added 8 comprehensive unit tests verifying text boxes, double-headed arrows, bezier curly braces, scale bar pixel sizing, callout geometry, ink path generation, multi-annotation alignment, command undo/redo/repeat, and API parity audit log verification.
 - [x] **P3-06 Error bars, area fills, colormaps, and categorical group mapping**:
   - `src/Pf.Plot`: Built `ErrorBars` supporting symmetric and asymmetric vertical/horizontal error bars sourced from columns or calculated metrics (percentage, fixed value, SD, SE), with cap sizing, styling, and data bounds expansion.
   - `src/Pf.Plot`: Implemented `AreaFill` supporting fill under curve to zero baseline, custom baseline, and fill between curves (confidence bands) with translucent alpha styling.
