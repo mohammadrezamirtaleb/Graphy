@@ -8,3 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - Repository initialization with `PLAN.md`, `AGENTS.md`.
+- `docs/decisions/0000-stack.md`: Architecture and technology stack decision.
+- `docs/decisions/0001-dependencies.md`: Third-party dependencies and license verification (P0-01).
+- `Directory.Build.props`: .NET 10, C# 14, WarningsAsErrors, culture safety analyzer rules.
