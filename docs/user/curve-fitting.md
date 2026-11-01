@@ -20,3 +20,13 @@ is tested from both certified starts to at least six significant digits. The ful
 lower/average NIST suite and the planned 100+ model catalog are not yet complete.
 
 Reference: https://www.itl.nist.gov/div898/strd/nls/data/LINKS/DATA/Misra1a.dat
+
+`CurveFitting.Global` concatenates datasets and maps each local model parameter to
+a shared global index. The regression suite fits 20 synthetic three-peak spectra
+with shared centers/widths and separate amplitudes/baselines. This core API is not
+yet a complete GUI global-fit workflow.
+
+`CurveFitting.Weighted` uses positive relative per-point sigma and returns a
+separately named weighted chi-squared objective. `OrthogonalLine` implements
+constant-error-ratio Deming regression; it does not implement general nonlinear ODR.
+Reference: https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/demfit.htm
