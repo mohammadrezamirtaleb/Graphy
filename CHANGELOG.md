@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Redesigned the Windows shell as a scientific studio with navy surfaces, mint accents,
+  rounded keyboard-focusable actions, a quieter status bar, and clearer panel hierarchy.
+- Added a Start workspace with working import/open actions and three sample datasets;
+  preserved older docking layouts and focused the relevant workspace when data or graphs open.
+- Matched the virtual worksheet palette to the studio and widened cells for readability.
+
 ### Fixed
 - Connected advertised graph shortcuts and wrapped graph tools in narrow panels.
 - Kept command search open when the selected action becomes unavailable.
