@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Phase 4 expression engine: sandboxed parsing, compiled arithmetic, column references,
+  ranges, lookup, aggregates, cumulative operations, preview, and undoable column values.
+  Hardened sheet-qualified buffer keys, preview row counts, read-only targets, and formula undo.
+
 ### Changed
 - Redesigned the Windows shell as a scientific studio with navy surfaces, mint accents,
   rounded keyboard-focusable actions, a quieter status bar, and clearer panel hierarchy.

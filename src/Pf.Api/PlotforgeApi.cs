@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using Pf.Core;
 using Pf.Data;
+using Pf.Expr;
 using Pf.IO;
 using Pf.Plot;
 using Pf.Render;
@@ -19,8 +20,9 @@ public enum SampleProjectType
     DoseResponse
 }
 
-public sealed class PlotforgeSession
+public sealed partial class PlotforgeSession
 {
+    partial void OnProjectAttached();
     public Project Project { get; private set; }
     public CommandManager Commands { get; } = new();
     public AuditLog Audit { get; } = new();
@@ -31,21 +33,27 @@ public sealed class PlotforgeSession
         Audit.Append(Environment.UserName, "ProjectCreated", $"Session created for '{projectName}'", "GENESIS");
     }
 
+    /// <summary>Creates a worksheet in a new workbook through the command stream.</summary>
     public Worksheet CreateWorksheet(string name = "Sheet1")
     {
         var sheet = new Worksheet(name);
         var wb = new Workbook(name);
+        foreach (var initialSheet in wb.Sheets.ToArray()) wb.RemoveSheet(initialSheet);
         wb.AddSheet(sheet);
-        Project.RootFolder.AddItem(wb);
+        Commands.Execute(new AttachWorkbookCommand(Project.RootFolder, wb));
         Audit.Append(Environment.UserName, "CreateWorksheet", $"CreateWorksheet('{name}')", "");
         return sheet;
     }
 
-    public PlotforgeSession(Project existingProject)
+    /// <summary>Attaches to a project, optionally sharing the desktop command and audit streams.</summary>
+    public PlotforgeSession(Project existingProject, CommandManager? commands = null, AuditLog? audit = null)
     {
         ArgumentNullException.ThrowIfNull(existingProject);
         Project = existingProject;
-        Audit.Append(Environment.UserName, "ProjectLoaded", $"Session attached to '{existingProject.Name}'", "ATTACH");
+        Commands = commands ?? new CommandManager();
+        Audit = audit ?? new AuditLog();
+        OnProjectAttached();
+        if (audit == null) Audit.Append(Environment.UserName, "ProjectLoaded", $"Session attached to '{existingProject.Name}'", "ATTACH");
     }
 
     public static PlotforgeSession Create(string projectName = "Untitled") => new(projectName);
@@ -923,7 +931,65 @@ public sealed class PlotforgeSession
         return report.Issues.Count;
     }
 
+    /// <summary>Calculates column values atomically, recording undo state and audit provenance.</summary>
+    public void SetColumnFormula(Worksheet worksheet, ColumnBase column, string formula)
+    {
+        ArgumentNullException.ThrowIfNull(worksheet);
+        ArgumentNullException.ThrowIfNull(column);
+        ArgumentException.ThrowIfNullOrWhiteSpace(formula);
+        var context = CreateExpressionContext(worksheet);
+        var cmd = new SetColumnValuesCommand(worksheet, column, formula, context);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetColumnFormula", cmd.ToScript(), "");
+    }
+
+    /// <summary>Creates a worksheet expression context with project variables and unambiguous cross-sheet lookup.</summary>
+    public IExpressionContext CreateExpressionContext(Worksheet worksheet)
+    {
+        ArgumentNullException.ThrowIfNull(worksheet);
+        return new WorksheetExpressionContext(worksheet, name =>
+        {
+            var matches = EnumerateWorksheets(Project.RootFolder).Where(sheet => string.Equals(sheet.Name, name, StringComparison.OrdinalIgnoreCase)).ToArray();
+            return matches.Length > 1 ? throw new InvalidOperationException("Worksheet name is ambiguous: " + name) : matches.SingleOrDefault();
+        }, Project.Variables);
+    }
+
+    /// <summary>Evaluates a sandboxed formula into a caller-owned vector.</summary>
+    public static void EvaluateFormula(string formula, IExpressionContext context, Span<double> destination)
+    {
+        ExpressionEngine.EvaluateVector(formula, context, destination);
+    }
+
+    /// <summary>Evaluates a sandboxed formula at a zero-based row position.</summary>
+    public static double EvaluateScalarFormula(string formula, IExpressionContext context, int rowIndex = 0)
+    {
+        return ExpressionEngine.EvaluateScalar(formula, context, rowIndex);
+    }
+
+    /// <summary>Checks formula syntax and returns an inline-error source span.</summary>
+    public static bool ValidateFormula(string formula, out string? errorMessage, out int errorPos, out int errorLen)
+    {
+        return ExpressionEngine.TryValidate(formula, out errorMessage, out errorPos, out errorLen);
+    }
+
+    /// <summary>Returns sandboxed function and keyword completions for the formula editor.</summary>
+    public static IReadOnlyList<string> GetFormulaCompletions(string prefix) => ExpressionEngine.GetCompletions(prefix);
+
+    /// <summary>Calculates a small, side-effect-free preview while preserving the full-sheet row count.</summary>
+    public static IReadOnlyList<double> PreviewFormula(string formula, IExpressionContext context, int count = 5)
+    {
+        return ExpressionEngine.LivePreview(formula, context, count);
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
+
+    private static IEnumerable<Worksheet> EnumerateWorksheets(Folder folder)
+    {
+        foreach (var workbook in folder.Items.OfType<Workbook>())
+            foreach (var sheet in workbook.Sheets) yield return sheet;
+        foreach (var child in folder.Subfolders)
+            foreach (var sheet in EnumerateWorksheets(child)) yield return sheet;
+    }
 
     private Worksheet GetFirstSheetSafe()
     {
