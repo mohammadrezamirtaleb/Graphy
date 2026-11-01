@@ -159,13 +159,10 @@ public class MainViewModel : INotifyPropertyChanged
         _currentProject = CreateDefaultProject();
         Explorer.LoadProject(_currentProject);
 
-        if (_currentProject.RootFolder.Items.Count > 0 &&
-            _currentProject.RootFolder.Items[0] is Folder rootFolder &&
-            rootFolder.Items.Count > 0 &&
-            rootFolder.Items[0] is Workbook initWb &&
-            initWb.Sheets.Count > 0)
+        var firstSheet = FindFirstWorksheet(_currentProject.RootFolder);
+        if (firstSheet != null)
         {
-            OpenDocument(initWb.Sheets[0]);
+            OpenDocument(firstSheet);
         }
 
         Explorer.NodeSelected += (s, e) =>
@@ -326,6 +323,12 @@ public class MainViewModel : INotifyPropertyChanged
     {
         ArgumentNullException.ThrowIfNull(sheet);
         ActiveWorksheet = sheet;
+        sheet.Selection.SelectionChanged += (_, _) =>
+        {
+            var stats = WorksheetStatistics.ComputeStats(sheet, sheet.Selection);
+            StatusText = stats.ToStatusString();
+        };
+
         foreach (var doc in Documents)
         {
             if (doc.Model == sheet)
@@ -412,6 +415,27 @@ public class MainViewModel : INotifyPropertyChanged
             var res = Audit.Verify();
             Log.AddInfo(res.IsValid ? $"Audit integrity check passed ({Audit.Count} entries verified)." : $"Audit check failed: {res.Message}");
         }, "", ["cryptography", "hash", "tamper"]));
+    }
+
+    private static Worksheet? FindFirstWorksheet(Folder folder)
+    {
+        foreach (var item in folder.Items)
+        {
+            if (item is Workbook wb && wb.Sheets.Count > 0)
+            {
+                return wb.Sheets[0];
+            }
+            if (item is Worksheet ws)
+            {
+                return ws;
+            }
+        }
+        foreach (var sub in folder.Subfolders)
+        {
+            var ws = FindFirstWorksheet(sub);
+            if (ws != null) return ws;
+        }
+        return null;
     }
 
     private static Project CreateDefaultProject()

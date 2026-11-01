@@ -145,6 +145,61 @@ public sealed class PlotforgeSession
         Audit.Append(Environment.UserName, "ClearSelection", sheet.Name, "");
     }
 
+    public void SetColumnDesignation(ColumnBase column, ColumnDesignation designation)
+    {
+        ArgumentNullException.ThrowIfNull(column);
+        var cmd = new SetColumnDesignationCommand(column, designation);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetDesignation", cmd.ToScript(), "");
+    }
+
+    public void MaskRows(Worksheet sheet, IEnumerable<int> rows, bool mask)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        var cmd = new MaskRowsCommand(sheet, rows, mask);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "MaskRows", cmd.ToScript(), StateHasher.ComputeWorksheetHash(sheet));
+    }
+
+    public void FillSeries(NativeColumn<double> column, int startRow, int endRow, double startVal, double step)
+    {
+        ArgumentNullException.ThrowIfNull(column);
+        var cmd = new FillSeriesCommand(column, startRow, endRow, startVal, step);
+        Commands.Execute(cmd);
+        string sheetHash = column.Parent is Worksheet sheet ? StateHasher.ComputeWorksheetHash(sheet) : "";
+        Audit.Append(Environment.UserName, "FillSeries", cmd.ToScript(), sheetHash);
+    }
+
+    public void SortWorksheet(Worksheet sheet, IReadOnlyList<(int ColumnIndex, bool Ascending)> sortKeys)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        var cmd = new SortWorksheetCommand(sheet, sortKeys);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SortWorksheet", cmd.ToScript(), StateHasher.ComputeWorksheetHash(sheet));
+    }
+
+    public void Transpose(Worksheet sheet)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        var cmd = new TransposeWorksheetCommand(sheet);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "Transpose", cmd.ToScript(), StateHasher.ComputeWorksheetHash(sheet));
+    }
+
+    public void PasteData(Worksheet sheet, int startRow, int startCol, string tsvText)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        var cmd = new PasteClipboardCommand(sheet, startRow, startCol, tsvText);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "PasteData", cmd.ToScript(), StateHasher.ComputeWorksheetHash(sheet));
+    }
+
+    public static SelectionSummaryStats GetSelectionStats(Worksheet sheet)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        return WorksheetStatistics.ComputeStats(sheet, sheet.Selection);
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()

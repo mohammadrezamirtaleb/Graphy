@@ -128,11 +128,29 @@ public class NativeColumn<T> : ColumnBase where T : struct
     public Span<T> AsSpan() => _data.AsSpan(0, _count);
     public ReadOnlySpan<T> AsReadOnlySpan() => _data.AsSpan(0, _count);
 
+    public void Resize(int newRowCount)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(newRowCount);
+        if (newRowCount == _count) return;
+
+        if (newRowCount > _data.Length)
+        {
+            int newCap = Math.Max(newRowCount, _data.Length == 0 ? 4 : _data.Length * 2);
+            Array.Resize(ref _data, newCap);
+        }
+        _count = newRowCount;
+        Touch();
+    }
+
     public T this[int index]
     {
         get => _data[index];
         set
         {
+            if (index >= _count)
+            {
+                Resize(index + 1);
+            }
             _data[index] = value;
             Touch();
         }

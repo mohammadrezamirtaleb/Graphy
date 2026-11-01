@@ -41,6 +41,8 @@ public partial class MainWindow : Window
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Layout restore is non-fatal.")]
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        SheetViewportControl.CommandManager = ViewModel.Commands;
+
         // Snapshot the default layout for future "Reset Layout" commands
         CaptureDefaultLayout();
 

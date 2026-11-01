@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-02 Worksheet editing operations**:
+  - `src/Pf.Data`: Implemented full suite of undoable data commands: `SetColumnDesignationCommand`, `MaskRowsCommand`, `FillSeriesCommand`, `SortWorksheetCommand` (multi-key sorting across all columns), `TransposeWorksheetCommand`, and `PasteClipboardCommand` with type inference and automatic column/row expansion.
+  - `src/Pf.Data`: Implemented `WorksheetStatistics` calculating Count, Sum, Mean, Min, Max, and sample StdDev across multi-range selections.
+  - `src/Pf.App`: Integrated in-place cell editor in `WorksheetControl` (triggered by double-click, Enter, or F2) and keyboard shortcuts for copy (Ctrl+C), paste (Ctrl+V), and delete with undo/redo command execution.
+  - `src/Pf.App`: Wired real-time status bar statistics display in `MainViewModel` reacting to worksheet selection changes.
+  - `src/Pf.Api`: Added session methods for designation changes, row masking, series filling, multi-key sorting, transposing, pasting, and statistics calculation with full audit tracking.
+  - `tests/Unit/Pf.UnitTests/WorksheetEditingTests.cs`: Unit tests verifying all editing commands, undo/redo state restoration, multi-key sort permutations, transposition, TSV parsing, and statistical calculations.
+  - `tests/Ui/Pf.UiTests/WorksheetEditingUiTests.cs`: UI tests verifying in-place editing, undo/redo on STA thread, and status bar statistics updates.
 - [x] **P2-01 Worksheet control**:
   - `src/Pf.Data`: Added `CellRange` and `WorksheetSelection` supporting disjoint multi-range selections, active cell focus, intersection checks, and selection change notifications.
   - `src/Pf.Data`: Enhanced `Worksheet` with frozen header metadata support (`HeaderRowType`: ShortName, Designation, LongName, Units, Comments, UserParameters) and `VirtualGridViewport` with hit-testing for headers and data cells.

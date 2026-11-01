@@ -31,9 +31,13 @@ public class WorksheetControl : FrameworkElement
     private readonly VisualCollection _visuals;
     private readonly ScrollBar _vScrollBar;
     private readonly ScrollBar _hScrollBar;
+    private readonly TextBox _editorTextBox;
 
     private (int Row, int Col)? _selectionAnchor;
+    private (int Row, int Col)? _editingCell;
     private bool _isDragging;
+
+    public Pf.Core.CommandManager? CommandManager { get; set; }
 
     public static readonly DependencyProperty WorksheetProperty =
         DependencyProperty.Register(
@@ -74,8 +78,23 @@ public class WorksheetControl : FrameworkElement
         };
         _hScrollBar.ValueChanged += (_, _) => InvalidateVisual();
 
+        _editorTextBox = new TextBox
+        {
+            Visibility = Visibility.Collapsed,
+            Background = new SolidColorBrush(Color.FromRgb(45, 45, 48)),
+            Foreground = new SolidColorBrush(Color.FromRgb(255, 255, 255)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0, 122, 204)),
+            BorderThickness = new Thickness(1.5),
+            Padding = new Thickness(2, 1, 2, 1),
+            FontFamily = new FontFamily("Segoe UI"),
+            FontSize = 12.0
+        };
+        _editorTextBox.KeyDown += OnEditorKeyDown;
+        _editorTextBox.LostFocus += (_, _) => CommitEdit();
+
         _visuals.Add(_vScrollBar);
         _visuals.Add(_hScrollBar);
+        _visuals.Add(_editorTextBox);
     }
 
     private static void OnWorksheetChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -108,6 +127,7 @@ public class WorksheetControl : FrameworkElement
     {
         _vScrollBar.Measure(new Size(16.0, Math.Max(0, availableSize.Height - 16.0)));
         _hScrollBar.Measure(new Size(Math.Max(0, availableSize.Width - 16.0), 16.0));
+        _editorTextBox.Measure(availableSize);
         return availableSize;
     }
 
@@ -118,6 +138,19 @@ public class WorksheetControl : FrameworkElement
 
         _vScrollBar.Arrange(new Rect(Math.Max(0, finalSize.Width - vWidth), 0, vWidth, Math.Max(0, finalSize.Height - hHeight)));
         _hScrollBar.Arrange(new Rect(0, Math.Max(0, finalSize.Height - hHeight), Math.Max(0, finalSize.Width - vWidth), hHeight));
+
+        if (_editorTextBox.Visibility == Visibility.Visible && _editingCell.HasValue && Worksheet != null)
+        {
+            var (r, c) = _editingCell.Value;
+            double totalHeaderHeight = Viewport.GetTotalHeaderHeight(Worksheet.UserParameterRows.Count);
+            double cellX = Viewport.RowHeaderWidth + (c * Viewport.ColumnWidth) - ScrollX;
+            double cellY = totalHeaderHeight + (r * Viewport.RowHeight) - ScrollY;
+            _editorTextBox.Arrange(new Rect(cellX, cellY, Viewport.ColumnWidth, Viewport.RowHeight));
+        }
+        else
+        {
+            _editorTextBox.Arrange(new Rect(0, 0, 0, 0));
+        }
 
         UpdateScrollBars();
         return finalSize;
@@ -374,6 +407,18 @@ public class WorksheetControl : FrameworkElement
         int userParamCount = sheet.UserParameterRows.Count;
         var hit = Viewport.HitTest(pt.X, pt.Y, ScrollX, ScrollY, sheet.RowCount, sheet.ColumnCount, userParamCount);
 
+        if (e.ClickCount == 2 && hit.HitArea == ViewportHitArea.DataCell)
+        {
+            BeginEdit(hit.Row, hit.Column);
+            e.Handled = true;
+            return;
+        }
+
+        if (_editingCell.HasValue)
+        {
+            CommitEdit();
+        }
+
         bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         bool shift = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
 
@@ -499,6 +544,37 @@ public class WorksheetControl : FrameworkElement
             return;
         }
 
+        if (e.Key == Key.C && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            CopySelectionToClipboard();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.V && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
+        {
+            PasteFromClipboard();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Delete)
+        {
+            ClearSelectedCells();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.F2 || (e.Key == Key.Enter && !Keyboard.Modifiers.HasFlag(ModifierKeys.Control)))
+        {
+            if (Worksheet.Selection.ActiveCell is { } activeCell)
+            {
+                BeginEdit(activeCell.Row, activeCell.Column);
+                e.Handled = true;
+                return;
+            }
+        }
+
         if (Worksheet.Selection.ActiveCell is { } active)
         {
             int r = active.Row;
@@ -561,6 +637,140 @@ public class WorksheetControl : FrameworkElement
         {
             _hScrollBar.Value = cellX + Viewport.ColumnWidth - _hScrollBar.ViewportSize;
         }
+    }
+
+    public void BeginEdit(int row, int col)
+    {
+        if (Worksheet == null || row < 0 || col < 0 || col >= Worksheet.ColumnCount) return;
+
+        _editingCell = (row, col);
+        var column = Worksheet.Columns[col];
+        _editorTextBox.Text = column.GetFormattedValue(row);
+        _editorTextBox.Visibility = Visibility.Visible;
+        InvalidateArrange();
+        _editorTextBox.Focus();
+        _editorTextBox.SelectAll();
+    }
+
+    public void CommitEdit()
+    {
+        if (_editingCell == null || Worksheet == null) return;
+
+        var (row, col) = _editingCell.Value;
+        _editingCell = null;
+        _editorTextBox.Visibility = Visibility.Collapsed;
+        InvalidateArrange();
+
+        string text = _editorTextBox.Text.Trim();
+        var column = Worksheet.Columns[col];
+
+        if (column is NativeColumn<double> numCol && row < numCol.RowCount)
+        {
+            if (double.TryParse(text, CultureInfo.InvariantCulture, out double parsedVal))
+            {
+                if (numCol[row] != parsedVal)
+                {
+                    var cmd = new SetCellValueCommand<double>(numCol, row, parsedVal);
+                    if (CommandManager != null)
+                    {
+                        CommandManager.Execute(cmd);
+                    }
+                    else
+                    {
+                        cmd.Do();
+                    }
+                }
+            }
+        }
+
+        InvalidateVisual();
+    }
+
+    public void CancelEdit()
+    {
+        _editingCell = null;
+        _editorTextBox.Visibility = Visibility.Collapsed;
+        InvalidateArrange();
+        Focus();
+    }
+
+    private void OnEditorKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            CommitEdit();
+            if (Worksheet != null && Worksheet.Selection.ActiveCell is { } active)
+            {
+                int nextRow = Math.Min(Worksheet.RowCount - 1, active.Row + 1);
+                Worksheet.Selection.SetRange(CellRange.FromSingleCell(nextRow, active.Column));
+                EnsureCellVisible(nextRow, active.Column);
+            }
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            CancelEdit();
+            e.Handled = true;
+        }
+    }
+
+    public void CopySelectionToClipboard()
+    {
+        if (Worksheet == null || Worksheet.Selection.IsEmpty) return;
+        var sb = new System.Text.StringBuilder();
+        foreach (var range in Worksheet.Selection.Ranges)
+        {
+            for (int r = range.MinRow; r <= range.MaxRow && r < Worksheet.RowCount; r++)
+            {
+                for (int c = range.MinColumn; c <= range.MaxColumn && c < Worksheet.ColumnCount; c++)
+                {
+                    if (c > range.MinColumn) sb.Append('\t');
+                    sb.Append(Worksheet.Columns[c].GetFormattedValue(r));
+                }
+                sb.AppendLine();
+            }
+        }
+        Clipboard.SetText(sb.ToString());
+    }
+
+    public void PasteFromClipboard()
+    {
+        if (Worksheet == null || !Clipboard.ContainsText()) return;
+        string tsv = Clipboard.GetText();
+        int targetRow = Worksheet.Selection.ActiveCell?.Row ?? 0;
+        int targetCol = Worksheet.Selection.ActiveCell?.Column ?? 0;
+
+        var cmd = new PasteClipboardCommand(Worksheet, targetRow, targetCol, tsv);
+        if (CommandManager != null)
+        {
+            CommandManager.Execute(cmd);
+        }
+        else
+        {
+            cmd.Do();
+        }
+        InvalidateVisual();
+    }
+
+    public void ClearSelectedCells()
+    {
+        if (Worksheet == null || Worksheet.Selection.IsEmpty) return;
+        foreach (var range in Worksheet.Selection.Ranges)
+        {
+            for (int r = range.MinRow; r <= range.MaxRow && r < Worksheet.RowCount; r++)
+            {
+                for (int c = range.MinColumn; c <= range.MaxColumn && c < Worksheet.ColumnCount; c++)
+                {
+                    if (Worksheet.Columns[c] is NativeColumn<double> nd && r < nd.RowCount)
+                    {
+                        var cmd = new SetCellValueCommand<double>(nd, r, 0.0);
+                        if (CommandManager != null) CommandManager.Execute(cmd);
+                        else cmd.Do();
+                    }
+                }
+            }
+        }
+        InvalidateVisual();
     }
 
     private static SolidColorBrush CreateFrozenBrush(Color color)
