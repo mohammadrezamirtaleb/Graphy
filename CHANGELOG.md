@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- One-sample, paired, Welch/pooled t-tests, one-way ANOVA, Pearson correlation, and explicit effect sizes.
 - Stable descriptive statistics, type-7 quantiles, and auto-binned histograms with explicit missing-data handling.
 - Phase 4 expression engine: sandboxed parsing, compiled arithmetic, column references,
   ranges, lookup, aggregates, cumulative operations, preview, and undoable column values.
