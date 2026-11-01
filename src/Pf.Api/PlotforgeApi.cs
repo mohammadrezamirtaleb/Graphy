@@ -626,6 +626,55 @@ public sealed class PlotforgeSession
         Audit.Append(Environment.UserName, "SetAutoLettering", cmd.ToScript(), "");
     }
 
+    public void AddAxisBreak(Axis axis, double start, double end, float breakPosition = 0.5f)
+    {
+        ArgumentNullException.ThrowIfNull(axis);
+        var cmd = new AddAxisBreakCommand(axis, start, end, breakPosition);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "AddAxisBreak", cmd.ToScript(), "");
+    }
+
+    public void RemoveAxisBreak(Axis axis)
+    {
+        ArgumentNullException.ThrowIfNull(axis);
+        var cmd = new RemoveAxisBreakCommand(axis);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "RemoveAxisBreak", cmd.ToScript(), "");
+    }
+
+    public void SetCustomTickLabels(Axis axis, Dictionary<double, string> labels)
+    {
+        ArgumentNullException.ThrowIfNull(axis);
+        ArgumentNullException.ThrowIfNull(labels);
+        var cmd = new ConfigureAxisCommand(axis, axis.TickLabelRotation, axis.AxisOffset, axis.ShowOppositeLine, axis.ShowOppositeTicks, labels);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetCustomTickLabels", cmd.ToScript(), "");
+    }
+
+    public void SetTickLabelRotation(Axis axis, float rotationDegrees)
+    {
+        ArgumentNullException.ThrowIfNull(axis);
+        var cmd = new ConfigureAxisCommand(axis, rotationDegrees, axis.AxisOffset, axis.ShowOppositeLine, axis.ShowOppositeTicks, axis.CustomTickLabels);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetTickLabelRotation", cmd.ToScript(), "");
+    }
+
+    public void SetOppositeAxis(Axis axis, bool showOppositeLine, bool showOppositeTicks)
+    {
+        ArgumentNullException.ThrowIfNull(axis);
+        var cmd = new ConfigureAxisCommand(axis, axis.TickLabelRotation, axis.AxisOffset, showOppositeLine, showOppositeTicks, axis.CustomTickLabels);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetOppositeAxis", cmd.ToScript(), "");
+    }
+
+    public void SetAxisOffset(Axis axis, float offsetPixels)
+    {
+        ArgumentNullException.ThrowIfNull(axis);
+        var cmd = new ConfigureAxisCommand(axis, axis.TickLabelRotation, offsetPixels, axis.ShowOppositeLine, axis.ShowOppositeTicks, axis.CustomTickLabels);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetAxisOffset", cmd.ToScript(), "");
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()

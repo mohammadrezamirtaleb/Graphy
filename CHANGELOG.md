@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P3-04 Advanced axes: breaks, custom tick labels, rotated, opposite, and offset**:
+  - `src/Pf.Plot`: Implemented `AxisBreak` and `BrokenScale` projecting piecewise linear and non-linear data segments across omitted intervals with visual break marks (`//` diagonal slashes) and tick suppression within the omitted range.
+  - `src/Pf.Plot`: Added `CustomTickLabels` (categorical and string replacement dictionary) and `ExplicitTicks` on `Axis` for custom placement and labeling.
+  - `src/Pf.Plot`: Added `TickLabelRotation` with automatic alignment adjustment for dense or long labels (e.g. 45-degree angled text).
+  - `src/Pf.Plot`: Added `ShowOppositeLine` and `ShowOppositeTicks` providing journal-grade opposite mirrored axes and tick framing (Nature, Physical Review, IEEE).
+  - `src/Pf.Plot`: Added `AxisOffset` displacing axis baselines outward from the plot area for clean publication framing.
+  - `src/Pf.Plot`: Created `AddAxisBreakCommand`, `RemoveAxisBreakCommand`, and `ConfigureAxisCommand` supporting full undo/redo and Repeat Last Action (`IRepeatableCommand`).
+  - `src/Pf.Api`: Added session methods `AddAxisBreak`, `RemoveAxisBreak`, `SetCustomTickLabels`, `SetTickLabelRotation`, `SetOppositeAxis`, and `SetAxisOffset` with complete audit logging.
+  - `tests/Unit/Pf.UnitTests/AdvancedAxesTests.cs`: Added 8 comprehensive unit tests verifying broken scale projection, diagonal break rendering, custom tick mapping, label rotation, opposite line/tick generation, axis offset displacement, command undo/redo/repeat, and API parity audit integrity.
 - [x] **P3-03 Multi-panel layout tool: grids, stacked shared-X, merged cells, and auto-lettering**:
   - `src/Pf.Plot`: Built `MultiPanelLayout` and `MultiPanelGridConfig` providing publication grid panel arrangement with configurable outer margins, horizontal/vertical gaps, merged asymmetric cells (`PanelCellDefinition`), and stacked shared-X layout with linked bottom axes and hidden upper tick marks.
   - `src/Pf.Plot`: Implemented publication auto-lettering (`(a)`, `(b)`, `(A)`, `(B)`, `A`, `B`) supporting multiple lettering styles, font customization, inside/outside placement, and automatic layer synchronization.

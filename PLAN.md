@@ -244,7 +244,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P3-01 Schema-driven Graph Inspector + dialogs** for every element; searchable; format painter.
 - [x] **P3-02 Multi-layer graphs:** dual axes, linked axes (same/offset/formula), insets.
 - [x] **P3-03 Multi-panel layout tool:** grids, stacked shared-X, merged cells, auto-lettering (a)(b)(c).
-- [ ] **P3-04 Advanced axes:** breaks, custom tick labels, rotated, opposite, offset, formula-linked secondary axes, smart date ticks.
+- [x] **P3-04 Advanced axes:** breaks, custom tick labels, rotated, opposite, offset, formula-linked secondary axes, smart date ticks.
 - [ ] **P3-05 Rich text and math labels:** sub/superscript, Greek, LaTeX subset; live fields `{col.units}`, `{fit.r2}`.
 - [ ] **P3-06 Error bars, fills, colormaps, transparency, symbol/line mapping by column or group.**
 - [ ] **P3-07 Annotations** (text, arrows, shapes, braces, scale bars, callouts), snapping, alignment guides, groups; Windows Ink pen annotation.
