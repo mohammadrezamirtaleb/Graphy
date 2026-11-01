@@ -6,6 +6,7 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using Pf.App.Models;
 using Pf.Core;
+using Pf.Core.Diagnostics;
 using Pf.Data;
 using Pf.IO;
 using WpfCommand = System.Windows.Input.ICommand;
@@ -80,6 +81,10 @@ public class MainViewModel : INotifyPropertyChanged
 
     public ObservableCollection<DocumentViewModel> Documents { get; } = [];
     public ObservableCollection<string> RecentFiles { get; } = [];
+    public ObservableCollection<RecoveryCandidate> PendingRecoveries { get; } = [];
+
+    public AutosaveManager Autosave { get; } = new();
+    public StructuredLogger AppLogger { get; } = new();
 
     public Project CurrentProject
     {
@@ -158,6 +163,7 @@ public class MainViewModel : INotifyPropertyChanged
         ResetLayoutCommand = new RelayCommand(ResetLayout);
         ToggleThemeCommand = new RelayCommand(ToggleTheme);
 
+        CheckForRecoveries();
         Log.AddInfo("Plotforge shell initialized.");
         var auditEntry = Audit.Append(Environment.UserName, "ProjectCreated", "new Project()", "GENESIS");
         Log.AddAudit(auditEntry);
@@ -229,6 +235,7 @@ public class MainViewModel : INotifyPropertyChanged
         try
         {
             ProjectStorage.Save(CurrentProject, _currentFilePath);
+            Autosave.ClearSnapshot(CurrentProject.Id);
             StatusText = $"Saved to '{Path.GetFileName(_currentFilePath)}'.";
             Log.AddInfo($"Project saved to '{_currentFilePath}'.");
         }
@@ -310,6 +317,54 @@ public class MainViewModel : INotifyPropertyChanged
             $"Worksheet: {sheet.Name} ({sheet.ColumnCount} columns, {sheet.RowCount} rows)");
         Documents.Add(newDoc);
         newDoc.IsSelected = true;
+    }
+
+    public void CheckForRecoveries()
+    {
+        PendingRecoveries.Clear();
+        var candidates = Autosave.FindPendingRecoveries();
+        foreach (var c in candidates)
+        {
+            PendingRecoveries.Add(c);
+            Log.AddWarning($"Unsaved work detected from previous session: '{c.ProjectName}' ({c.SnapshotTimeUtc.ToString("u", System.Globalization.CultureInfo.InvariantCulture)}).");
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Autosave recovery error containment.")]
+    public void RecoverFromCandidate(RecoveryCandidate candidate)
+    {
+        ArgumentNullException.ThrowIfNull(candidate);
+        try
+        {
+            var recovered = AutosaveManager.RecoverProject(candidate.SnapshotFilePath);
+            CurrentProject = recovered;
+            Log.AddInfo($"Successfully restored project from autosave snapshot '{candidate.SnapshotFilePath}'.");
+            Autosave.ClearSnapshot(recovered.Id);
+            if (File.Exists(candidate.SnapshotFilePath))
+            {
+                try { File.Delete(candidate.SnapshotFilePath); } catch (IOException) { }
+            }
+            PendingRecoveries.Remove(candidate);
+        }
+        catch (Exception ex)
+        {
+            Log.AddError($"Failed to recover project from autosave: {ex.Message}");
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Autosave write error containment.")]
+    public void TriggerAutosave()
+    {
+        try
+        {
+            string snapshot = Autosave.SaveSnapshot(CurrentProject);
+            Log.AddInfo($"Autosave snapshot updated at '{Path.GetFileName(snapshot)}'.");
+            AppLogger.Info("Autosave", $"Autosaved project {CurrentProject.Id} to {snapshot}");
+        }
+        catch (Exception ex)
+        {
+            Log.AddWarning($"Autosave failed: {ex.Message}");
+        }
     }
 
     private void RegisterDefaultActions()

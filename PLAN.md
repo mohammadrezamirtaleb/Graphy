@@ -219,7 +219,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P1-08 Plugin abstractions + loader skeleton.**
 - [x] **P1-09 WPF shell:** main window, dockable panels (Project Explorer/Project Browser, Properties/Inspector, Log, Console), theme, settings, recent files, window layout save/reset.
 - [x] **P1-10 Command palette** with action registry.
-- [ ] **P1-11 Crash handling, autosave, recovery, structured logging.**
+- [x] **P1-11 Crash handling, autosave, recovery, structured logging.**
 
 **Exit:** create project, add workbook with a mirror column, edit via API, save, reload, undo/redo, verify audit chain.
 

@@ -434,6 +434,7 @@ public static class ProjectStorage
 
                     var col = new NativeColumn<double>(colDto.Name, buffer)
                     {
+                        Id = colDto.Id == Guid.Empty ? Guid.NewGuid() : colDto.Id,
                         Units = colDto.Units,
                         LongName = colDto.LongName
                     };
@@ -452,7 +453,10 @@ public static class ProjectStorage
 
     private static Project RestoreProject(ProjectDto dto, Dictionary<string, byte[]> dataBuffers)
     {
-        var project = new Project(dto.Name);
+        var project = new Project(dto.Name)
+        {
+            Id = dto.Id == Guid.Empty ? Guid.NewGuid() : dto.Id
+        };
         if (dto.RootFolder != null && (dto.RootFolder.Subfolders.Count > 0 || dto.RootFolder.Workbooks.Count > 0))
         {
             RestoreFolder(project.RootFolder, dto.RootFolder, dataBuffers);

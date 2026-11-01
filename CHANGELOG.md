@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P1-11 Crash handling, autosave, recovery, structured logging.**
+- `src/Pf.Core`: JSON-formatted `StructuredLogger` with automated daily log rotation and severity filtering.
+- `src/Pf.IO`: `AutosaveManager` supporting atomic snapshots, crash recovery candidate discovery, and clean project restoration.
+- `src/Pf.App`: Global `CrashReporter` trapping unhandled AppDomain, Dispatcher, and TaskScheduler exceptions, generating emergency crash dumps and recovery notifications.
+- `tests/Unit/Pf.UnitTests/DiagnosticsTests.cs`: Unit tests for JSON structured logging and autosave snapshot/recovery cycles.
+- `tests/Ui/Pf.UiTests/CrashRecoveryTests.cs`: UI tests for crash dump generation and MainViewModel autosave restoration.
 - [x] **P1-10 Command palette with action registry.**
 - `src/Pf.Core`: Global `ActionRegistry` and `PaletteAction` with multi-tier fuzzy and whole-word relevance scoring, keyword matching, and execution guards.
 - `src/Pf.App`: Global `Ctrl+K` Command Palette overlay with real-time action filtering, category badges, keyboard navigation (Up/Down/Enter/Esc), and core action registrations across File, Edit, View, Plot, Analysis, and Tools.
