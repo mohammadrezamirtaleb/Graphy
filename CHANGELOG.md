@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the available desktop work area.
 
 ### Fixed
+- Scientific/engineering tick exponents now retain invariant negative signs under Persian/Arabic locales; CI runs the full unit culture matrix.
 - Preserved AvalonDock's native document tab template so workspace titles remain visible
   after restoring a saved layout.
 - Connected advertised graph shortcuts and wrapped graph tools in narrow panels.

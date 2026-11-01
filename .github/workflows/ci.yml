@@ -36,3 +36,13 @@ jobs:
         shell: pwsh
         run: |
           Write-Host "CI code signing pipeline placeholder ready."
+
+      - name: Full unit culture matrix (x64 only)
+        if: matrix.architecture == 'x64'
+        shell: pwsh
+        run: |
+          foreach ($culture in @('de-DE', 'fr-FR', 'tr-TR', 'ja-JP', 'fa-IR', 'ar-SA')) {
+            $env:PLOTFORGE_TEST_CULTURE = $culture
+            dotnet test tests/Unit/Pf.UnitTests/Pf.UnitTests.csproj --configuration Release --no-build --no-restore
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

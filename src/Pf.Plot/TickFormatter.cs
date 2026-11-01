@@ -62,7 +62,7 @@ public class TickFormatter
         int exponent = (int)Math.Floor(Math.Log10(Math.Abs(value)));
         double mantissa = value / Math.Pow(10, exponent);
         string mantissaStr = mantissa.ToString("F" + Precision.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-        return $"{mantissaStr} \\times 10^{{{exponent}}}";
+        return string.Create(CultureInfo.InvariantCulture, $"{mantissaStr} \\times 10^{{{exponent}}}");
     }
 
     private string FormatEngineering(double value)
@@ -72,7 +72,7 @@ public class TickFormatter
         int engExp = exp >= 0 ? (exp / 3) * 3 : ((exp - 2) / 3) * 3;
         double mantissa = value / Math.Pow(10, engExp);
         string mantissaStr = mantissa.ToString("F" + Precision.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-        return engExp == 0 ? mantissaStr : $"{mantissaStr}e{engExp}";
+        return engExp == 0 ? mantissaStr : string.Create(CultureInfo.InvariantCulture, $"{mantissaStr}e{engExp}");
     }
 
     private static readonly (double threshold, string prefix)[] SIPrefixes =
