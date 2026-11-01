@@ -915,6 +915,7 @@ public class Scene
     public float Width { get; set; } = 800f;
     public float Height { get; set; } = 600f;
     public SKColor BackgroundColor { get; set; } = SKColors.White;
+    public SKColorFilter? ColorFilter { get; set; }
     public GroupNode Root { get; } = new();
 
     public bool IsDirty => Root.IsDirty;
@@ -923,6 +924,16 @@ public class Scene
     {
         ArgumentNullException.ThrowIfNull(canvas);
         canvas.Clear(BackgroundColor);
-        Root.Render(canvas);
+        if (ColorFilter != null)
+        {
+            using var paint = new SKPaint { ColorFilter = ColorFilter };
+            canvas.SaveLayer(paint);
+            Root.Render(canvas);
+            canvas.Restore();
+        }
+        else
+        {
+            Root.Render(canvas);
+        }
     }
 }

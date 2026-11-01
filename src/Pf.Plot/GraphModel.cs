@@ -55,6 +55,7 @@ public class GraphModel : ProjectObject
     public double DefaultPaddingPercent { get; set; } = 0.05;
     public double PhysicalWidthMm { get; set; } = 89.0;
     public double PhysicalHeightMm { get; set; } = 75.0;
+    public ColorblindMode ColorblindMode { get; set; } = ColorblindMode.Normal;
 
     public GraphModel(string name) : base(name)
     {
@@ -399,6 +400,12 @@ public class GraphModel : ProjectObject
         if (OverlayNode != null)
         {
             scene.Root.AddChild(OverlayNode);
+        }
+
+        // 8. Colorblind Simulation Filter
+        if (ColorblindMode != ColorblindMode.Normal)
+        {
+            scene.ColorFilter = SKColorFilter.CreateColorMatrix(ColorblindSimulator.GetColorMatrix(ColorblindMode));
         }
 
         return scene;

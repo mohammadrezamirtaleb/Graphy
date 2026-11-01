@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P3-10 Color system: perceptual palettes, colormap editor, and colorblind simulation toggle**:
+  - `src/Pf.Plot`: Built `ColorblindSimulator` implementing physiological LMS simulation color matrices (Machado/Brettel) for Deuteranopia, Protanopia, Tritanopia, and Achromatopsia (monochromacy).
+  - `src/Pf.Plot`: Added `PerceptualPalettes` providing Okabe-Ito, TolBright, TolMuted, Cividis, and Spectral colormaps and palettes.
+  - `src/Pf.Plot`: Created `SetColorblindSimulationCommand` with undo/redo and Repeat Last Action (`IRepeatableCommand`).
+  - `src/Pf.Render`: Integrated `ColorFilter` on `Scene` utilizing `SKCanvas.SaveLayer` with `SKColorFilter.CreateColorMatrix` for full scene colorblind simulation across screen, PNG, PDF, and SVG exports.
+  - `src/Pf.Api`: Added session methods `SetColorblindSimulation` and `CreateCustomColormap` with cryptographic audit logging.
+  - `tests/Unit/Pf.UnitTests/ColorSystemTests.cs`: Added 7 comprehensive unit tests verifying color transformations, palettes, commands, scene filtering, and audit log tracking.
 - [x] **P3-09 Journal-size presets, physical-size WYSIWYG, and font-size linter**:
   - `src/Pf.Plot`: Built `JournalPresets` (`JournalDimension`) covering standard physical print dimensions for Nature Portfolio (1-col 89 mm, 1.5-col 120 mm, 2-col 180 mm), Science/AAAS (1-col 55 mm, 2-col 120 mm, full-page 175 mm), IEEE Transactions (1-col 88.9 mm, 2-col 181 mm), Cell Press (85 mm / 174 mm), ACS (84 mm / 177 mm), APS (86 mm / 178 mm), A4, Letter, and Widescreen 16:9 slides.
   - `src/Pf.Plot`: Implemented physical conversions across millimeters, inches, typographic points (72 DPI), and pixel outputs at 300 DPI and 600 DPI publication resolutions.

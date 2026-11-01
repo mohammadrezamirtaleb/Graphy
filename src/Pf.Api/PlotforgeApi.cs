@@ -870,6 +870,23 @@ public sealed class PlotforgeSession
         return warnings;
     }
 
+    public void SetColorblindSimulation(GraphModel graph, ColorblindMode mode)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var cmd = new SetColorblindSimulationCommand(graph, mode);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetColorblindSimulation", cmd.ToScript(), "");
+    }
+
+    public Colormap CreateCustomColormap(string name, (float stop, SKColor color)[] stops)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(stops);
+        var colormap = new Colormap(name, stops);
+        Audit.Append(Environment.UserName, "CreateCustomColormap", string.Format(CultureInfo.InvariantCulture, "plot.create_colormap(name='{0}', stops={1})", name, stops.Length), "");
+        return colormap;
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()
