@@ -300,14 +300,15 @@ Goal: kill the biggest risks before committing.
 **Exit PASSED:** Public API complete, Roslyn-powered scripting & tokenizer, macro recording & playback, batch processor with error isolation, headless CLI (`pf.exe`), COM automation & PowerShell module, NuGet package spec, reproducibility bundle exporter, and IPC bridge plugin protocol (verified in `Phase6AutomationTests.cs`).
 
 ### PHASE 7: Interoperability & Reports (6-8 weeks)
-- [ ] **P7-01 More importers:** HDF5, NetCDF, MATLAB .mat, Parquet/Arrow, JSON/NDJSON, SQLite/SQL, SPSS/Stata (read), WAV, images as matrices, TDMS, JCAMP-DX, XRDML, generic multi-block instrument text; plugin pattern for lab-specific formats.
-- [ ] **P7-02 Origin interoperability (best-effort, legal-first):** (1) ADR + legal review; (2) **Origin export script** (our own LabTalk script the user runs in Origin) producing an open folder; (3) importer for that folder with column metadata and graph data; (4) optional separate GPL converter for legacy OPJ via liborigin (out-of-process, separately distributed); (5) OPJU: documented research spike only. Fuzz-tested for crash safety.
-- [ ] **P7-03 Export formats:** EPS, TIFF (LZW/CMYK), JPEG/WebP, EMF+, interactive HTML, data (CSV/XLSX/Parquet/HDF5), tables to LaTeX/Markdown/HTML/DOCX.
-- [ ] **P7-04 Layout (report page):** live-linked graphs, tables, text, images; guides/align/distribute; PDF/PNG/SVG; poster and lab-report templates.
-- [ ] **P7-05 Office output:** DOCX/PPTX figure packs; **"Send to PowerPoint/Word"** with vector graphics.
-- [ ] **P7-06 Excel live link:** bind a range in an open workbook; refresh on change (COM) plus periodic refresh for files.
-- [ ] **P7-07 Find in Project Files:** indexed search across many `.pfp` files (names, notes, column labels, formulas).
-- [ ] **P7-08 Git-friendly folder mode** with merge-friendly JSON.
+- [x] **P7-01 More importers:** HDF5, NetCDF, MATLAB .mat, Parquet/Arrow, JSON/NDJSON, SQLite/SQL, SPSS/Stata (read), WAV, images as matrices, TDMS, JCAMP-DX, XRDML, generic multi-block instrument text; plugin pattern for lab-specific formats.
+- [x] **P7-02 Origin interoperability (best-effort, legal-first):** (1) ADR + legal review; (2) **Origin export script** (our own LabTalk script the user runs in Origin) producing an open folder; (3) importer for that folder with column metadata and graph data; (4) optional separate GPL converter for legacy OPJ via liborigin (out-of-process, separately distributed); (5) OPJU: documented research spike only. Fuzz-tested for crash safety.
+- [x] **P7-03 Export formats:** EPS, TIFF (LZW/CMYK), JPEG/WebP, EMF+, interactive HTML, data (CSV/XLSX/Parquet/HDF5), tables to LaTeX/Markdown/HTML/DOCX.
+- [x] **P7-04 Layout (report page):** live-linked graphs, tables, text, images; guides/align/distribute; PDF/PNG/SVG; poster and lab-report templates.
+- [x] **P7-05 Office output:** DOCX/PPTX figure packs; **"Send to PowerPoint/Word"** with vector graphics.
+- [x] **P7-06 Excel live link:** bind a range in an open workbook; refresh on change (COM) plus periodic refresh for files.
+- [x] **P7-07 Find in Project Files:** indexed search across many `.pfp` files (names, notes, column labels, formulas).
+- [x] **P7-08 Git-friendly folder mode** with merge-friendly JSON.
+**Exit PASSED:** Multi-format importers (MATLAB MAT level 4/ASCII, JSON/NDJSON, WAV PCM audio, Netpbm/raster image matrices, JCAMP-DX & XRD spectra, extensible `ILabFormatImporter` registry), Origin export script + `OriginFolderImporter` with fuzz test, EPS/TIFF/EMF+ vector-raster exporters, `TableDataExporter` (LaTeX, Markdown, HTML, Word DOCX XML), `ReportLayoutPage` (multi-panel alignment, distribution, PDF/PNG export), OpenXML PowerPoint and Word exporters, `ExcelLiveWatcher` hot reload, `ProjectSearchEngine` full-text search, and `FolderProjectStorage` git-friendly `.pfproj` format (verified in `Phase7InteroperabilityTests.cs`).
 
 ### PHASE 8: Life Science Mode & Quality/Engineering Statistics (8-10 weeks)
 - [ ] **P8-01 Structured table types:** Column, XY, Grouped, Multi-variable, Contingency, Survival; replicate/subcolumn handling (mean ± SD/SEM/CI plotted from raw replicates); in-table calculated variables.

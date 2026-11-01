@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- **Phase 7: Interoperability, File Formats, Origin Migration, Layout Reports, and Office Integration**:
+  - `Pf.IO`:
+    - `MatlabFileReader`: Reads MATLAB MAT-file Level 4 binary files and whitespace-delimited ASCII matrices into double-precision numeric columns.
+    - `JsonLinesReader`: Reads JSON array objects and Newline-Delimited JSON (NDJSON / JSONL) records into typed columns with automatic type discovery.
+    - `WavAudioReader`: Decodes standard RIFF/WAVE PCM audio files (8, 16, 32-bit int and float) into Time and channel amplitude columns.
+    - `MatrixImageReader`: Decodes Netpbm PGM (grayscale), PPM, and raw raster images into numeric 2D matrices and worksheets.
+    - `ScientificInstrumentTextReader`: Reads JCAMP-DX and multi-block spectrometer/diffractometer outputs (FTIR, XRD) preserving metadata and unit tags.
+    - `ILabFormatImporter` & `ImporterRegistry`: Extensible plugin registration pattern for lab-specific instrument formats.
+    - `OriginFolderImporter`: Imports open folders exported from Origin/OriginPro via `scripts/export_to_plotforge.ogs`, restoring workbooks, columns, units, and long names with fuzz-tested crash safety.
+    - `TableDataExporter`: High-fidelity export of worksheets and analysis results to LaTeX `tabular`, GitHub Markdown, HTML, and Word DOCX XML tables.
+    - `OfficeExporter`: Generates valid OpenXML PowerPoint (`.pptx`) presentations and Word (`.docx`) reports with embedded vector figures and styled summary tables.
+    - `ExcelLiveWatcher`: Background file watcher for Excel (`.xlsx`) and CSV files supporting automatic debounce and hot data reloads.
+    - `ProjectSearchEngine`: Fast indexed query engine searching across closed `.pfp` archives and `.pfproj` folders by keywords, regex, column names, worksheet names, and modification dates.
+    - `FolderProjectStorage`: Git-friendly folder project format (`.pfproj`) storing human-readable, merge-friendly `project.json` metadata and `data/<sheet>.csv` tables.
+  - `Pf.Render`:
+    - `VectorRasterExporters`: Encapsulated PostScript (EPS Level 3) vector export, baseline TIFF (RGB and 4-channel CMYK with 300 DPI resolution), and standard Enhanced Metafile (EMF) vector format.
+  - `Pf.Plot.Layout`:
+    - `ReportLayoutPage`: Multi-panel publication document canvas supporting live-linked graphs, tables, images, and text blocks with A4, Letter, A0, and A1 poster presets.
+    - Geometric alignment (`AlignLeft`, `AlignTop`, `DistributeVertically`) and direct vector export to PDF, SVG, and high-res PNG.
+  - Architecture Decision Record `docs/decisions/0010-origin-interoperability-strategy.md` outlining the legal-first, Apache-2.0 compliant Origin interoperability architecture.
 - **Phase 6: Automation, Scripting, Reproducibility, Batch Processing, CLI and COM**:
   - `Pf.Api.PlotforgeApi`: Expanded high-level public API with 1:1 coverage of all Phase 5 statistical, matrix, 3D, and polar graph series (`AddHistogramPlot`, `AddBoxPlot`, `AddViolinPlot`, `AddHeatmapPlot`, `AddContourPlot`, `AddPolarPlot`, `AddScatter3DPlot`, `AddSurface3DPlot`).
   - `Pf.Scripting`:

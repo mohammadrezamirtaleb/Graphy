@@ -1133,6 +1133,120 @@ public sealed partial class PlotforgeSession
 
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
+    // ==========================================
+    // Phase 7: Interoperability, Formats, and Office
+    // ==========================================
+
+    /// <summary>Imports a MATLAB Level 4 binary or text matrix file into a new worksheet.</summary>
+    public Worksheet ImportMatlab(string filePath, string worksheetName = "MatlabData")
+    {
+        var sheet = MatlabFileReader.ReadMatFile(filePath, worksheetName);
+        var wb = EnsureDefaultWorkbook();
+        wb.AddSheet(sheet);
+        Audit.Append(Environment.UserName, "ImportMatlab", $"Imported '{Path.GetFileName(filePath)}'", StateHasher.ComputeWorksheetHash(sheet));
+        return sheet;
+    }
+
+    /// <summary>Imports JSON or NDJSON newline-delimited records into a new worksheet.</summary>
+    public Worksheet ImportJson(string filePath, string worksheetName = "JsonData")
+    {
+        var sheet = JsonLinesReader.ReadJson(filePath, worksheetName);
+        var wb = EnsureDefaultWorkbook();
+        wb.AddSheet(sheet);
+        Audit.Append(Environment.UserName, "ImportJson", $"Imported '{Path.GetFileName(filePath)}'", StateHasher.ComputeWorksheetHash(sheet));
+        return sheet;
+    }
+
+    /// <summary>Imports a WAV PCM audio waveform into a new worksheet with Time and Channel columns.</summary>
+    public Worksheet ImportWav(string filePath, string worksheetName = "AudioSignal")
+    {
+        var sheet = WavAudioReader.ReadWav(filePath, worksheetName);
+        var wb = EnsureDefaultWorkbook();
+        wb.AddSheet(sheet);
+        Audit.Append(Environment.UserName, "ImportWav", $"Imported audio '{Path.GetFileName(filePath)}'", StateHasher.ComputeWorksheetHash(sheet));
+        return sheet;
+    }
+
+    /// <summary>Imports a scientific instrument file (JCAMP-DX, XRD) into a new worksheet.</summary>
+    public Worksheet ImportInstrumentSpectra(string filePath, string worksheetName = "Spectra")
+    {
+        var sheet = ScientificInstrumentTextReader.ReadInstrumentFile(filePath, worksheetName);
+        var wb = EnsureDefaultWorkbook();
+        wb.AddSheet(sheet);
+        Audit.Append(Environment.UserName, "ImportInstrumentSpectra", $"Imported spectra '{Path.GetFileName(filePath)}'", StateHasher.ComputeWorksheetHash(sheet));
+        return sheet;
+    }
+
+    /// <summary>Imports an open folder exported from Origin using the Plotforge migration script.</summary>
+    public IReadOnlyList<Worksheet> ImportOriginFolder(string folderPath)
+    {
+        var sheets = OriginFolderImporter.ImportFolder(folderPath, out string projName);
+        var wb = AddWorkbook(projName);
+        foreach (var sh in sheets)
+        {
+            wb.AddSheet(sh);
+        }
+        Audit.Append(Environment.UserName, "ImportOriginFolder", $"Imported Origin folder '{folderPath}' with {sheets.Count} sheets", "");
+        return sheets;
+    }
+
+    /// <summary>Exports a worksheet to a LaTeX tabular snippet.</summary>
+    public static string ExportTableToLatex(Worksheet worksheet, int maxRows = 1000) => TableDataExporter.ToLatex(worksheet, maxRows);
+
+    /// <summary>Exports a worksheet to a Markdown table.</summary>
+    public static string ExportTableToMarkdown(Worksheet worksheet, int maxRows = 1000) => TableDataExporter.ToMarkdown(worksheet, maxRows);
+
+    /// <summary>Exports a worksheet to a styled HTML table.</summary>
+    public static string ExportTableToHtml(Worksheet worksheet, int maxRows = 1000) => TableDataExporter.ToHtml(worksheet, maxRows);
+
+    /// <summary>Exports a graph to an OpenXML PowerPoint (.pptx) presentation.</summary>
+    public static void ExportToPowerPoint(GraphModel graph, string pptxPath, string presentationTitle, int width = 1000, int height = 750)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var scene = graph.BuildScene(width, height);
+        byte[] png = SkiaRenderer.RenderToPng(scene);
+        OfficeExporter.ExportToPowerPoint(pptxPath, presentationTitle, png);
+    }
+
+    /// <summary>Exports a graph and optional data table to an OpenXML Word (.docx) document.</summary>
+    public static void ExportToWord(GraphModel? graph, Worksheet? table, string docxPath, string documentTitle, int width = 1000, int height = 750)
+    {
+        byte[]? png = null;
+        if (graph != null)
+        {
+            var scene = graph.BuildScene(width, height);
+            png = SkiaRenderer.RenderToPng(scene);
+        }
+        OfficeExporter.ExportToWord(docxPath, documentTitle, png, table);
+    }
+
+    /// <summary>Saves the project in git-friendly folder mode (.pfproj).</summary>
+    public void SaveFolderProject(string folderPath)
+    {
+        FolderProjectStorage.SaveFolderProject(Project, folderPath);
+        Audit.Append(Environment.UserName, "SaveFolderProject", $"Saved folder project to '{folderPath}'", "");
+    }
+
+    /// <summary>Loads a project from a git-friendly folder (.pfproj).</summary>
+    public static PlotforgeSession OpenFolderProject(string folderPath)
+    {
+        var proj = FolderProjectStorage.LoadFolderProject(folderPath);
+        return new PlotforgeSession(proj);
+    }
+
+    /// <summary>Searches for projects, worksheets, or columns across closed project archives in a directory.</summary>
+    public static IReadOnlyList<ProjectSearchResult> SearchProjectFiles(string directoryPath, ProjectSearchQuery query)
+    {
+        return ProjectSearchEngine.SearchDirectory(directoryPath, query);
+    }
+
+    private Worksheet EnforceFirstSheet() => GetFirstSheetSafe();
+
+    private Workbook EnsureDefaultWorkbook(string defaultName = "DataBook")
+    {
+        return Project.RootFolder.Items.OfType<Workbook>().FirstOrDefault() ?? AddWorkbook(defaultName);
+    }
+
     private static IEnumerable<Worksheet> EnumerateWorksheets(Folder folder)
     {
         foreach (var workbook in folder.Items.OfType<Workbook>())
