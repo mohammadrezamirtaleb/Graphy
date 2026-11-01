@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-06 Axes, scales, and coordinate transforms**:
+  - `src/Pf.Plot`: Implemented comprehensive scale hierarchy: `LinearScale`, `Log10Scale`, `Log2Scale`, `LnScale`, `ReciprocalScale`, and `DateTimeScale` with forward/inverse normalization transforms and axis inversion support.
+  - `src/Pf.Plot`: Implemented Heckbert / Wilkinson nice numbers algorithm (`NiceNumber`) for automatic major tick intervals and multi-subtick generation.
+  - `src/Pf.Plot`: Built `TickFormatter` supporting `Auto`, `FixedDecimal`, `Scientific` (LaTeX $\times 10^k$), `Engineering`, `SIPrefix` (Y through y), and `DateTime` format styles with culture-safe formatting.
+  - `src/Pf.Plot`: Created `CoordinateTransform` 2D Cartesian transformation mapping arbitrary data coordinates `(x, y)` to and from canvas screen pixels with inverted Cartesian Y handling.
+  - `src/Pf.Plot`: Created `Axis` model for Bottom, Top, Left, and Right axes generating scene nodes (`LineNode` for base and ticks/grids, `TextNode` for labels and rotated titles).
+  - `tests/Unit/Pf.UnitTests/AxisAndScalesTests.cs`: Unit tests verifying scale transforms, nice ticks, log decades, SI prefixes, Cartesian mappings, and scene node generation.
 - [x] **P2-05 Scene graph + Skia screen backend + text layout**:
   - `src/Pf.Render`: Retained scene graph with dirty tracking, bounding-box cache, and clipping. Added `SceneNode`, `GroupNode`, `LineNode`, `RectNode`, `PathNode`, `ImageNode`, `MarkerNode`, and `TextNode`.
   - `src/Pf.Render`: Implemented high-performance `MarkerAtlas` with pre-rendered shape stamps (`Circle`, `Square`, `Triangle`, `Diamond`, `Cross`, `Plus`, `Star`), achieving 1,000,000 points rendering in < 16 ms (>= 60 FPS).

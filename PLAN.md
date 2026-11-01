@@ -229,7 +229,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P2-03 Import framework + CSV/TXT wizard:** auto-detect delimiter/encoding/header/decimal/thousands/dates; units parsed from headers like `Time (s)`; live preview; saved import profiles; multi-file import; **periodic refresh / watch-folder** option. *Acceptance:* 30+ messy golden files import correctly in every test locale.
 - [x] **P2-04 Excel import** (sheet/range picker; bring cell formulas in as column formulas where translatable).
 - [x] **P2-05 Scene graph + Skia screen backend + text layout.**
-- [ ] **P2-06 Axes/scales:** linear, log10/log2/ln, reciprocal, date/time; nice ticks; minor ticks; SI/engineering/scientific formats; inversion.
+- [x] **P2-06 Axes/scales:** linear, log10/log2/ln, reciprocal, date/time; nice ticks; minor ticks; SI/engineering/scientific formats; inversion.
 - [ ] **P2-07 Plot types:** line, scatter, line+symbol, column/bar (grouped, stacked); live-linked to columns. *Acceptance:* cell edit updates a 100k-point graph < 100 ms.
 - [ ] **P2-08 Graph window:** title, auto axis titles, legend, grid, tight layout.
 - [ ] **P2-09 Interaction tools:** select, zoom (rect/wheel/axis), pan, data reader, screen reader, data selector, reset.
