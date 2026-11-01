@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- **Phase 1 Milestone Exit Verification**: Complete end-to-end integration test (`Phase1ExitTests`) verifying project creation, nested workbooks, zero-copy `MirrorColumn<T>` views, headless manipulation via `Pf.Api` (`PlotforgeSession`), `.pfp` container and `.pfp.d/` folder persistence, round-trip reload, atomic Undo/Redo restoration, and cryptographic audit log chain verification.
+- `src/Pf.Api`: Implemented public headless API facade (`PlotforgeSession`) providing high-level commands for project manipulation, columnar operations, mirror bindings, cell edits, and audit tracking.
 - [x] **P1-11 Crash handling, autosave, recovery, structured logging.**
 - `src/Pf.Core`: JSON-formatted `StructuredLogger` with automated daily log rotation and severity filtering.
 - `src/Pf.IO`: `AutosaveManager` supporting atomic snapshots, crash recovery candidate discovery, and clean project restoration.

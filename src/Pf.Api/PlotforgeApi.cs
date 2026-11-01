@@ -1,0 +1,137 @@
+using System;
+using Pf.Core;
+using Pf.Data;
+using Pf.IO;
+
+namespace Pf.Api;
+
+public sealed class PlotforgeSession
+{
+    public Project Project { get; private set; }
+    public CommandManager Commands { get; } = new();
+    public AuditLog Audit { get; } = new();
+
+    public PlotforgeSession(string projectName = "Untitled")
+    {
+        Project = new Project(projectName);
+        Audit.Append(Environment.UserName, "ProjectCreated", $"Session created for '{projectName}'", "GENESIS");
+    }
+
+    public PlotforgeSession(Project existingProject)
+    {
+        ArgumentNullException.ThrowIfNull(existingProject);
+        Project = existingProject;
+        Audit.Append(Environment.UserName, "ProjectLoaded", $"Session attached to '{existingProject.Name}'", "ATTACH");
+    }
+
+    public static PlotforgeSession Create(string projectName = "Untitled") => new(projectName);
+
+    public static PlotforgeSession Open(string filePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        var project = ProjectStorage.Load(filePath);
+        return new PlotforgeSession(project);
+    }
+
+    public void Save(string filePath, bool folderMode = false)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        ProjectStorage.Save(Project, filePath, folderMode);
+        Audit.Append(Environment.UserName, "ProjectSaved", $"Saved to '{filePath}' (folderMode={folderMode})", StateHasher.ComputeWorksheetHash(GetFirstSheetSafe()));
+    }
+
+    public Workbook AddWorkbook(string name, string? folderPath = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        var folder = string.IsNullOrWhiteSpace(folderPath)
+            ? Project.RootFolder
+            : Project.FindOrCreatePath(folderPath);
+
+        var wb = new Workbook(name);
+        folder.AddItem(wb);
+        Audit.Append(Environment.UserName, "AddWorkbook", $"Workbook '{name}' added to '{folder.Name}'", "");
+        return wb;
+    }
+
+    public NativeColumn<T> AddNativeColumn<T>(Worksheet sheet, string name, T[] data) where T : struct
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(data);
+
+        var col = new NativeColumn<T>(name, data);
+        var cmd = new AddColumnCommand(sheet, col);
+        Commands.Execute(cmd);
+
+        Audit.Append(Environment.UserName, "AddColumn", cmd.ToScript(), StateHasher.ComputeWorksheetHash(sheet));
+        return col;
+    }
+
+    public MirrorColumn<T> AddMirrorColumn<T>(Worksheet targetSheet, string name, NativeColumn<T> sourceColumn) where T : struct
+    {
+        ArgumentNullException.ThrowIfNull(targetSheet);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(sourceColumn);
+
+        var mirror = new MirrorColumn<T>(name, sourceColumn);
+        var cmd = new AddColumnCommand(targetSheet, mirror);
+        Commands.Execute(cmd);
+
+        Audit.Append(Environment.UserName, "AddMirrorColumn", cmd.ToScript(), StateHasher.ComputeWorksheetHash(targetSheet));
+        return mirror;
+    }
+
+    public void SetCellValue<T>(NativeColumn<T> column, int row, T value) where T : struct, IEquatable<T>
+    {
+        ArgumentNullException.ThrowIfNull(column);
+        var cmd = new SetCellValueCommand<T>(column, row, value);
+        Commands.Execute(cmd);
+
+        string sheetHash = column.Parent is Worksheet sheet ? StateHasher.ComputeWorksheetHash(sheet) : "";
+        Audit.Append(Environment.UserName, "EditCell", cmd.ToScript(), sheetHash);
+    }
+
+    public void SetRowMask(ColumnBase column, int row, bool masked)
+    {
+        ArgumentNullException.ThrowIfNull(column);
+        var cmd = new SetColumnMaskCommand(column, row, masked);
+        Commands.Execute(cmd);
+
+        string sheetHash = column.Parent is Worksheet sheet ? StateHasher.ComputeWorksheetHash(sheet) : "";
+        Audit.Append(Environment.UserName, "SetMask", cmd.ToScript(), sheetHash);
+    }
+
+    public bool Undo()
+    {
+        if (Commands.CanUndo)
+        {
+            Commands.Undo();
+            Audit.Append(Environment.UserName, "Undo", "Undo()", "");
+            return true;
+        }
+        return false;
+    }
+
+    public bool Redo()
+    {
+        if (Commands.CanRedo)
+        {
+            Commands.Redo();
+            Audit.Append(Environment.UserName, "Redo", "Redo()", "");
+            return true;
+        }
+        return false;
+    }
+
+    public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
+
+    private Worksheet GetFirstSheetSafe()
+    {
+        if (Project.RootFolder.Items.Count > 0 && Project.RootFolder.Items[0] is Workbook wb && wb.Sheets.Count > 0)
+        {
+            return wb.Sheets[0];
+        }
+        var dummy = new Worksheet("Empty");
+        return dummy;
+    }
+}
