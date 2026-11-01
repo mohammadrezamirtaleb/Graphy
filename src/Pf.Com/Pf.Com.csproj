@@ -1,9 +1,19 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <EnableComHosting>true</EnableComHosting>
   </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pf.Core\Pf.Core.csproj" />
+    <ProjectReference Include="..\Pf.Data\Pf.Data.csproj" />
+    <ProjectReference Include="..\Pf.Plot\Pf.Plot.csproj" />
+    <ProjectReference Include="..\Pf.Render\Pf.Render.csproj" />
+    <ProjectReference Include="..\Pf.Api\Pf.Api.csproj" />
+    <ProjectReference Include="..\Pf.Scripting\Pf.Scripting.csproj" />
+  </ItemGroup>
 
 </Project>

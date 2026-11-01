@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
+  <metadata>
+    <id>Plotforge.Core</id>
+    <version>0.1.0</version>
+    <title>Plotforge Core Scientific Engine</title>
+    <authors>Plotforge Contributors</authors>
+    <owners>Plotforge Contributors</owners>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <license type="expression">Apache-2.0</license>
+    <projectUrl>https://github.com/plotforge/plotforge</projectUrl>
+    <description>Core high-performance scientific graphing, data analysis, and expression evaluation library for .NET 10 LTS and Polyglot Notebooks.</description>
+    <copyright>Copyright (c) 2026 Plotforge Contributors</copyright>
+    <tags>scientific-plotting graphing data-analysis origin-alternative wpf net10</tags>
+    <repository type="git" url="https://github.com/plotforge/plotforge" />
+    <dependencies>
+      <group targetFramework="net10.0">
+        <dependency id="SkiaSharp" version="2.88.8" />
+        <dependency id="SkiaSharp.HarfBuzz" version="2.88.8" />
+      </group>
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="..\src\Pf.Core\bin\Debug\net10.0\Pf.Core.dll" target="lib\net10.0\Pf.Core.dll" />
+    <file src="..\src\Pf.Data\bin\Debug\net10.0\Pf.Data.dll" target="lib\net10.0\Pf.Data.dll" />
+    <file src="..\src\Pf.Expr\bin\Debug\net10.0\Pf.Expr.dll" target="lib\net10.0\Pf.Expr.dll" />
+    <file src="..\src\Pf.Analysis\bin\Debug\net10.0\Pf.Analysis.dll" target="lib\net10.0\Pf.Analysis.dll" />
+    <file src="..\src\Pf.Plot\bin\Debug\net10.0\Pf.Plot.dll" target="lib\net10.0\Pf.Plot.dll" />
+    <file src="..\src\Pf.Render\bin\Debug\net10.0\Pf.Render.dll" target="lib\net10.0\Pf.Render.dll" />
+    <file src="..\src\Pf.IO\bin\Debug\net10.0\Pf.IO.dll" target="lib\net10.0\Pf.IO.dll" />
+    <file src="..\src\Pf.Api\bin\Debug\net10.0\Pf.Api.dll" target="lib\net10.0\Pf.Api.dll" />
+    <file src="..\src\Pf.Scripting\bin\Debug\net10.0\Pf.Scripting.dll" target="lib\net10.0\Pf.Scripting.dll" />
+  </files>
+</package>

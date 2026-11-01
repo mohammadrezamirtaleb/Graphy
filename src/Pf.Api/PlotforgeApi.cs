@@ -337,6 +337,155 @@ public sealed partial class PlotforgeSession
         return series;
     }
 
+    /// <summary>Adds a statistical histogram plot series to the graph.</summary>
+    public HistogramPlotSeries AddHistogramPlot(GraphModel graph, IColumn yCol, int binCount = 20, bool isCumulative = false)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(yCol);
+
+        var series = new HistogramPlotSeries
+        {
+            Name = !string.IsNullOrEmpty(yCol.LongName) ? yCol.LongName : yCol.Name,
+            YColumn = yCol,
+            BinCount = binCount,
+            IsCumulative = isCumulative
+        };
+        graph.AddSeries(series);
+        graph.AutoFitBounds();
+        Audit.Append(Environment.UserName, "AddHistogramPlot", $"Added histogram '{series.Name}' (bins={binCount}) to graph '{graph.Name}'", $"{yCol.Id}");
+        return series;
+    }
+
+    /// <summary>Adds a box-and-whisker plot series to the graph.</summary>
+    public BoxPlotSeries AddBoxPlot(GraphModel graph, IColumn yCol, double positionX = 1.0, bool showOutliers = true)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(yCol);
+
+        var series = new BoxPlotSeries
+        {
+            Name = !string.IsNullOrEmpty(yCol.LongName) ? yCol.LongName : yCol.Name,
+            YColumn = yCol,
+            PositionX = positionX,
+            ShowOutliers = showOutliers
+        };
+        graph.AddSeries(series);
+        graph.AutoFitBounds();
+        Audit.Append(Environment.UserName, "AddBoxPlot", $"Added box plot '{series.Name}' (pos={positionX}) to graph '{graph.Name}'", $"{yCol.Id}");
+        return series;
+    }
+
+    /// <summary>Adds a kernel-density violin plot series to the graph.</summary>
+    public ViolinPlotSeries AddViolinPlot(GraphModel graph, IColumn yCol, double positionX = 1.0)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(yCol);
+
+        var series = new ViolinPlotSeries
+        {
+            Name = !string.IsNullOrEmpty(yCol.LongName) ? yCol.LongName : yCol.Name,
+            YColumn = yCol,
+            PositionX = positionX
+        };
+        graph.AddSeries(series);
+        graph.AutoFitBounds();
+        Audit.Append(Environment.UserName, "AddViolinPlot", $"Added violin plot '{series.Name}' to graph '{graph.Name}'", $"{yCol.Id}");
+        return series;
+    }
+
+    /// <summary>Adds a 2D matrix heatmap plot series to the graph.</summary>
+    public HeatmapPlotSeries AddHeatmapPlot(GraphModel graph, MatrixData matrix, Colormap? colormap = null)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(matrix);
+
+        var series = new HeatmapPlotSeries
+        {
+            Name = matrix.Name,
+            Matrix = matrix,
+            Colormap = colormap ?? Colormap.Viridis,
+            ShowColorScaleBar = true
+        };
+        graph.AddSeries(series);
+        graph.AutoFitBounds();
+        Audit.Append(Environment.UserName, "AddHeatmapPlot", $"Added heatmap '{matrix.Name}' to graph '{graph.Name}'", $"{matrix.Name}");
+        return series;
+    }
+
+    /// <summary>Adds a 2D contour isoline plot series from matrix data to the graph.</summary>
+    public ContourPlotSeries AddContourPlot(GraphModel graph, MatrixData matrix, int levelCount = 10)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(matrix);
+
+        var series = new ContourPlotSeries
+        {
+            Name = matrix.Name + "_Contour",
+            Matrix = matrix,
+            LevelCount = levelCount
+        };
+        graph.AddSeries(series);
+        graph.AutoFitBounds();
+        Audit.Append(Environment.UserName, "AddContourPlot", $"Added contour plot '{series.Name}' to graph '{graph.Name}'", $"{matrix.Name}");
+        return series;
+    }
+
+    /// <summary>Adds a polar plot series to the graph.</summary>
+    public PolarPlotSeries AddPolarPlot(GraphModel graph, IColumn thetaCol, IColumn rCol, bool anglesInDegrees = true)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(thetaCol);
+        ArgumentNullException.ThrowIfNull(rCol);
+
+        var series = new PolarPlotSeries
+        {
+            Name = rCol.Name,
+            XColumn = thetaCol,
+            YColumn = rCol,
+            AnglesInDegrees = anglesInDegrees
+        };
+        graph.AddSeries(series);
+        graph.AutoFitBounds();
+        Audit.Append(Environment.UserName, "AddPolarPlot", $"Added polar plot to graph '{graph.Name}'", $"{thetaCol.Id}:{rCol.Id}");
+        return series;
+    }
+
+    /// <summary>Adds a 3D scatter plot series to the graph.</summary>
+    public Scatter3DSeries AddScatter3DPlot(GraphModel graph, IColumn xCol, IColumn yCol, IColumn zCol)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(xCol);
+        ArgumentNullException.ThrowIfNull(yCol);
+        ArgumentNullException.ThrowIfNull(zCol);
+
+        var series = new Scatter3DSeries
+        {
+            Name = $"{zCol.Name}_3D",
+            XColumn = xCol,
+            YColumn = yCol,
+            ZColumn = zCol
+        };
+        graph.AddSeries(series);
+        Audit.Append(Environment.UserName, "AddScatter3DPlot", $"Added 3D scatter plot to graph '{graph.Name}'", $"{xCol.Id}:{yCol.Id}:{zCol.Id}");
+        return series;
+    }
+
+    /// <summary>Adds a 3D surface plot series to the graph.</summary>
+    public Surface3DSeries AddSurface3DPlot(GraphModel graph, MatrixData matrix)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(matrix);
+
+        var series = new Surface3DSeries
+        {
+            Name = $"{matrix.Name}_Surface",
+            Matrix = matrix
+        };
+        graph.AddSeries(series);
+        Audit.Append(Environment.UserName, "AddSurface3DPlot", $"Added 3D surface plot to graph '{graph.Name}'", $"{matrix.Name}");
+        return series;
+    }
+
     public static byte[] RenderGraphToPng(GraphModel graph, float width, float height, float scale = 1f)
     {
         ArgumentNullException.ThrowIfNull(graph);

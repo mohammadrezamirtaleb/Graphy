@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- **Phase 6: Automation, Scripting, Reproducibility, Batch Processing, CLI and COM**:
+  - `Pf.Api.PlotforgeApi`: Expanded high-level public API with 1:1 coverage of all Phase 5 statistical, matrix, 3D, and polar graph series (`AddHistogramPlot`, `AddBoxPlot`, `AddViolinPlot`, `AddHeatmapPlot`, `AddContourPlot`, `AddPolarPlot`, `AddScatter3DPlot`, `AddSurface3DPlot`).
+  - `Pf.Scripting`:
+    - `ScriptTokenizer`: High-performance token streamer classifying keywords, identifiers, numbers, strings, and operators for code editors and syntax highlighting.
+    - `ScriptCompletionProvider`: Contextual Roslyn-style autocompletion for session API methods, sheet names, and C# language keywords.
+    - `ScriptEngine`: Embedded execution runtime supporting C# statement interpretation, dynamic variable substitution, and API execution with structured outputs and error isolation.
+    - `MacroRecorder`: Transparent recording of user GUI actions from `Commands.CommandExecuted` into parameterizable `.pfmacro` sequences with JSON persistence and replay capability.
+    - `WorkflowPipeline`: Reusable multi-step scientific pipeline (`Import` -> `Clean` -> `Fit` -> `Plot` -> `Report`) with full JSON serialization and parameterized batch execution.
+    - `BatchProcessor`: File-loop processor executing pipelines or scripts across collections of input files with isolated error boundaries and structured `batch_summary.json` execution metrics.
+    - `ReproducibilityExporter`: Complete provenance exporter packaging project state into self-contained bundles with standalone C# executable scripts (`run.cs`), CSV data tables, SHA-256 cryptographic manifests (`manifest.json`), and comprehensive Markdown README docs.
+  - `Pf.Cli` (`pf.exe`): Headless cross-platform Windows console runner with subcommands for `run` (script execution), `export` (graph image/pdf rendering), `batch` (bulk pipeline processing), `convert` (CSV/text format conversion to `.pfp`), and `audit verify` (hash-chain integrity check).
+  - `Pf.Com`:
+    - Complete COM Automation server (`PlotforgeComApplication`, `PlotforgeComSession`, `PlotforgeComWorksheet`, `PlotforgeComGraph`) implementing standard COM interfaces (`IPlotforgeApplication`, etc.) for direct automation from Excel VBA, MATLAB, LabVIEW, and C/C++.
+    - `Pf.Com/PowerShell/Plotforge.psm1`: PowerShell automation module wrapping COM endpoints for automated pipeline orchestration (`New-PlotforgeSession`, `Import-PfData`, `Export-PfGraph`).
+  - `Plotforge.Core.nuspec`: Production NuGet package specification targeting .NET 10 LTS and Polyglot Interactive Notebooks.
+  - `Pf.Plugins.Abstractions`:
+    - `IpcBridge`: Cross-process named-pipe / stdio messaging bridge with JSON serialization for out-of-process Python, R, or native plugins.
 - **Phase 5: Expanded Plot Library, Matrix Objects, 3D Visualizations, and Linked Brushing**:
   - `StatisticalSeries`: Grouped and auto-binned `HistogramPlotSeries`, `BoxPlotSeries` with customizable whiskers and outliers, `ViolinPlotSeries` with kernel density estimation, `DotPlotSeries` with deterministic jitter, `QQPlotSeries` with normal theoretical quantiles and Blom plotting positions, `ParetoSeries` with cumulative percentage curve, `BlandAltmanSeries` with mean bias and $\pm 1.96$ SD agreement limits, and `KaplanMeierSeries` survival curves with censored tick markers.
   - `MatrixData` and `GriddedSeries`: 2D memory-contiguous matrix structure with bilinear interpolation, arbitrary line profile extraction, and Inverse Distance Weighting (IDW) gridding from scattered XYZ points. `HeatmapPlotSeries` with integrated color scale bars and `ContourPlotSeries` isoline generation using the Marching Squares algorithm.

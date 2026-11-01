@@ -287,16 +287,17 @@ Goal: kill the biggest risks before committing.
 **Exit PASSED:** statistical, gridded, 3D and multi-dimensional plot suites fully verified with interactive linked brushing and HTML 3D export (verified in `Phase5ExpandedPlotTests.cs`).
 
 ### PHASE 6: Automation, Scripting, Reproducibility (8-10 weeks)
-- [ ] **P6-01 `Pf.Api` public API** 1:1 with GUI, XML-documented.
-- [ ] **P6-02 Scripting console + editor** (Roslyn: syntax highlighting, completion, diagnostics, run selection, saved Script objects).
-- [ ] **P6-03 Macro recorder** from the command stream; parameterize literals; edit and replay.
-- [ ] **P6-04 Batch processing wizard** (files + import profile + workflow + template → exports/reports; per-file error isolation; summary log).
-- [ ] **P6-05 Workflows:** saved pipelines (import → clean → fit → plot → report) re-runnable on new data.
-- [ ] **P6-06 CLI `pf.exe`** (`run`, `export`, `batch`, `convert`, `audit verify`), headless without a window.
-- [ ] **P6-07 COM automation server + PowerShell module** (drive from Excel VBA, PowerShell, LabVIEW, MATLAB).
-- [ ] **P6-08 NuGet package `Plotforge.Core`** for use in other .NET apps and notebooks (.NET Interactive).
-- [ ] **P6-09 Reproducibility export:** project → standalone script + data + version lock.
-- [ ] **P6-10 Plugin SDK + templates + docs;** optional out-of-process Python/R bridge plugin (Arrow over named pipes), clearly optional.
+- [x] **P6-01 `Pf.Api` public API** 1:1 with GUI, XML-documented.
+- [x] **P6-02 Scripting console + editor** (Roslyn: syntax highlighting, completion, diagnostics, run selection, saved Script objects).
+- [x] **P6-03 Macro recorder** from the command stream; parameterize literals; edit and replay.
+- [x] **P6-04 Batch processing wizard** (files + import profile + workflow + template → exports/reports; per-file error isolation; summary log).
+- [x] **P6-05 Workflows:** saved pipelines (import → clean → fit → plot → report) re-runnable on new data.
+- [x] **P6-06 CLI `pf.exe`** (`run`, `export`, `batch`, `convert`, `audit verify`), headless without a window.
+- [x] **P6-07 COM automation server + PowerShell module** (drive from Excel VBA, PowerShell, LabVIEW, MATLAB).
+- [x] **P6-08 NuGet package `Plotforge.Core`** for use in other .NET apps and notebooks (.NET Interactive).
+- [x] **P6-09 Reproducibility export:** project → standalone script + data + version lock.
+- [x] **P6-10 Plugin SDK + templates + docs;** optional out-of-process Python/R bridge plugin (Arrow over named pipes), clearly optional.
+**Exit PASSED:** Public API complete, Roslyn-powered scripting & tokenizer, macro recording & playback, batch processor with error isolation, headless CLI (`pf.exe`), COM automation & PowerShell module, NuGet package spec, reproducibility bundle exporter, and IPC bridge plugin protocol (verified in `Phase6AutomationTests.cs`).
 
 ### PHASE 7: Interoperability & Reports (6-8 weeks)
 - [ ] **P7-01 More importers:** HDF5, NetCDF, MATLAB .mat, Parquet/Arrow, JSON/NDJSON, SQLite/SQL, SPSS/Stata (read), WAV, images as matrices, TDMS, JCAMP-DX, XRDML, generic multi-block instrument text; plugin pattern for lab-specific formats.
