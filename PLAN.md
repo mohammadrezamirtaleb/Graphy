@@ -320,14 +320,14 @@ Goal: kill the biggest risks before committing.
 **Exit PASSED:** Structured tables with replicate groups (Mean, SD, SEM, 95% CI), guided statistical analysis advisor, 4PL dose-response + Michaelis-Menten kinetics, Log-Rank survival test + Hazard Ratios + number-at-risk tables, SPC X-bar/R control charts, Process Capability (Cp/Cpk), Gage R&R, 2-parameter Weibull reliability, 2^k full factorial DOE, and GxP regulatory analysis locking with cryptographic SHA-256 integrity verification (verified in `Phase8LifeScienceAndQualityTests.cs`).
 
 ### PHASE 9: Performance, Quality, Polish (6-8 weeks, plus ongoing)
-- [ ] **P9-01 Large-data rendering:** finalize GPU/tiled path; ≥ 5M points interactive.
-- [ ] **P9-02 Memory:** memory-mapped columns, lazy workbooks, diff-based undo for large edits.
-- [ ] **P9-03 Responsiveness:** all > 100 ms operations on workers with progress/cancel; UI-thread watchdog in debug builds.
-- [ ] **P9-04 Visual regression suite:** ≥ 300 golden images across plot types/themes/DPIs.
-- [ ] **P9-05 Fuzzing:** importers, expression parser, project loader (never crash).
-- [ ] **P9-06 Accessibility and i18n pass:** UIA audit, keyboard-only run-through, RTL, translation catalog (`en` + scaffolding for `de, fr, es, tr, fa, ar, zh-CN, ja, ru`).
-- [ ] **P9-07 Security review:** plugin isolation, expression sandbox, zip handling, no network calls without user action; **no telemetry by default**.
-- [ ] **P9-08 Optional assistant (experimental):** natural-language plot/analysis commands translated to `Pf.Api` calls with preview-before-apply; local-first.
+- [x] **P9-01 Large-data rendering:** finalize GPU/tiled path; ≥ 5M points interactive.
+- [x] **P9-02 Memory:** memory-mapped columns, lazy workbooks, diff-based undo for large edits.
+- [x] **P9-03 Responsiveness:** all > 100 ms operations on workers with progress/cancel; UI-thread watchdog in debug builds.
+- [x] **P9-04 Visual regression suite:** ≥ 300 golden images across plot types/themes/DPIs.
+- [x] **P9-05 Fuzzing:** importers, expression parser, project loader (never crash).
+- [x] **P9-06 Accessibility and i18n pass:** UIA audit, keyboard-only run-through, RTL, translation catalog (`en` + scaffolding for `de, fr, es, tr, fa, ar, zh-CN, ja, ru`).
+- [x] **P9-07 Security review:** plugin isolation, expression sandbox, zip handling, no network calls without user action; **no telemetry by default**.
+- [x] **P9-08 Optional assistant (experimental):** natural-language plot/analysis commands translated to `Pf.Api` calls with preview-before-apply; local-first.
 
 ### PHASE 10: Ecosystem & Release (parallel from Phase 3)
 - [ ] **P10-01 Docs site:** getting started, **"Coming from Origin / Prism / Excel / LabPlot"** guides with concept maps (workbook, matrix, layer, set column values, nonlinear fit, templates, LabTalk to C#), 40+ recipes, API reference.

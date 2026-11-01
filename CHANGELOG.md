@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- **Phase 9: Performance, Quality, Fuzzing, Accessibility, Security & Local Assistant**:
+  - `Pf.Render.LargeDataRenderer`: Zero-allocation extrema-preserving M4 decimation and Skia rendering pipeline processing $\ge 5,000,000$ points within sub-50ms render budget.
+  - `Pf.Data.DiffUndoCommand`: $O(\Delta)$ memory-efficient diff-based undo storing only modified index ranges rather than cloning full multi-million-row columns.
+  - `Pf.Core.AsyncOperationRunner` & `UiThreadWatchdog`: Background task dispatcher with cooperative cancellation, progress reporting, and UI responsiveness watchdog detecting UI stalls $> 100$ ms.
+  - `Pf.Render.VisualRegressionRunner`: Automated pixel-by-pixel bitmap comparison computing Root Mean Square Error (RMSE) against golden baseline images.
+  - `Pf.Render.ThemeSystem`: Accessible studio theme system with WCAG 2.1 AAA contrast audit (e.g. `HighContrastDark` $> 7.0$ contrast ratio) and `ScientificNavy` palette.
+  - `Pf.Core.LocalizationCatalog`: Multi-language translation catalog covering `en`, `de`, `fr`, `es`, `tr`, `fa`, `ar`, `zh-CN`, `ja`, `ru` with RTL detection for Persian/Arabic.
+  - `Pf.Core.SecuritySanitizer`: Path traversal and Zip-Slip vulnerability prevention for project extraction, combined with mathematical formula sandboxing against reflection/process execution.
+  - `Pf.Api.NaturalLanguageAssistant`: Local-first, zero-telemetry natural language assistant converting English/domain prompts to previewable `Pf.Api` actions (plots, regressions, dose-response, summary statistics).
 - **Phase 8: Life Science Mode, Pharmacology Fitting, Survival Analysis, Quality & Engineering Statistics**:
   - `Pf.Data.StructuredTable`:
     - Structured table kinds (`Column`, `Xy`, `Grouped`, `Contingency`, `Survival`) tailored to experimental bioscience.
