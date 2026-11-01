@@ -318,6 +318,59 @@ public sealed class PlotforgeSession
         return SkiaRenderer.RenderToPng(scene, scale);
     }
 
+    public static string RenderGraphToSvg(GraphModel graph, float width, float height)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var scene = graph.BuildScene(width, height);
+        using var ms = new MemoryStream();
+        SkiaRenderer.RenderToSvg(scene, ms);
+        return System.Text.Encoding.UTF8.GetString(ms.ToArray());
+    }
+
+    public static byte[] RenderGraphToPdf(GraphModel graph, float width, float height)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var scene = graph.BuildScene(width, height);
+        using var ms = new MemoryStream();
+        SkiaRenderer.RenderToPdf(scene, ms);
+        return ms.ToArray();
+    }
+
+    public static void ExportGraphToFile(GraphModel graph, string filePath, float width, float height, float dpi = 300f)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+
+        var scene = graph.BuildScene(width, height);
+        string ext = Path.GetExtension(filePath).ToUpperInvariant();
+
+        switch (ext)
+        {
+            case ".SVG":
+                using (var fs = File.Create(filePath))
+                {
+                    SkiaRenderer.RenderToSvg(scene, fs);
+                }
+                break;
+
+            case ".PDF":
+                using (var fs = File.Create(filePath))
+                {
+                    SkiaRenderer.RenderToPdf(scene, fs);
+                }
+                break;
+
+            case ".PNG":
+                float scale = Math.Max(1f, dpi / 96f);
+                byte[] pngBytes = SkiaRenderer.RenderToPng(scene, scale);
+                File.WriteAllBytes(filePath, pngBytes);
+                break;
+
+            default:
+                throw new NotSupportedException($"Export format '{ext}' is not supported. Supported extensions: .png, .svg, .pdf");
+        }
+    }
+
     public void ZoomGraph(GraphModel graph, double minX, double maxX, double minY, double maxY)
     {
         ArgumentNullException.ThrowIfNull(graph);

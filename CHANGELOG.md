@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-11 Publication export v1 and multi-format clipboard (EMF+ / SVG / PNG)**:
+  - `src/Pf.App/Rendering`: Built `EmfRenderer` using native Win32 GDI enhanced metafile generation (`CreateEnhMetaFileW`, `CreateFontW`, `TextOutW`, `Rectangle`, `LineTo`, `CreateSolidBrush`, `CreatePen`) compiling `Scene` graph nodes into native Windows `HENHMETAFILE` metafile objects with fully editable vector text in Word and PowerPoint.
+  - `src/Pf.App/Rendering`: Implemented `GraphExportManager.CopyGraphToClipboard` synthesizing a multi-format `DataObject` holding:
+    - `"image/svg+xml"` and `"image/svg"` (Word & PowerPoint 2016+ native vector format with editable shapes/text).
+    - `DataFormats.EnhancedMetafile` (Classic Win32 Office vector format with native GDI text records).
+    - `"PNG"` (2x high-resolution crisp publication raster image).
+    - WPF `BitmapSource` for general bitmap paste targets.
+  - `src/Pf.App/Rendering`: Added `GraphExportManager.ExportToFile` supporting `.svg`, `.pdf`, and high-resolution `.png` (customizable DPI up to 300+ DPI).
+  - `src/Pf.Api`: Added session export methods `PlotforgeSession.RenderGraphToSvg`, `PlotforgeSession.RenderGraphToPdf`, and `PlotforgeSession.ExportGraphToFile`.
+  - `src/Pf.App`: Added "Copy Graph" (Ctrl+Shift+C) and "Export..." (Ctrl+E) toolbar and menu items with file dialog integration.
+  - `tests/Unit/Pf.UnitTests/ExportTests.cs` and `tests/Ui/Pf.UiTests/ClipboardExportTests.cs`: Verified SVG markup, PDF magic byte header `%PDF-`, PNG magic bytes, multi-format file exports, and GDI EMF handle creation and release.
 - [x] **P2-10 Smart Plot + drag-and-drop plotting and Plot Setup panel**:
   - `src/Pf.Plot`: Built `SmartPlotEngine` and `PlotSuggestion` providing ranked plot recommendations (Line, Scatter, Line+Symbol, Grouped Bar, Stacked Bar) inferred from input column designations, monotonicity, row cardinalities, and data types, complete with confidence scoring and human-readable explanation ("Why this suggestion").
   - `src/Pf.Data`: Added `TextColumn` for string and categorical domain values, allowing discrete text categories to be plotted as grouped bars.

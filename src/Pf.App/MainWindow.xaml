@@ -85,6 +85,9 @@
             </MenuItem>
             <MenuItem Header="_Plot">
                 <MenuItem Header="_Plot Setup &amp; Smart Plot..." Command="{Binding OpenPlotSetupCommand}" InputGestureText="Ctrl+Shift+P" />
+                <Separator Background="#3E3E42" />
+                <MenuItem Header="_Copy Graph to Clipboard" Command="{Binding CopyGraphCommand}" InputGestureText="Ctrl+Shift+C" />
+                <MenuItem Header="_Export Graph Figure..." Command="{Binding ExportGraphCommand}" InputGestureText="Ctrl+E" />
             </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="_About Plotforge" Click="OnAbout_Click" />
@@ -162,6 +165,9 @@
                                             <Button Command="{Binding DataSelectorToolCommand}" ToolTip="Data Selector (Ctrl+6)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Select Points" />
                                             <Separator Background="#555555" Margin="4,2" />
                                             <Button Command="{Binding ResetZoomCommand}" ToolTip="Reset Zoom to Auto Fit (Ctrl+0)" Padding="8,3" Margin="2,0" Background="#007ACC" Foreground="#FFFFFF" BorderThickness="0" FontWeight="SemiBold" Content="Reset View" />
+                                            <Separator Background="#555555" Margin="4,2" />
+                                            <Button Command="{Binding CopyGraphCommand}" ToolTip="Copy Graph to Clipboard as Vector EMF/SVG &amp; PNG (Ctrl+Shift+C)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Copy Graph" />
+                                            <Button Command="{Binding ExportGraphCommand}" ToolTip="Export Graph Figure to File (PNG/SVG/PDF) (Ctrl+E)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Export..." />
                                         </StackPanel>
                                     </Border>
                                     <controls:PlotView Grid.Row="1" x:Name="GraphPlotView"

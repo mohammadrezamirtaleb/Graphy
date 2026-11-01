@@ -26,4 +26,8 @@
     <ProjectReference Include="..\Pf.Plugins.Abstractions\Pf.Plugins.Abstractions.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pf.UiTests" />
+  </ItemGroup>
+
 </Project>

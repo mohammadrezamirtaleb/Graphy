@@ -6,6 +6,7 @@ using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Pf.App.Models;
+using Pf.App.Rendering;
 using Pf.Core;
 using Pf.Core.Diagnostics;
 using Pf.Data;
@@ -238,6 +239,8 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand DataSelectorToolCommand { get; }
     public WpfCommand ResetZoomCommand { get; }
     public WpfCommand OpenPlotSetupCommand { get; }
+    public WpfCommand CopyGraphCommand { get; }
+    public WpfCommand ExportGraphCommand { get; }
 
     public event EventHandler? RequestResetLayout;
 
@@ -289,6 +292,8 @@ public class MainViewModel : INotifyPropertyChanged
         DataSelectorToolCommand = new RelayCommand(() => SetPlotTool(GraphToolMode.DataSelector));
         ResetZoomCommand = new RelayCommand(ResetPlotZoom);
         OpenPlotSetupCommand = new RelayCommand(OpenPlotSetup);
+        CopyGraphCommand = new RelayCommand(CopyActiveGraphToClipboard, () => ActiveGraph != null);
+        ExportGraphCommand = new RelayCommand(ExportActiveGraph, () => ActiveGraph != null);
 
         CheckForRecoveries();
         Log.AddInfo("Plotforge shell initialized.");
@@ -604,6 +609,8 @@ public class MainViewModel : INotifyPropertyChanged
         Registry.Register(new PaletteAction("plot.tool.dataselector", "Plot Tool: Data Selector", "Plot", () => SetPlotTool(GraphToolMode.DataSelector), "Ctrl+6", ["select", "points"]));
         Registry.Register(new PaletteAction("plot.tool.reset", "Plot: Reset View (Auto Fit)", "Plot", ResetPlotZoom, "Ctrl+0", ["home", "fit", "bounds"]));
         Registry.Register(new PaletteAction("plot.setup", "Plot Setup & Smart Plot...", "Plot", OpenPlotSetup, "Ctrl+Shift+P", ["wizard", "roles", "smart plot"]));
+        Registry.Register(new PaletteAction("plot.copy_clipboard", "Copy Graph to Clipboard (EMF/SVG/PNG)", "Plot", CopyActiveGraphToClipboard, "Ctrl+Shift+C", ["copy", "clipboard", "vector", "word", "powerpoint"], () => ActiveGraph != null));
+        Registry.Register(new PaletteAction("plot.export", "Export Graph Figure (PNG/SVG/PDF)...", "Plot", ExportActiveGraph, "Ctrl+E", ["export", "save", "pdf", "svg", "png", "dpi"], () => ActiveGraph != null));
         Registry.Register(new PaletteAction("analysis.linear_fit", "Linear Fit (y = A + B*x)", "Analysis", () => Log.AddInfo("Command Palette triggered: Linear Fit"), "", ["regression", "trendline"]));
         Registry.Register(new PaletteAction("analysis.nonlinear_fit", "Nonlinear Curve Fit (Auto-Fit Assistant)", "Analysis", () => Log.AddInfo("Command Palette triggered: Nonlinear Fit"), "", ["nlfit", "peak", "gaussian"]));
         Registry.Register(new PaletteAction("analysis.stats", "Descriptive Statistics", "Analysis", () => Log.AddInfo("Command Palette triggered: Descriptive Statistics"), "", ["mean", "stddev", "median"]));
@@ -747,6 +754,59 @@ public class MainViewModel : INotifyPropertyChanged
                 ActiveGraph = graph;
                 Log.AddInfo($"Created new graph '{graph.Name}' from dropped column '{col.Name}'.");
                 StatusText = $"Created new graph '{graph.Name}'.";
+            }
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Top-level error containment for clipboard copy.")]
+    public void CopyActiveGraphToClipboard()
+    {
+        if (ActiveGraph == null)
+        {
+            Log.AddWarning("Cannot copy to clipboard: no active graph.");
+            return;
+        }
+
+        try
+        {
+            GraphExportManager.CopyGraphToClipboard(ActiveGraph, 800f, 600f);
+            Log.AddInfo($"Copied vector graph '{ActiveGraph.Name}' to clipboard (EMF, SVG, PNG).");
+            StatusText = "Copied vector graph to clipboard.";
+        }
+        catch (Exception ex)
+        {
+            Log.AddError($"Failed to copy graph to clipboard: {ex.Message}");
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Top-level error containment for export dialog.")]
+    public void ExportActiveGraph()
+    {
+        if (ActiveGraph == null)
+        {
+            Log.AddWarning("Cannot export: no active graph.");
+            return;
+        }
+
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = "Export Graph Figure",
+            FileName = ActiveGraph.Name,
+            Filter = "Portable Network Graphics (*.png)|*.png|Scalable Vector Graphics (*.svg)|*.svg|Portable Document Format (*.pdf)|*.pdf|All Files (*.*)|*.*",
+            DefaultExt = ".png"
+        };
+
+        if (dlg.ShowDialog() == true)
+        {
+            try
+            {
+                GraphExportManager.ExportToFile(ActiveGraph, dlg.FileName);
+                Log.AddInfo($"Exported graph '{ActiveGraph.Name}' to '{dlg.FileName}'.");
+                StatusText = $"Exported graph to {Path.GetFileName(dlg.FileName)}.";
+            }
+            catch (Exception ex)
+            {
+                Log.AddError($"Failed to export graph: {ex.Message}");
             }
         }
     }
