@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- **Phase 8: Life Science Mode, Pharmacology Fitting, Survival Analysis, Quality & Engineering Statistics**:
+  - `Pf.Data.StructuredTable`:
+    - Structured table kinds (`Column`, `Xy`, `Grouped`, `Contingency`, `Survival`) tailored to experimental bioscience.
+    - `ReplicateGroup`: Multi-column replicate management computing row-wise Mean, SD, SEM, and exact 95% Confidence Intervals without destroying raw observations.
+  - `Pf.Analysis`:
+    - `GuidedAnalysisAdvisor`: Plain-language statistical decision tree recommending appropriate parametric or non-parametric tests based on group counts, pairing, continuous vs categorical data, and assumption verification.
+    - `BioCurveFitting`:
+      - Standard 4-Parameter Logistic (4PL) sigmoidal dose-response fitting estimating $EC_{50}$, $IC_{50}$, HillSlope, Top, Bottom, and $R^2$.
+      - Michaelis-Menten enzyme kinetics nonlinear regression estimating $V_{max}$ and $K_m$.
+      - One-site specific radioligand binding estimating $B_{max}$ and $K_d$.
+    - `SurvivalAnalysis`:
+      - Log-Rank (Mantel-Cox) test comparing survival curves across clinical/animal cohorts with hypergeometric event variance and exact chi-square p-values.
+      - Mantel-Haenszel Hazard Ratio (HR) with 95% log-linear confidence intervals.
+      - "Number at Risk" table generator tracking survivors at milestone timepoints.
+    - `EngineeringStats`:
+      - Statistical Process Control (SPC): $\bar{X}$ and $R$ control charts with standard factors ($A_2, D_3, D_4$) and Nelson Rule 1 out-of-control special cause detection.
+      - Process Capability: $C_p$, $C_{pk}$, upper/lower capability indices, and expected parts-per-million (PPM) defect rates.
+      - Measurement System Analysis (MSA / Gage R&R): ANOVA-based repeatability (EV), reproducibility (AV), Total GRR, Part Variation (PV), Total Variation (TV), $\%GRR$, and Number of Distinct Categories ($ndc$).
+      - Weibull Reliability: 2-parameter Weibull distribution fitting via median ranks, characteristic life, and B10 failure life.
+      - Factorial Design of Experiments (DOE): $2^k$ full factorial analysis computing main factor effects, sum of squares, and percentage contributions.
+    - `GxPReportManager`:
+      - Cryptographic analysis freezing with immutable SHA-256 state fingerprints.
+      - Explicit compliance unlocking with justification auditing.
+      - Signature-ready regulatory audit trail report formatting with reviewer sign-off blocks.
 - **Phase 7: Interoperability, File Formats, Origin Migration, Layout Reports, and Office Integration**:
   - `Pf.IO`:
     - `MatlabFileReader`: Reads MATLAB MAT-file Level 4 binary files and whitespace-delimited ASCII matrices into double-precision numeric columns.

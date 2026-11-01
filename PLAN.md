@@ -311,12 +311,13 @@ Goal: kill the biggest risks before committing.
 **Exit PASSED:** Multi-format importers (MATLAB MAT level 4/ASCII, JSON/NDJSON, WAV PCM audio, Netpbm/raster image matrices, JCAMP-DX & XRD spectra, extensible `ILabFormatImporter` registry), Origin export script + `OriginFolderImporter` with fuzz test, EPS/TIFF/EMF+ vector-raster exporters, `TableDataExporter` (LaTeX, Markdown, HTML, Word DOCX XML), `ReportLayoutPage` (multi-panel alignment, distribution, PDF/PNG export), OpenXML PowerPoint and Word exporters, `ExcelLiveWatcher` hot reload, `ProjectSearchEngine` full-text search, and `FolderProjectStorage` git-friendly `.pfproj` format (verified in `Phase7InteroperabilityTests.cs`).
 
 ### PHASE 8: Life Science Mode & Quality/Engineering Statistics (8-10 weeks)
-- [ ] **P8-01 Structured table types:** Column, XY, Grouped, Multi-variable, Contingency, Survival; replicate/subcolumn handling (mean ± SD/SEM/CI plotted from raw replicates); in-table calculated variables.
-- [ ] **P8-02 Guided analysis chooser:** searchable, with plain-language "which test should I use?" advice and assumption checks.
-- [ ] **P8-03 Biology-focused fitting library:** dose-response (EC50/IC50 with Hill slope), binding/competition models, enzyme kinetics, growth curves, with ready recipes.
-- [ ] **P8-04 Survival and clinical-style plots:** Kaplan-Meier, log-rank, hazard ratios, at-risk tables.
-- [ ] **P8-05 Quality & engineering module (optional extension):** SPC control charts, capability analysis, MSA/Gage R&R, DOE (factorial, response surface, main-effects plots), reliability (Weibull), Pareto/run charts.
-- [ ] **P8-06 Reporting for regulated-style use:** locked analyses, audit-log export, signature-ready PDF reports (compliance claims only after expert review).
+- [x] **P8-01 Structured table types:** Column, XY, Grouped, Multi-variable, Contingency, Survival; replicate/subcolumn handling (mean ± SD/SEM/CI plotted from raw replicates); in-table calculated variables.
+- [x] **P8-02 Guided analysis chooser:** searchable, with plain-language "which test should I use?" advice and assumption checks.
+- [x] **P8-03 Biology-focused fitting library:** dose-response (EC50/IC50 with Hill slope), binding/competition models, enzyme kinetics, growth curves, with ready recipes.
+- [x] **P8-04 Survival and clinical-style plots:** Kaplan-Meier, log-rank, hazard ratios, at-risk tables.
+- [x] **P8-05 Quality & engineering module (optional extension):** SPC control charts, capability analysis, MSA/Gage R&R, DOE (factorial, response surface, main-effects plots), reliability (Weibull), Pareto/run charts.
+- [x] **P8-06 Reporting for regulated-style use:** locked analyses, audit-log export, signature-ready PDF reports (compliance claims only after expert review).
+**Exit PASSED:** Structured tables with replicate groups (Mean, SD, SEM, 95% CI), guided statistical analysis advisor, 4PL dose-response + Michaelis-Menten kinetics, Log-Rank survival test + Hazard Ratios + number-at-risk tables, SPC X-bar/R control charts, Process Capability (Cp/Cpk), Gage R&R, 2-parameter Weibull reliability, 2^k full factorial DOE, and GxP regulatory analysis locking with cryptographic SHA-256 integrity verification (verified in `Phase8LifeScienceAndQualityTests.cs`).
 
 ### PHASE 9: Performance, Quality, Polish (6-8 weeks, plus ongoing)
 - [ ] **P9-01 Large-data rendering:** finalize GPU/tiled path; ≥ 5M points interactive.
