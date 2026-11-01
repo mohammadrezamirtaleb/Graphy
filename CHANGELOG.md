@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-03 Import framework + CSV/TXT wizard**:
+  - `src/Pf.IO`: Implemented `CsvDetector` with automatic detection of delimiters (comma, semicolon, tab, pipe, space), encodings (UTF-8 with/without BOM, UTF-16 LE/BE), decimal separators (period vs European comma), header rows, and automatic extraction of units from headers (e.g. `Time (s)`, `Voltage [mV]`, `Temp {K}`).
+  - `src/Pf.IO`: Implemented `CsvImporter` streaming parser with quote escaping, missing cell / NaN / null handling, multi-line header support, duplicate column name disambiguation, and multi-file batch import into `Workbook`.
+  - `src/Pf.IO`: Implemented `FileWatcherImporter` providing asynchronous watch-folder / periodic refresh with automatic debouncing, non-blocking UI reload, and worksheet synchronization.
+  - `src/Pf.IO`: Created serializable `ImportProfile` for saving and restoring custom import configurations.
+  - `src/Pf.App`: Integrated `ImportWizardViewModel`, menu item (`File -> Import CSV/TXT Data...`), and toolbar shortcut (`Ctrl+I`).
+  - `src/Pf.Api`: Added `PlotforgeSession.ImportCsv` and `PlotforgeSession.WatchCsvFile` with full audit logging.
+  - `tests/Unit/Pf.UnitTests/CsvImportTests.cs`: 31 comprehensive test cases covering messy real-world files (quoted strings, escaped quotes, European formatting, missing values, scientific notation, comments, Unicode, batch import, and live file watcher reload).
+  - `tests/Locale/Pf.LocaleTests/LocaleImportTests.cs`: Verified bit-exact import parity and invariant SHA-256 state hashing across `en-US`, `de-DE`, `fr-FR`, `tr-TR`, `ja-JP`, and `fa-IR`.
 - [x] **P2-02 Worksheet editing operations**:
   - `src/Pf.Data`: Implemented full suite of undoable data commands: `SetColumnDesignationCommand`, `MaskRowsCommand`, `FillSeriesCommand`, `SortWorksheetCommand` (multi-key sorting across all columns), `TransposeWorksheetCommand`, and `PasteClipboardCommand` with type inference and automatic column/row expansion.
   - `src/Pf.Data`: Implemented `WorksheetStatistics` calculating Count, Sum, Mean, Min, Max, and sample StdDev across multi-range selections.

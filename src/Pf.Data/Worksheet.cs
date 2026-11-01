@@ -110,6 +110,18 @@ public class Workbook : ProjectObject
         Touch();
     }
 
+    public bool RemoveSheet(Worksheet sheet)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        bool removed = _sheets.Remove(sheet);
+        if (removed)
+        {
+            sheet.SetParent(null);
+            Touch();
+        }
+        return removed;
+    }
+
     public Worksheet? FindSheet(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

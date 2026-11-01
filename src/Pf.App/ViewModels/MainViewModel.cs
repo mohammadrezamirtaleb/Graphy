@@ -134,6 +134,7 @@ public class MainViewModel : INotifyPropertyChanged
 
     public WpfCommand NewProjectCommand { get; }
     public WpfCommand OpenProjectCommand { get; }
+    public WpfCommand ImportCsvCommand { get; }
     public WpfCommand SaveProjectCommand { get; }
     public WpfCommand SaveProjectAsCommand { get; }
     public WpfCommand UndoCommand { get; }
@@ -176,6 +177,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         NewProjectCommand = new RelayCommand(NewProject);
         OpenProjectCommand = new RelayCommand(OpenProject);
+        ImportCsvCommand = new RelayCommand(ImportCsv);
         SaveProjectCommand = new RelayCommand(SaveProject);
         SaveProjectAsCommand = new RelayCommand(SaveProjectAs);
         UndoCommand = new RelayCommand(Undo, () => Commands.CanUndo);
@@ -240,6 +242,50 @@ public class MainViewModel : INotifyPropertyChanged
         if (dlg.ShowDialog() == true)
         {
             OpenProjectFile(dlg.FileName);
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Top-level error containment in GUI.")]
+    public void ImportCsv()
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Filter = "Data Files (*.csv;*.txt;*.tsv;*.dat)|*.csv;*.txt;*.tsv;*.dat|All Files (*.*)|*.*",
+            Title = "Import Data File(s)",
+            Multiselect = true
+        };
+
+        if (dlg.ShowDialog() == true)
+        {
+            try
+            {
+                var folder = CurrentProject.RootFolder.Subfolders.Count > 0
+                    ? CurrentProject.RootFolder.Subfolders[0]
+                    : CurrentProject.RootFolder;
+
+                var targetWb = folder.Items.OfType<Workbook>().FirstOrDefault();
+                if (targetWb == null)
+                {
+                    targetWb = new Workbook("ImportedData");
+                    folder.AddItem(targetWb);
+                }
+
+                foreach (var file in dlg.FileNames)
+                {
+                    var sheet = CsvImporter.Import(file);
+                    targetWb.AddSheet(sheet);
+                    OpenDocument(sheet);
+                    Log.AddInfo($"Imported '{Path.GetFileName(file)}' ({sheet.ColumnCount} columns, {sheet.RowCount} rows).");
+                    Audit.Append(Environment.UserName, "ImportCsv", $"Imported '{file}'", StateHasher.ComputeWorksheetHash(sheet));
+                }
+
+                Explorer.LoadProject(CurrentProject);
+                StatusText = $"Imported {dlg.FileNames.Length} data file(s).";
+            }
+            catch (Exception ex)
+            {
+                Log.AddError($"Failed to import CSV: {ex.Message}");
+            }
         }
     }
 
@@ -398,6 +444,7 @@ public class MainViewModel : INotifyPropertyChanged
     {
         Registry.Register(new PaletteAction("file.new", "New Project", "File", NewProject, "Ctrl+N", ["create", "empty"]));
         Registry.Register(new PaletteAction("file.open", "Open Project...", "File", OpenProject, "Ctrl+O", ["load", "pfp"]));
+        Registry.Register(new PaletteAction("file.import_csv", "Import CSV / TXT / TSV Data...", "File", ImportCsv, "Ctrl+I", ["csv", "txt", "tsv", "import", "data"]));
         Registry.Register(new PaletteAction("file.save", "Save Project", "File", SaveProject, "Ctrl+S", ["write"]));
         Registry.Register(new PaletteAction("file.saveas", "Save Project As...", "File", SaveProjectAs, "", ["export", "copy"]));
         Registry.Register(new PaletteAction("edit.undo", "Undo", "Edit", Undo, "Ctrl+Z", ["revert", "step back"], () => Commands.CanUndo));

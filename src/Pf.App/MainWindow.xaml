@@ -17,6 +17,7 @@
         <KeyBinding Key="K" Modifiers="Ctrl" Command="{Binding OpenPaletteCommand}" />
         <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewProjectCommand}" />
         <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding OpenProjectCommand}" />
+        <KeyBinding Key="I" Modifiers="Ctrl" Command="{Binding ImportCsvCommand}" />
         <KeyBinding Key="S" Modifiers="Ctrl" Command="{Binding SaveProjectCommand}" />
         <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding UndoCommand}" />
         <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding RedoCommand}" />
@@ -61,6 +62,7 @@
             <MenuItem Header="_File">
                 <MenuItem Header="_New Project" Command="{Binding NewProjectCommand}" InputGestureText="Ctrl+N" />
                 <MenuItem Header="_Open Project..." Command="{Binding OpenProjectCommand}" InputGestureText="Ctrl+O" />
+                <MenuItem Header="_Import CSV/TXT Data..." Command="{Binding ImportCsvCommand}" InputGestureText="Ctrl+I" />
                 <Separator Background="#3E3E42" />
                 <MenuItem Header="_Save Project" Command="{Binding SaveProjectCommand}" InputGestureText="Ctrl+S" />
                 <MenuItem Header="Save Project _As..." Command="{Binding SaveProjectAsCommand}" />
@@ -90,6 +92,7 @@
             <ToolBar Band="1" BandIndex="1" Background="#2D2D30" ToolBarTray.IsLocked="True">
                 <Button Command="{Binding NewProjectCommand}" ToolTip="New Project (Ctrl+N)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">New</Button>
                 <Button Command="{Binding OpenProjectCommand}" ToolTip="Open Project (Ctrl+O)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Open</Button>
+                <Button Command="{Binding ImportCsvCommand}" ToolTip="Import CSV/TXT Data (Ctrl+I)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Import</Button>
                 <Button Command="{Binding SaveProjectCommand}" ToolTip="Save Project (Ctrl+S)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Save</Button>
                 <Separator Background="#555555" Margin="4,0" />
                 <Button Command="{Binding UndoCommand}" ToolTip="Undo (Ctrl+Z)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Undo</Button>

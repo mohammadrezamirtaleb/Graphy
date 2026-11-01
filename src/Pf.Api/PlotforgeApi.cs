@@ -200,6 +200,25 @@ public sealed class PlotforgeSession
         return WorksheetStatistics.ComputeStats(sheet, sheet.Selection);
     }
 
+    public Worksheet ImportCsv(string filePath, ImportProfile? profile = null, Workbook? targetWorkbook = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        var sheet = CsvImporter.Import(filePath, profile);
+        var wb = targetWorkbook ?? (Project.RootFolder.Items.OfType<Workbook>().FirstOrDefault() ?? AddWorkbook("DataBook"));
+        wb.AddSheet(sheet);
+        Audit.Append(Environment.UserName, "ImportCsv", $"Imported '{Path.GetFileName(filePath)}' ({sheet.ColumnCount} cols, {sheet.RowCount} rows)", StateHasher.ComputeWorksheetHash(sheet));
+        return sheet;
+    }
+
+    public FileWatcherImporter WatchCsvFile(Worksheet sheet, string filePath, ImportProfile? profile = null)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        var watcher = new FileWatcherImporter(filePath, sheet, profile);
+        Audit.Append(Environment.UserName, "WatchCsv", $"Started watching '{filePath}' for sheet '{sheet.Name}'", "");
+        return watcher;
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()
