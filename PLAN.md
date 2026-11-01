@@ -252,7 +252,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P3-09 Journal-size presets** with physical-size WYSIWYG and font-size lints.
 - [x] **P3-10 Color system:** perceptual palettes, colormap editor, colorblind simulation toggle.
 - [x] **P3-11 Font strategy:** bundled open fonts for identical output on every machine; embed in PDF/SVG or convert to outlines.
-- [ ] **P3-12 Figure Checker:** overlaps, tiny fonts, missing units, low contrast, inconsistent decimals.
+- [x] **P3-12 Figure Checker:** overlaps, tiny fonts, missing units, low contrast, inconsistent decimals.
 
 **Exit:** recreate a 4-panel journal figure (dual axis, inset, error bars, annotations, panel letters) GUI-only in < 15 min; scripted twin passes golden test.
 

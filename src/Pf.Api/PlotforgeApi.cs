@@ -905,6 +905,24 @@ public sealed class PlotforgeSession
         Audit.Append(Environment.UserName, "RegisterPublicationFont", string.Format(CultureInfo.InvariantCulture, "font.register(family='{0}', bytes={1})", familyName, fontData.Length), "");
     }
 
+    public FigureCheckerReport CheckFigure(GraphModel graph, JournalDimension? journal = null, float minContrastRatio = 3.0f)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var report = FigureChecker.Check(graph, journal, minContrastRatio);
+        Audit.Append(Environment.UserName, "CheckFigure", string.Format(CultureInfo.InvariantCulture, "figure.check(graph='{0}', issues={1})", graph.Name, report.Issues.Count), "");
+        return report;
+    }
+
+    public int AutoFixFigure(GraphModel graph, JournalDimension? journal = null, float minContrastRatio = 3.0f)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var report = FigureChecker.Check(graph, journal, minContrastRatio);
+        var cmd = new AutoFixFigureCommand(graph, report);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "AutoFixFigure", cmd.ToScript(), "");
+        return report.Issues.Count;
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()

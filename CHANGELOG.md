@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P3-12 Figure Checker: rule-based audit and auto-fix suggestions**:
+  - `src/Pf.Plot`: Implemented `FigureChecker` and `FigureCheckerReport` providing rule-based inspection across font sizes (comparing against publisher thresholds), W3C contrast ratios (luminance checking on light/dark backgrounds), decimal consistency across tick labels, and text element bounding-box collisions.
+  - `src/Pf.Plot`: Built auto-fix actions for all flagged issues and created `AutoFixFigureCommand` implementing `IRepeatableCommand`.
+  - `src/Pf.Api`: Added session methods `CheckFigure` and `AutoFixFigure` with cryptographic audit logging.
+  - `tests/Unit/Pf.UnitTests/FigureCheckerTests.cs`: Added 7 unit tests verifying contrast mathematics, font size auto-fixes, contrast auto-fixes, decimal consistency enforcement, text collision clearance, clean graph pass verification, and audit logging.
 - [x] **P3-11 Font strategy: bundled open fonts and outline embedding for PDF/SVG**:
   - `src/Pf.Render`: Implemented `PublicationFonts` registry covering standard open scientific fonts (`Inter`, `Liberation Sans`, `Liberation Serif`, `STIX Two Math`) with intelligent fallback alias matching (mapping Arial/Helvetica -> Liberation Sans, Times -> Liberation Serif, STIX -> STIX Two Math) and custom font stream/byte registration.
   - `src/Pf.Render`: Integrated `PublicationFonts.ResolveTypeface` into `TextLayout.GetTypeface` for seamless font resolution across all text nodes and layouts.
