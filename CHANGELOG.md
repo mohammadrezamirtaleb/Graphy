@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-10 Smart Plot + drag-and-drop plotting and Plot Setup panel**:
+  - `src/Pf.Plot`: Built `SmartPlotEngine` and `PlotSuggestion` providing ranked plot recommendations (Line, Scatter, Line+Symbol, Grouped Bar, Stacked Bar) inferred from input column designations, monotonicity, row cardinalities, and data types, complete with confidence scoring and human-readable explanation ("Why this suggestion").
+  - `src/Pf.Data`: Added `TextColumn` for string and categorical domain values, allowing discrete text categories to be plotted as grouped bars.
+  - `src/Pf.App`: Built `PlotSetupViewModel` and `PlotSetupDialog` allowing interactive role assignment (X domain, Y response channels, Y error), live suggestion updates, and one-click graph creation or appending to the active graph.
+  - `src/Pf.App`: Enabled direct drag-and-drop manipulation allowing columns to be dragged from Project Explorer tree nodes or worksheet headers directly onto the `PlotView` canvas to add curves to active graphs or auto-create graphs.
+  - `src/Pf.Api`: Added session methods `SuggestPlots`, `ApplyPlotSuggestion`, and `AddColumnToPlot` with full audit tracking.
+  - `tests/Unit/Pf.UnitTests/SmartPlotTests.cs`: 7 unit tests verifying single-column trend, monotonic X line inference, non-monotonic scatter inference, multi-channel response series, categorical bar suggestions, and API parity.
 - [x] **P2-09 Interaction tools: select, zoom, pan, data reader, screen reader, data selector, reset**:
   - `src/Pf.Plot`: Built `GraphInteractionController` and `GraphToolMode` supporting:
     - Rubber-band rectangular zoom (`ZoomToRect`) with transparent overlay rendering.

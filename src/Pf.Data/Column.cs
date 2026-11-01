@@ -171,3 +171,59 @@ public class NativeColumn<T> : ColumnBase where T : struct
         return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{_data[row]}");
     }
 }
+
+public class TextColumn : ColumnBase
+{
+    private string[] _data;
+    private int _count;
+
+    public override ColumnDataType DataType => ColumnDataType.Text;
+    public override int RowCount => _count;
+
+    public TextColumn(string name, int initialCapacity = 0) : base(name)
+    {
+        _data = initialCapacity > 0 ? new string[initialCapacity] : [];
+        _count = initialCapacity;
+    }
+
+    public TextColumn(string name, string[] buffer) : base(name)
+    {
+        ArgumentNullException.ThrowIfNull(buffer);
+        _data = buffer;
+        _count = buffer.Length;
+    }
+
+    public string this[int index]
+    {
+        get => index < _count ? _data[index] ?? string.Empty : string.Empty;
+        set
+        {
+            if (index >= _count)
+            {
+                Resize(index + 1);
+            }
+            _data[index] = value;
+            NotifyDataChanged();
+        }
+    }
+
+    public void Resize(int newRowCount)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(newRowCount);
+        if (newRowCount == _count) return;
+
+        if (newRowCount > _data.Length)
+        {
+            int newCap = Math.Max(newRowCount, _data.Length == 0 ? 4 : _data.Length * 2);
+            Array.Resize(ref _data, newCap);
+        }
+        _count = newRowCount;
+        NotifyDataChanged();
+    }
+
+    public override string GetFormattedValue(int row)
+    {
+        if ((uint)row >= (uint)_count) return string.Empty;
+        return _data[row] ?? string.Empty;
+    }
+}

@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
+using Pf.Data;
 using Pf.Plot;
 using Pf.Render;
 using SkiaSharp;
@@ -10,6 +11,11 @@ using SkiaSharp.Views.Desktop;
 using SkiaSharp.Views.WPF;
 
 namespace Pf.App.Controls;
+
+public class ColumnDroppedEventArgs(IColumn column) : EventArgs
+{
+    public IColumn Column { get; } = column ?? throw new ArgumentNullException(nameof(column));
+}
 
 public class PlotView : SKElement
 {
@@ -42,9 +48,12 @@ public class PlotView : SKElement
         set => SetValue(InteractionControllerProperty, value);
     }
 
+    public event EventHandler<ColumnDroppedEventArgs>? ColumnDropped;
+
     public PlotView()
     {
         Focusable = true;
+        AllowDrop = true;
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
     }
@@ -255,6 +264,37 @@ public class PlotView : SKElement
             GraphToolMode.DataSelector => Cursors.Cross,
             _ => Cursors.Arrow
         };
+    }
+
+    protected override void OnDragOver(DragEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnDragOver(e);
+        if (e.Data.GetDataPresent(typeof(IColumn)) || e.Data.GetDataPresent("PlotforgeColumn"))
+        {
+            e.Effects = DragDropEffects.Copy;
+            e.Handled = true;
+        }
+        else
+        {
+            e.Effects = DragDropEffects.None;
+        }
+    }
+
+    protected override void OnDrop(DragEventArgs e)
+    {
+        ArgumentNullException.ThrowIfNull(e);
+        base.OnDrop(e);
+        if (e.Data.GetData(typeof(IColumn)) is IColumn col)
+        {
+            ColumnDropped?.Invoke(this, new ColumnDroppedEventArgs(col));
+            e.Handled = true;
+        }
+        else if (e.Data.GetData("PlotforgeColumn") is IColumn pfCol)
+        {
+            ColumnDropped?.Invoke(this, new ColumnDroppedEventArgs(pfCol));
+            e.Handled = true;
+        }
     }
 
     protected override void OnPaintSurface(SKPaintSurfaceEventArgs e)

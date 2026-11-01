@@ -237,6 +237,7 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand ScreenReaderToolCommand { get; }
     public WpfCommand DataSelectorToolCommand { get; }
     public WpfCommand ResetZoomCommand { get; }
+    public WpfCommand OpenPlotSetupCommand { get; }
 
     public event EventHandler? RequestResetLayout;
 
@@ -287,6 +288,7 @@ public class MainViewModel : INotifyPropertyChanged
         ScreenReaderToolCommand = new RelayCommand(() => SetPlotTool(GraphToolMode.ScreenReader));
         DataSelectorToolCommand = new RelayCommand(() => SetPlotTool(GraphToolMode.DataSelector));
         ResetZoomCommand = new RelayCommand(ResetPlotZoom);
+        OpenPlotSetupCommand = new RelayCommand(OpenPlotSetup);
 
         CheckForRecoveries();
         Log.AddInfo("Plotforge shell initialized.");
@@ -601,6 +603,7 @@ public class MainViewModel : INotifyPropertyChanged
         Registry.Register(new PaletteAction("plot.tool.screenreader", "Plot Tool: Screen Reader", "Plot", () => SetPlotTool(GraphToolMode.ScreenReader), "Ctrl+5", ["coordinate", "cursor"]));
         Registry.Register(new PaletteAction("plot.tool.dataselector", "Plot Tool: Data Selector", "Plot", () => SetPlotTool(GraphToolMode.DataSelector), "Ctrl+6", ["select", "points"]));
         Registry.Register(new PaletteAction("plot.tool.reset", "Plot: Reset View (Auto Fit)", "Plot", ResetPlotZoom, "Ctrl+0", ["home", "fit", "bounds"]));
+        Registry.Register(new PaletteAction("plot.setup", "Plot Setup & Smart Plot...", "Plot", OpenPlotSetup, "Ctrl+Shift+P", ["wizard", "roles", "smart plot"]));
         Registry.Register(new PaletteAction("analysis.linear_fit", "Linear Fit (y = A + B*x)", "Analysis", () => Log.AddInfo("Command Palette triggered: Linear Fit"), "", ["regression", "trendline"]));
         Registry.Register(new PaletteAction("analysis.nonlinear_fit", "Nonlinear Curve Fit (Auto-Fit Assistant)", "Analysis", () => Log.AddInfo("Command Palette triggered: Nonlinear Fit"), "", ["nlfit", "peak", "gaussian"]));
         Registry.Register(new PaletteAction("analysis.stats", "Descriptive Statistics", "Analysis", () => Log.AddInfo("Command Palette triggered: Descriptive Statistics"), "", ["mean", "stddev", "median"]));
@@ -694,6 +697,57 @@ public class MainViewModel : INotifyPropertyChanged
         {
             ActiveGraphInteraction.ResetZoom();
             StatusText = "Reset plot bounds to auto fit.";
+        }
+    }
+
+    public void OpenPlotSetup()
+    {
+        var vm = new PlotSetupViewModel(
+            CurrentProject,
+            createdGraph =>
+            {
+                ActiveGraph = createdGraph;
+                Log.AddInfo($"Created graph '{createdGraph.Name}' via Plot Setup.");
+            },
+            () => ActiveGraph);
+
+        var dlg = new Views.PlotSetupDialog
+        {
+            DataContext = vm,
+            Owner = System.Windows.Application.Current?.MainWindow
+        };
+        dlg.ShowDialog();
+    }
+
+    public void HandleColumnDropped(IColumn col)
+    {
+        ArgumentNullException.ThrowIfNull(col);
+
+        if (ActiveGraph != null)
+        {
+            IColumn? xCol = ActiveGraph.Series.Count > 0 ? ActiveGraph.Series[0].XColumn : null;
+            var series = new LineSeries
+            {
+                Name = !string.IsNullOrEmpty(col.LongName) ? col.LongName : col.Name,
+                XColumn = xCol,
+                YColumn = col
+            };
+            ActiveGraph.AddSeries(series);
+            ActiveGraph.AutoFitBounds();
+            Log.AddInfo($"Added dropped column '{col.Name}' to active graph '{ActiveGraph.Name}'.");
+            StatusText = $"Added series '{series.Name}' to graph.";
+        }
+        else
+        {
+            var suggestions = SmartPlotEngine.Suggest([col]);
+            if (suggestions.Count > 0)
+            {
+                var graph = suggestions[0].CreateGraph();
+                CurrentProject.RootFolder.AddItem(graph);
+                ActiveGraph = graph;
+                Log.AddInfo($"Created new graph '{graph.Name}' from dropped column '{col.Name}'.");
+                StatusText = $"Created new graph '{graph.Name}'.";
+            }
         }
     }
 

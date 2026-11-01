@@ -83,6 +83,9 @@
                 <Separator Background="#3E3E42" />
                 <MenuItem Header="_Reset Window Layout" Command="{Binding ResetLayoutCommand}" />
             </MenuItem>
+            <MenuItem Header="_Plot">
+                <MenuItem Header="_Plot Setup &amp; Smart Plot..." Command="{Binding OpenPlotSetupCommand}" InputGestureText="Ctrl+Shift+P" />
+            </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="_About Plotforge" Click="OnAbout_Click" />
             </MenuItem>
@@ -101,6 +104,8 @@
                 <Separator Background="#555555" Margin="4,0" />
                 <Button Command="{Binding OpenPaletteCommand}" ToolTip="Command Palette (Ctrl+K)" Margin="2" Padding="6,2" Background="#007ACC" Foreground="#FFFFFF">Palette (Ctrl+K)</Button>
                 <Separator Background="#555555" Margin="4,0" />
+                <Button Command="{Binding OpenPlotSetupCommand}" ToolTip="Smart Plot &amp; Role Setup (Ctrl+Shift+P)" Margin="2" Padding="6,2" Background="#0E639C" Foreground="#FFFFFF">Smart Plot</Button>
+                <Separator Background="#555555" Margin="4,0" />
                 <Button Command="{Binding ResetLayoutCommand}" ToolTip="Reset Panels to Default" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Reset Layout</Button>
             </ToolBar>
         </ToolBarTray>
@@ -115,7 +120,9 @@
                             <layout:LayoutAnchorable Title="Project Explorer" ContentId="ProjectExplorer" CanClose="False" CanHide="True">
                                 <Grid Background="#252526">
                                     <TreeView ItemsSource="{Binding Explorer.RootNodes}" Background="#252526" Foreground="#ECECEC" BorderThickness="0"
-                                              SelectedItemChanged="OnTreeViewSelectedItemChanged">
+                                              SelectedItemChanged="OnTreeViewSelectedItemChanged"
+                                              PreviewMouseLeftButtonDown="OnTreeViewPreviewMouseDown"
+                                              PreviewMouseMove="OnTreeViewPreviewMouseMove">
                                         <TreeView.ItemTemplate>
                                             <HierarchicalDataTemplate DataType="{x:Type vm:ProjectNodeViewModel}" ItemsSource="{Binding Children}">
                                                 <StackPanel Orientation="Horizontal" Margin="2">

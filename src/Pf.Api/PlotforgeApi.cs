@@ -358,6 +358,39 @@ public sealed class PlotforgeSession
         return controller.FindNearestPoint(screenX, screenY, maxDistancePixels);
     }
 
+    public static IReadOnlyList<PlotSuggestion> SuggestPlots(IReadOnlyList<IColumn> columns)
+    {
+        ArgumentNullException.ThrowIfNull(columns);
+        return SmartPlotEngine.Suggest(columns);
+    }
+
+    public GraphModel ApplyPlotSuggestion(PlotSuggestion suggestion, Folder? targetFolder = null, string? graphName = null)
+    {
+        ArgumentNullException.ThrowIfNull(suggestion);
+        var graph = suggestion.CreateGraph(graphName);
+        var folder = targetFolder ?? Project.RootFolder;
+        folder.AddItem(graph);
+        Audit.Append(Environment.UserName, "ApplyPlotSuggestion", $"Created graph '{graph.Name}' with type '{suggestion.PlotType}'", "");
+        return graph;
+    }
+
+    public void AddColumnToPlot(GraphModel graph, IColumn column, ColumnDesignation role = ColumnDesignation.Y)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(column);
+
+        IColumn? xCol = graph.Series.Count > 0 ? graph.Series[0].XColumn : null;
+        IPlotSeries series = new LineSeries
+        {
+            Name = !string.IsNullOrEmpty(column.LongName) ? column.LongName : column.Name,
+            XColumn = role == ColumnDesignation.X ? column : xCol,
+            YColumn = role == ColumnDesignation.X ? (graph.Series.Count > 0 ? graph.Series[0].YColumn : column) : column
+        };
+        graph.AddSeries(series);
+        graph.AutoFitBounds();
+        Audit.Append(Environment.UserName, "AddColumnToPlot", $"Added column '{column.Name}' to graph '{graph.Name}'", "");
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()

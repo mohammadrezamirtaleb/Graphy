@@ -233,7 +233,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P2-07 Plot types:** line, scatter, line+symbol, column/bar (grouped, stacked); live-linked to columns. *Acceptance:* cell edit updates a 100k-point graph < 100 ms.
 - [x] **P2-08 Graph window:** title, auto axis titles, legend, grid, tight layout.
 - [x] **P2-09 Interaction tools:** select, zoom (rect/wheel/axis), pan, data reader, screen reader, data selector, reset.
-- [ ] **P2-10 Smart Plot + drag-and-drop;** Plot Setup panel.
+- [x] **P2-10 Smart Plot + drag-and-drop;** Plot Setup panel.
 - [ ] **P2-11 Export v1:** PNG/SVG/PDF; **copy to clipboard as EMF+ / SVG / PNG**. *Acceptance:* paste into Word and PowerPoint keeps vector text editable.
 - [ ] **P2-12 Repeat Last Action (Ctrl+Backspace)** powered by the command stream.
 - [ ] **P2-13 Samples + first-run tour.**

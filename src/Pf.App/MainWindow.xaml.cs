@@ -42,6 +42,7 @@ public partial class MainWindow : Window
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         SheetViewportControl.CommandManager = ViewModel.Commands;
+        GraphPlotView.ColumnDropped += (s, e) => ViewModel.HandleColumnDropped(e.Column);
 
         // Snapshot the default layout for future "Reset Layout" commands
         CaptureDefaultLayout();
@@ -171,6 +172,31 @@ public partial class MainWindow : Window
     private void OnPaletteListBox_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         ViewModel.Palette.ExecuteSelected();
+    }
+
+    private Point _treeDragStart;
+
+    private void OnTreeViewPreviewMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is System.Windows.Controls.TreeView tree)
+        {
+            _treeDragStart = e.GetPosition(tree);
+        }
+    }
+
+    private void OnTreeViewPreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed && sender is System.Windows.Controls.TreeView tree && tree.SelectedItem is ProjectNodeViewModel node)
+        {
+            if (node.Model is Pf.Data.IColumn col)
+            {
+                var pt = e.GetPosition(tree);
+                if (Math.Abs(pt.X - _treeDragStart.X) > 5 || Math.Abs(pt.Y - _treeDragStart.Y) > 5)
+                {
+                    DragDrop.DoDragDrop(tree, new DataObject(typeof(Pf.Data.IColumn), col), DragDropEffects.Copy);
+                }
+            }
+        }
     }
 
     private void OnFileExit_Click(object sender, RoutedEventArgs e)
