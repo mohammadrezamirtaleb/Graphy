@@ -1,0 +1,336 @@
+using System;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
+using System.Runtime.CompilerServices;
+using Pf.App.Models;
+using Pf.Core;
+using Pf.Data;
+using Pf.IO;
+using WpfCommand = System.Windows.Input.ICommand;
+using PfCommandManager = Pf.Core.CommandManager;
+
+namespace Pf.App.ViewModels;
+
+public class DocumentViewModel : INotifyPropertyChanged
+{
+    private string _title;
+    private bool _isSelected;
+
+    public string Title
+    {
+        get => _title;
+        set
+        {
+            if (_title != value)
+            {
+                _title = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public ProjectObject Model { get; }
+    public string ContentDescription { get; }
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected != value)
+            {
+                _isSelected = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public DocumentViewModel(ProjectObject model, string title, string contentDescription)
+    {
+        Model = model;
+        _title = title;
+        ContentDescription = contentDescription;
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+}
+
+public class MainViewModel : INotifyPropertyChanged
+{
+    private Project _currentProject;
+    private string? _currentFilePath;
+    private string _statusText = "Ready";
+
+    public AppSettings Settings { get; }
+    public PfCommandManager Commands { get; } = new();
+    public AuditLog Audit { get; } = new();
+
+    public ProjectExplorerViewModel Explorer { get; } = new();
+    public PropertiesViewModel Properties { get; } = new();
+    public LogViewModel Log { get; } = new();
+    public ConsoleViewModel Console { get; } = new();
+
+    public ObservableCollection<DocumentViewModel> Documents { get; } = [];
+    public ObservableCollection<string> RecentFiles { get; } = [];
+
+    public Project CurrentProject
+    {
+        get => _currentProject;
+        set
+        {
+            if (_currentProject != value)
+            {
+                _currentProject = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(WindowTitle));
+                Explorer.LoadProject(value);
+            }
+        }
+    }
+
+    public string WindowTitle => string.IsNullOrWhiteSpace(_currentFilePath)
+        ? $"Plotforge - {CurrentProject.Name}"
+        : $"Plotforge - {CurrentProject.Name} [{_currentFilePath}]";
+
+    public string StatusText
+    {
+        get => _statusText;
+        set
+        {
+            if (_statusText != value)
+            {
+                _statusText = value;
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    public WpfCommand NewProjectCommand { get; }
+    public WpfCommand OpenProjectCommand { get; }
+    public WpfCommand SaveProjectCommand { get; }
+    public WpfCommand SaveProjectAsCommand { get; }
+    public WpfCommand UndoCommand { get; }
+    public WpfCommand RedoCommand { get; }
+    public WpfCommand ResetLayoutCommand { get; }
+    public WpfCommand ToggleThemeCommand { get; }
+
+    public event EventHandler? RequestResetLayout;
+
+    public MainViewModel()
+    {
+        Settings = AppSettings.Load();
+        foreach (var file in Settings.RecentFiles)
+        {
+            RecentFiles.Add(file);
+        }
+
+        _currentProject = CreateDefaultProject();
+        Explorer.LoadProject(_currentProject);
+
+        Explorer.NodeSelected += (s, e) =>
+        {
+            Properties.InspectObject(e.Node?.Model);
+            if (e.Node?.Model is Worksheet sheet)
+            {
+                OpenDocument(sheet);
+            }
+        };
+
+        NewProjectCommand = new RelayCommand(NewProject);
+        OpenProjectCommand = new RelayCommand(OpenProject);
+        SaveProjectCommand = new RelayCommand(SaveProject);
+        SaveProjectAsCommand = new RelayCommand(SaveProjectAs);
+        UndoCommand = new RelayCommand(Undo, () => Commands.CanUndo);
+        RedoCommand = new RelayCommand(Redo, () => Commands.CanRedo);
+        ResetLayoutCommand = new RelayCommand(ResetLayout);
+        ToggleThemeCommand = new RelayCommand(ToggleTheme);
+
+        Log.AddInfo("Plotforge shell initialized.");
+        var auditEntry = Audit.Append(Environment.UserName, "ProjectCreated", "new Project()", "GENESIS");
+        Log.AddAudit(auditEntry);
+    }
+
+    public void NewProject()
+    {
+        CurrentProject = CreateDefaultProject();
+        _currentFilePath = null;
+        Documents.Clear();
+        OnPropertyChanged(nameof(WindowTitle));
+        StatusText = "Created new project.";
+        Log.AddInfo("New project created.");
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Top-level error containment in GUI.")]
+    public void OpenProjectFile(string filePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        if (!File.Exists(filePath) && !Directory.Exists(filePath))
+        {
+            Log.AddError($"File or folder not found: {filePath}");
+            return;
+        }
+
+        try
+        {
+            var loaded = ProjectStorage.Load(filePath);
+            CurrentProject = loaded;
+            _currentFilePath = filePath;
+            Settings.AddRecentFile(filePath);
+
+            RecentFiles.Clear();
+            foreach (var f in Settings.RecentFiles) RecentFiles.Add(f);
+
+            Documents.Clear();
+            OnPropertyChanged(nameof(WindowTitle));
+            StatusText = $"Loaded '{Path.GetFileName(filePath)}'.";
+            Log.AddInfo($"Successfully loaded project from '{filePath}'.");
+        }
+        catch (Exception ex)
+        {
+            Log.AddError($"Failed to open project: {ex.Message}");
+        }
+    }
+
+    private void OpenProject()
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Filter = "Plotforge Project (*.pfp)|*.pfp|All Files (*.*)|*.*",
+            Title = "Open Plotforge Project"
+        };
+        if (dlg.ShowDialog() == true)
+        {
+            OpenProjectFile(dlg.FileName);
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Top-level error containment in GUI.")]
+    public void SaveProject()
+    {
+        if (string.IsNullOrWhiteSpace(_currentFilePath))
+        {
+            SaveProjectAs();
+            return;
+        }
+
+        try
+        {
+            ProjectStorage.Save(CurrentProject, _currentFilePath);
+            StatusText = $"Saved to '{Path.GetFileName(_currentFilePath)}'.";
+            Log.AddInfo($"Project saved to '{_currentFilePath}'.");
+        }
+        catch (Exception ex)
+        {
+            Log.AddError($"Failed to save project: {ex.Message}");
+        }
+    }
+
+    public void SaveProjectAs()
+    {
+        var dlg = new Microsoft.Win32.SaveFileDialog
+        {
+            Filter = "Plotforge Project (*.pfp)|*.pfp|All Files (*.*)|*.*",
+            Title = "Save Plotforge Project As",
+            FileName = $"{CurrentProject.Name}.pfp"
+        };
+        if (dlg.ShowDialog() == true)
+        {
+            _currentFilePath = dlg.FileName;
+            SaveProject();
+            Settings.AddRecentFile(dlg.FileName);
+            RecentFiles.Clear();
+            foreach (var f in Settings.RecentFiles) RecentFiles.Add(f);
+            OnPropertyChanged(nameof(WindowTitle));
+        }
+    }
+
+    public void Undo()
+    {
+        if (Commands.CanUndo)
+        {
+            Commands.Undo();
+            StatusText = "Undo performed.";
+            Log.AddInfo("Undo performed.");
+        }
+    }
+
+    public void Redo()
+    {
+        if (Commands.CanRedo)
+        {
+            Commands.Redo();
+            StatusText = "Redo performed.";
+            Log.AddInfo("Redo performed.");
+        }
+    }
+
+    public void ResetLayout()
+    {
+        RequestResetLayout?.Invoke(this, EventArgs.Empty);
+        StatusText = "Window layout reset to default.";
+        Log.AddInfo("Window layout reset to default.");
+    }
+
+    public void ToggleTheme()
+    {
+        Settings.Theme = Settings.Theme == "Dark" ? "Light" : "Dark";
+        Settings.Save();
+        StatusText = $"Theme switched to {Settings.Theme}.";
+        Log.AddInfo($"Theme switched to {Settings.Theme}.");
+    }
+
+    public void OpenDocument(Worksheet sheet)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        foreach (var doc in Documents)
+        {
+            if (doc.Model == sheet)
+            {
+                doc.IsSelected = true;
+                return;
+            }
+        }
+
+        var newDoc = new DocumentViewModel(
+            sheet,
+            sheet.Name,
+            $"Worksheet: {sheet.Name} ({sheet.ColumnCount} columns, {sheet.RowCount} rows)");
+        Documents.Add(newDoc);
+        newDoc.IsSelected = true;
+    }
+
+    private static Project CreateDefaultProject()
+    {
+        var project = new Project("UntitledProject");
+        var folder = project.RootFolder.AddFolder("Data");
+        var wb = new Workbook("Book1");
+        var sheet = wb["Sheet1"];
+
+        var colA = new NativeColumn<double>("X", 10) { Units = "s", LongName = "Time" };
+        var colB = new NativeColumn<double>("Y", 10) { Units = "V", LongName = "Signal" };
+
+        for (int i = 0; i < 10; i++)
+        {
+            colA[i] = i * 0.1;
+            colB[i] = Math.Sin(i * 0.1 * Math.PI);
+        }
+
+        sheet.AddColumn(colA);
+        sheet.AddColumn(colB);
+        folder.AddItem(wb);
+
+        return project;
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    protected void OnPropertyChanged([CallerMemberName] string? propertyName = null)
+    {
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+}

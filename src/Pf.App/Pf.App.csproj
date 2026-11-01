@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -7,5 +7,23 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dirkster.AvalonDock" Version="5.0.1" />
+    <PackageReference Include="Dirkster.AvalonDock.Serializer.Xml" Version="5.0.1" />
+    <PackageReference Include="SkiaSharp.Views.WPF" Version="2.88.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Pf.Core\Pf.Core.csproj" />
+    <ProjectReference Include="..\Pf.Data\Pf.Data.csproj" />
+    <ProjectReference Include="..\Pf.Expr\Pf.Expr.csproj" />
+    <ProjectReference Include="..\Pf.Analysis\Pf.Analysis.csproj" />
+    <ProjectReference Include="..\Pf.Plot\Pf.Plot.csproj" />
+    <ProjectReference Include="..\Pf.Render\Pf.Render.csproj" />
+    <ProjectReference Include="..\Pf.IO\Pf.IO.csproj" />
+    <ProjectReference Include="..\Pf.Api\Pf.Api.csproj" />
+    <ProjectReference Include="..\Pf.Plugins.Abstractions\Pf.Plugins.Abstractions.csproj" />
+  </ItemGroup>
 
 </Project>

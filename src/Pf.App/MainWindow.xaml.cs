@@ -1,23 +1,139 @@
-﻿using System.Text;
+using System;
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
+using System.Text;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using AvalonDock.Serializer.Xml;
+using Pf.App.ViewModels;
 
 namespace Pf.App;
 
-/// <summary>
-/// Interaction logic for MainWindow.xaml
-/// </summary>
 public partial class MainWindow : Window
 {
+    private string? _defaultLayoutXml;
+
+    public MainViewModel ViewModel => (MainViewModel)DataContext;
+
     public MainWindow()
     {
         InitializeComponent();
+
+        var vm = new MainViewModel();
+        DataContext = vm;
+        vm.RequestResetLayout += (s, e) => ResetToDefaultLayout();
+
+        Loaded += MainWindow_Loaded;
+        Closing += MainWindow_Closing;
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Layout restore is non-fatal.")]
+    private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+    {
+        // Snapshot the default layout for future "Reset Layout" commands
+        CaptureDefaultLayout();
+
+        // Restore layout from user settings if available
+        if (!string.IsNullOrWhiteSpace(ViewModel.Settings.WindowLayoutXml))
+        {
+            try
+            {
+                var serializer = new XmlLayoutSerializer(DockManager);
+                using var reader = new StringReader(ViewModel.Settings.WindowLayoutXml);
+                serializer.Deserialize(reader);
+            }
+            catch (Exception ex)
+            {
+                ViewModel.Log.AddWarning($"Could not restore previous window layout: {ex.Message}");
+            }
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Layout save is non-fatal.")]
+    private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        // Serialize current layout into AppSettings
+        try
+        {
+            var serializer = new XmlLayoutSerializer(DockManager);
+            var sb = new StringBuilder();
+            using var writer = new StringWriter(sb, System.Globalization.CultureInfo.InvariantCulture);
+            serializer.Serialize(writer);
+
+            ViewModel.Settings.WindowLayoutXml = sb.ToString();
+            ViewModel.Settings.Save();
+        }
+        catch (Exception ex)
+        {
+            ViewModel.Log.AddWarning($"Could not save window layout: {ex.Message}");
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Layout capture is non-fatal.")]
+    private void CaptureDefaultLayout()
+    {
+        try
+        {
+            var serializer = new XmlLayoutSerializer(DockManager);
+            var sb = new StringBuilder();
+            using var writer = new StringWriter(sb, System.Globalization.CultureInfo.InvariantCulture);
+            serializer.Serialize(writer);
+            _defaultLayoutXml = sb.ToString();
+        }
+        catch (Exception)
+        {
+            // Non-fatal
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Layout reset is non-fatal.")]
+    public void ResetToDefaultLayout()
+    {
+        if (string.IsNullOrWhiteSpace(_defaultLayoutXml)) return;
+
+        try
+        {
+            var serializer = new XmlLayoutSerializer(DockManager);
+            using var reader = new StringReader(_defaultLayoutXml);
+            serializer.Deserialize(reader);
+        }
+        catch (Exception ex)
+        {
+            ViewModel.Log.AddError($"Failed to reset window layout: {ex.Message}");
+        }
+    }
+
+    private void OnTreeViewSelectedItemChanged(object sender, RoutedPropertyChangedEventArgs<object> e)
+    {
+        if (e.NewValue is ProjectNodeViewModel node)
+        {
+            ViewModel.Explorer.SelectedNode = node;
+        }
+    }
+
+    private void OnConsoleTextBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            if (ViewModel.Console.ExecuteCommand.CanExecute(null))
+            {
+                ViewModel.Console.ExecuteCommand.Execute(null);
+            }
+            e.Handled = true;
+        }
+    }
+
+    private void OnFileExit_Click(object sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+
+    private void OnAbout_Click(object sender, RoutedEventArgs e)
+    {
+        MessageBox.Show(
+            "Plotforge v0.1.0\nScientific Graphing and Data Analysis\nBuilt with C# 14 / .NET 10 LTS and SkiaSharp.\n\nPermissive Apache-2.0 / MIT Architecture.",
+            "About Plotforge",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
     }
 }

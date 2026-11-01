@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P1-09 WPF shell:** main window, dockable panels (Project Explorer/Project Browser, Properties/Inspector, Log, Console), theme, settings, recent files, window layout save/reset.
+- `src/Pf.App`: WPF desktop shell built with C# 14 / .NET 10 LTS and AvalonDock docking system, featuring:
+  - Dockable panel layout: Project Explorer tree, Properties/Inspector data grid, Audit & Events Log, and Interactive Console.
+  - Central document tab area for virtualized worksheets and graph canvases.
+  - Dark/Light theme switching, recent projects tracking, and AvalonDock XML layout persistence with one-click "Reset Window Layout".
+- `tests/Ui/Pf.UiTests`: UI test suite validating `MainViewModel`, `AppSettings` persistence, project explorer node tree, properties inspection, console execution, and layout reset.
 - [x] **P1-08 Plugin abstractions + loader skeleton.**
 - `src/Pf.Plugins.Abstractions`: Extensible plugin contracts (`IPlugin`, `IFitFunctionPlugin`, `IImporterPlugin`, `IExporterPlugin`, `IPlotTypePlugin`, `IAnalysisToolPlugin`, `IPluginHostContext`).
 - `src/Pf.Core`: Isolated dynamic plugin loader (`PluginLoadContext` with `isCollectible: true`, `PluginManager`, `PluginHostContext`) supporting discovery, dependency isolation, and clean unloading.
