@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Normal/exponential maximum-likelihood fits and an explicitly asymptotic Jarque–Bera normality test.
 - Structured analysis report objects and escaped invariant Markdown/HTML formatting.
 - Shared-parameter multi-dataset fits, weighted nonlinear fits, and constant-error Deming regression; tested a 20-spectrum three-peak shared model.
 - Centered linear and bounded nonlinear least squares, five initial fit models, NIST Misra1a validation, and 100-seed Gaussian parameter recovery.
