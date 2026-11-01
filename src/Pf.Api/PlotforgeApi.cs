@@ -219,6 +219,22 @@ public sealed class PlotforgeSession
         return watcher;
     }
 
+    public Worksheet ImportExcel(string filePath, string? sheetName = null, string? rangePicker = null, Workbook? targetWorkbook = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        var sheet = ExcelImporter.ImportSheet(filePath, sheetName, rangePicker);
+        var wb = targetWorkbook ?? (Project.RootFolder.Items.OfType<Workbook>().FirstOrDefault() ?? AddWorkbook("ExcelBook"));
+        wb.AddSheet(sheet);
+        Audit.Append(Environment.UserName, "ImportExcel", $"Imported '{Path.GetFileName(filePath)}' [{sheet.Name}] ({sheet.ColumnCount} cols, {sheet.RowCount} rows)", StateHasher.ComputeWorksheetHash(sheet));
+        return sheet;
+    }
+
+    public static IReadOnlyList<string> GetExcelSheetNames(string filePath)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
+        return ExcelImporter.GetSheetNames(filePath);
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()

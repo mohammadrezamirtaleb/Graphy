@@ -63,6 +63,7 @@
                 <MenuItem Header="_New Project" Command="{Binding NewProjectCommand}" InputGestureText="Ctrl+N" />
                 <MenuItem Header="_Open Project..." Command="{Binding OpenProjectCommand}" InputGestureText="Ctrl+O" />
                 <MenuItem Header="_Import CSV/TXT Data..." Command="{Binding ImportCsvCommand}" InputGestureText="Ctrl+I" />
+                <MenuItem Header="Import _Excel Workbook..." Command="{Binding ImportExcelCommand}" />
                 <Separator Background="#3E3E42" />
                 <MenuItem Header="_Save Project" Command="{Binding SaveProjectCommand}" InputGestureText="Ctrl+S" />
                 <MenuItem Header="Save Project _As..." Command="{Binding SaveProjectAsCommand}" />

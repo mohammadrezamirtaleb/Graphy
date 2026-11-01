@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-04 Excel import**:
+  - `src/Pf.IO`: Implemented `ExcelImporter` reading OpenXML `.xlsx` files using built-in zero-dependency `ZipArchive` and `XDocument`, supporting sheet discovery, shared strings table resolution, and range picking (e.g. `B2:D100`).
+  - `src/Pf.IO`: Implemented formula translation engine (`TranslateExcelFormula`) converting Excel cell references (e.g. `=A2*2`, `=SIN(B2)`) into Plotforge dynamic column formulas (`col("A")*2`, `Sin(col("B"))`) and creating `FormulaColumn<double>` objects with evaluated value buffers.
+  - `src/Pf.App`: Added Excel workbook import (`File -> Import Excel Workbook...`) and action palette registration.
+  - `src/Pf.Api`: Added session methods `PlotforgeSession.ImportExcel` and `PlotforgeSession.GetExcelSheetNames` with audit logging.
+  - `tests/Unit/Pf.UnitTests/ExcelImportTests.cs`: Unit tests verifying programmatic `.xlsx` archive generation, sheet name extraction, header and units parsing, cell range filtering, formula translation, and API parity.
 - [x] **P2-03 Import framework + CSV/TXT wizard**:
   - `src/Pf.IO`: Implemented `CsvDetector` with automatic detection of delimiters (comma, semicolon, tab, pipe, space), encodings (UTF-8 with/without BOM, UTF-16 LE/BE), decimal separators (period vs European comma), header rows, and automatic extraction of units from headers (e.g. `Time (s)`, `Voltage [mV]`, `Temp {K}`).
   - `src/Pf.IO`: Implemented `CsvImporter` streaming parser with quote escaping, missing cell / NaN / null handling, multi-line header support, duplicate column name disambiguation, and multi-file batch import into `Workbook`.

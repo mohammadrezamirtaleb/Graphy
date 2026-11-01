@@ -227,7 +227,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P2-01 Worksheet control** (custom virtualized; frozen header rows for long name/units/comments/user params; multi-range selection). *Acceptance:* perf budget §9.
 - [x] **P2-02 Editing ops** (typing, paste from Excel/clipboard with type inference, fill series, insert/delete/move, multi-key sort, mask rows, transpose, set designation, column stats in status bar), all undoable.
 - [x] **P2-03 Import framework + CSV/TXT wizard:** auto-detect delimiter/encoding/header/decimal/thousands/dates; units parsed from headers like `Time (s)`; live preview; saved import profiles; multi-file import; **periodic refresh / watch-folder** option. *Acceptance:* 30+ messy golden files import correctly in every test locale.
-- [ ] **P2-04 Excel import** (sheet/range picker; bring cell formulas in as column formulas where translatable).
+- [x] **P2-04 Excel import** (sheet/range picker; bring cell formulas in as column formulas where translatable).
 - [ ] **P2-05 Scene graph + Skia screen backend + text layout.**
 - [ ] **P2-06 Axes/scales:** linear, log10/log2/ln, reciprocal, date/time; nice ticks; minor ticks; SI/engineering/scientific formats; inversion.
 - [ ] **P2-07 Plot types:** line, scatter, line+symbol, column/bar (grouped, stacked); live-linked to columns. *Acceptance:* cell edit updates a 100k-point graph < 100 ms.

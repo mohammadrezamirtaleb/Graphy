@@ -135,6 +135,7 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand NewProjectCommand { get; }
     public WpfCommand OpenProjectCommand { get; }
     public WpfCommand ImportCsvCommand { get; }
+    public WpfCommand ImportExcelCommand { get; }
     public WpfCommand SaveProjectCommand { get; }
     public WpfCommand SaveProjectAsCommand { get; }
     public WpfCommand UndoCommand { get; }
@@ -178,6 +179,7 @@ public class MainViewModel : INotifyPropertyChanged
         NewProjectCommand = new RelayCommand(NewProject);
         OpenProjectCommand = new RelayCommand(OpenProject);
         ImportCsvCommand = new RelayCommand(ImportCsv);
+        ImportExcelCommand = new RelayCommand(ImportExcel);
         SaveProjectCommand = new RelayCommand(SaveProject);
         SaveProjectAsCommand = new RelayCommand(SaveProjectAs);
         UndoCommand = new RelayCommand(Undo, () => Commands.CanUndo);
@@ -285,6 +287,42 @@ public class MainViewModel : INotifyPropertyChanged
             catch (Exception ex)
             {
                 Log.AddError($"Failed to import CSV: {ex.Message}");
+            }
+        }
+    }
+
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Top-level error containment in GUI.")]
+    public void ImportExcel()
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Filter = "Excel Workbooks (*.xlsx)|*.xlsx|All Files (*.*)|*.*",
+            Title = "Import Excel Workbook"
+        };
+
+        if (dlg.ShowDialog() == true)
+        {
+            try
+            {
+                var wb = ExcelImporter.ImportWorkbook(dlg.FileName);
+                var folder = CurrentProject.RootFolder.Subfolders.Count > 0
+                    ? CurrentProject.RootFolder.Subfolders[0]
+                    : CurrentProject.RootFolder;
+
+                folder.AddItem(wb);
+                if (wb.Sheets.Count > 0)
+                {
+                    OpenDocument(wb.Sheets[0]);
+                }
+
+                Explorer.LoadProject(CurrentProject);
+                StatusText = $"Imported Excel workbook '{Path.GetFileName(dlg.FileName)}' ({wb.Sheets.Count} sheet(s)).";
+                Log.AddInfo($"Imported Excel workbook '{dlg.FileName}' with {wb.Sheets.Count} sheet(s).");
+                Audit.Append(Environment.UserName, "ImportExcel", $"Imported '{dlg.FileName}'", "");
+            }
+            catch (Exception ex)
+            {
+                Log.AddError($"Failed to import Excel file: {ex.Message}");
             }
         }
     }
@@ -445,6 +483,7 @@ public class MainViewModel : INotifyPropertyChanged
         Registry.Register(new PaletteAction("file.new", "New Project", "File", NewProject, "Ctrl+N", ["create", "empty"]));
         Registry.Register(new PaletteAction("file.open", "Open Project...", "File", OpenProject, "Ctrl+O", ["load", "pfp"]));
         Registry.Register(new PaletteAction("file.import_csv", "Import CSV / TXT / TSV Data...", "File", ImportCsv, "Ctrl+I", ["csv", "txt", "tsv", "import", "data"]));
+        Registry.Register(new PaletteAction("file.import_excel", "Import Excel Workbook (.xlsx)...", "File", ImportExcel, "", ["excel", "xlsx", "sheet", "workbook"]));
         Registry.Register(new PaletteAction("file.save", "Save Project", "File", SaveProject, "Ctrl+S", ["write"]));
         Registry.Register(new PaletteAction("file.saveas", "Save Project As...", "File", SaveProjectAs, "", ["export", "copy"]));
         Registry.Register(new PaletteAction("edit.undo", "Undo", "Edit", Undo, "Ctrl+Z", ["revert", "step back"], () => Commands.CanUndo));
