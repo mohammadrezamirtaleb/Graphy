@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Moving average, median smoothing, nonuniform-grid derivatives, trapezoidal integrals, interpolation, convolution, peak detection, and radix-2 FFT.
 - Non-destructive numeric cleaning, affine conversion, IQR outlier masks, stable deduplication, extraction, and grouped means.
 - Tie-corrected asymptotic rank tests and contingency chi-squared with named effect sizes.
 - One-sample, paired, Welch/pooled t-tests, one-way ANOVA, Pearson correlation, and explicit effect sizes.
