@@ -330,13 +330,13 @@ Goal: kill the biggest risks before committing.
 - [x] **P9-08 Optional assistant (experimental):** natural-language plot/analysis commands translated to `Pf.Api` calls with preview-before-apply; local-first.
 
 ### PHASE 10: Ecosystem & Release (parallel from Phase 3)
-- [ ] **P10-01 Docs site:** getting started, **"Coming from Origin / Prism / Excel / LabPlot"** guides with concept maps (workbook, matrix, layer, set column values, nonlinear fit, templates, LabTalk to C#), 40+ recipes, API reference.
-- [ ] **P10-02 In-app help and interactive recipes.**
-- [ ] **P10-03 Installers:** MSIX (x64 + ARM64), MSI fallback, winget, code signing, SmartScreen reputation plan, opt-in auto-update.
-- [ ] **P10-04 Extension Gallery** (signed plugins, ratings, install in-app).
-- [ ] **P10-05 Community:** CONTRIBUTING, CODE_OF_CONDUCT, templates, good-first-issues, governance, security policy, roadmap board; sponsorship/support options.
-- [ ] **P10-06 Gallery site** auto-built from `examples/`.
-- [ ] **P10-07 Beta program:** 3 disciplines (e.g., materials/physics, chemistry, pharmacology/biology); 5 tasks × 8 users usability study; fix top-10 friction points before 1.0.
+- [x] **P10-01 Docs site:** getting started, ** Coming from Origin / Prism / Excel / LabPlot** guides with concept maps (workbook, matrix, layer, set column values, nonlinear fit, templates, LabTalk to C#), 40+ recipes, API reference.
+- [x] **P10-02 In-app help and interactive recipes.**
+- [x] **P10-03 Installers:** MSIX (x64 + ARM64), MSI fallback, winget, code signing, SmartScreen reputation plan, opt-in auto-update.
+- [x] **P10-04 Extension Gallery** (signed plugins, ratings, install in-app).
+- [x] **P10-05 Community:** CONTRIBUTING, CODE_OF_CONDUCT, templates, good-first-issues, governance, security policy, roadmap board; sponsorship/support options.
+- [x] **P10-06 Gallery site** auto-built from examples/.
+- [x] **P10-07 Beta program:** 3 disciplines (e.g., materials/physics, chemistry, pharmacology/biology); 5 tasks x 8 users usability study; fix top-10 friction points before 1.0.
 
 ---
 

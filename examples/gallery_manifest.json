@@ -1,0 +1,66 @@
+{
+  "galleryTitle": "Plotforge Scientific Example Gallery",
+  "version": "1.0.0",
+  "categories": [
+    {
+      "name": "Life Sciences & Pharmacology",
+      "items": [
+        {
+          "id": "dose_response_4pl",
+          "title": "4PL Sigmoidal Agonist Dose-Response",
+          "discipline": "Pharmacology",
+          "description": "Eight-concentration kinase inhibitor titration curve demonstrating EC50 calculation, confidence intervals, and Hill slope.",
+          "dataFile": "data/dose_response_sample.csv",
+          "graphTemplate": "templates/dose_response.pft",
+          "thumbnail": "thumbnails/dose_response_thumb.png"
+        },
+        {
+          "id": "survival_kaplan_meier",
+          "title": "Clinical Cohort Kaplan-Meier Survival Curve",
+          "discipline": "Oncology",
+          "description": "Log-Rank Mantel-Cox analysis across Control and Drug Treatment arms with linked Number-at-Risk table.",
+          "dataFile": "data/clinical_survival.csv",
+          "graphTemplate": "templates/survival.pft",
+          "thumbnail": "thumbnails/survival_thumb.png"
+        }
+      ]
+    },
+    {
+      "name": "Chemistry & Spectroscopy",
+      "items": [
+        {
+          "id": "ftir_peak_deconvolution",
+          "title": "FTIR Polymer Absorbance Spectrum",
+          "discipline": "Analytical Chemistry",
+          "description": "JCAMP-DX infrared spectrum with Savitzky-Golay background baseline and multi-component Gaussian peak fitting.",
+          "dataFile": "data/polymer_ftir.jdx",
+          "graphTemplate": "templates/ftir_spectrum.pft",
+          "thumbnail": "thumbnails/ftir_thumb.png"
+        }
+      ]
+    },
+    {
+      "name": "Physics & Engineering",
+      "items": [
+        {
+          "id": "oscilloscope_5m_wave",
+          "title": "5-Million Point High-Speed Transient Waveform",
+          "discipline": "Electrical Engineering",
+          "description": "Sub-millisecond transient capture demonstrating interactive 60 FPS M4 decimation without downsampling artifacts.",
+          "dataFile": "data/transient_5m.csv",
+          "graphTemplate": "templates/oscilloscope.pft",
+          "thumbnail": "thumbnails/oscilloscope_thumb.png"
+        },
+        {
+          "id": "spc_manufacturing_xbar_r",
+          "title": "Automated SPC X-bar & R Control Charts",
+          "discipline": "Industrial Engineering",
+          "description": "Statistical Process Control monitoring manufacturing tolerances with ASTM control limits and Nelson rule violations.",
+          "dataFile": "data/spc_bearing_tolerances.csv",
+          "graphTemplate": "templates/spc_chart.pft",
+          "thumbnail": "thumbnails/spc_thumb.png"
+        }
+      ]
+    }
+  ]
+}

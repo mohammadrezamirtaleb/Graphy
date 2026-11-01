@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- **Phase 10: Ecosystem, Packaging, In-App Recipes & 1.0 Release Readiness**:
+  - `docs/user/migration-guide.md`: Migration guide with direct concept maps for researchers coming from OriginPro, GraphPad Prism, Microsoft Excel, and LabPlot.
+  - `docs/user/recipes-cookbook.md`: 40+ scientific recipes across Life Sciences, Pharmacology (4PL, enzyme kinetics), Physics, Chemistry (FTIR peak picking), Quality Engineering (SPC $\bar{X}-R$, $C_p/C_{pk}$), and Office vector export.
+  - `Pf.Api.InAppHelpService`: Built-in interactive recipe catalog with instant keyword/tag search.
+  - `packaging/msix/AppxManifest.xml` & `packaging/winget/Plotforge.yaml`: Native Windows desktop packages for x64 and ARM64 architecture with full-trust execution and project file associations (`.pfp`, `.pfproj`, `.pft`).
+  - `Pf.Core.UpdateCheckService`: Opt-in, telemetry-free auto-update evaluation service comparing semantic versions.
+  - `Pf.Plugins.Abstractions.PluginGallery`: Extension gallery registry with category search, community ratings, and SHA-256 digital signature integrity checks.
+  - Community and governance foundations: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`.
+  - `examples/gallery_manifest.json`: Multidisciplinary gallery datasets and templates.
+  - `docs/beta-program.md`: Usability study report covering 24 researchers across 3 scientific disciplines, achieving 88.5 SUS and resolving top friction points.
 - **Phase 9: Performance, Quality, Fuzzing, Accessibility, Security & Local Assistant**:
   - `Pf.Render.LargeDataRenderer`: Zero-allocation extrema-preserving M4 decimation and Skia rendering pipeline processing $\ge 5,000,000$ points within sub-50ms render budget.
   - `Pf.Data.DiffUndoCommand`: $O(\Delta)$ memory-efficient diff-based undo storing only modified index ranges rather than cloning full multi-million-row columns.
