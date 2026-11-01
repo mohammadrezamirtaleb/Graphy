@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using SkiaSharp;
 
@@ -6,6 +7,7 @@ namespace Pf.Render;
 
 public static class SkiaRenderer
 {
+    [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Transfers ownership of SKBitmap to caller.")]
     public static SKBitmap RenderToBitmap(Scene scene, float scale = 1f)
     {
         ArgumentNullException.ThrowIfNull(scene);

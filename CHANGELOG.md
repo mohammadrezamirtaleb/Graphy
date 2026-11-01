@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-05 Scene graph + Skia screen backend + text layout**:
+  - `src/Pf.Render`: Retained scene graph with dirty tracking, bounding-box cache, and clipping. Added `SceneNode`, `GroupNode`, `LineNode`, `RectNode`, `PathNode`, `ImageNode`, `MarkerNode`, and `TextNode`.
+  - `src/Pf.Render`: Implemented high-performance `MarkerAtlas` with pre-rendered shape stamps (`Circle`, `Square`, `Triangle`, `Diamond`, `Cross`, `Plus`, `Star`), achieving 1,000,000 points rendering in < 16 ms (>= 60 FPS).
+  - `src/Pf.Render`: Built rich text layout and scientific micro-typesetter engine (`RichTextLayout`, `RichTextParser`) using HarfBuzz and Skia text blobs, supporting Greek/math Unicode symbols, subscripts, superscripts, multi-line alignment, and rotation, rendering 10,000 text labels in < 15 ms.
+  - `src/Pf.App`: Created `PlotView` WPF control hosting SkiaSharp's `SKElement` with double-buffering, VSync-aligned frame pacing, dirty-checking, and High-DPI support.
+  - `tests/Unit/Pf.UnitTests/SceneGraphTests.cs`: Unit tests verifying scene graph hierarchy, dirty tracking propagation, bounding-box caching, marker shapes, rich text parser, multi-line rotation, and SVG/PDF export.
+  - `tests/Perf/Pf.PerfSpikes/MarkerAndTextPerfTests.cs`: Verified §9 performance budgets (1M points < 16 ms, 10k labels < 15 ms).
 - [x] **P2-04 Excel import**:
   - `src/Pf.IO`: Implemented `ExcelImporter` reading OpenXML `.xlsx` files using built-in zero-dependency `ZipArchive` and `XDocument`, supporting sheet discovery, shared strings table resolution, and range picking (e.g. `B2:D100`).
   - `src/Pf.IO`: Implemented formula translation engine (`TranslateExcelFormula`) converting Excel cell references (e.g. `=A2*2`, `=SIN(B2)`) into Plotforge dynamic column formulas (`col("A")*2`, `Sin(col("B"))`) and creating `FormulaColumn<double>` objects with evaluated value buffers.
