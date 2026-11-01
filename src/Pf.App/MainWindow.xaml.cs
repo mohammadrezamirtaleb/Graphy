@@ -1,10 +1,12 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
 using AvalonDock.Serializer.Xml;
+using AvalonDock.Layout;
 using Pf.App.ViewModels;
 
 namespace Pf.App;
@@ -22,6 +24,13 @@ public partial class MainWindow : Window
         var vm = new MainViewModel();
         DataContext = vm;
         vm.RequestResetLayout += (s, e) => ResetToDefaultLayout();
+        vm.PropertyChanged += (s, e) =>
+        {
+            if (e.PropertyName == nameof(MainViewModel.ActiveWorksheet) && vm.ActiveWorksheet != null)
+                SelectWorkspace("Doc_ActiveWorksheet");
+            else if (e.PropertyName == nameof(MainViewModel.ActiveGraph) && vm.ActiveGraph != null)
+                SelectWorkspace("Doc_ActiveGraph");
+        };
         vm.Palette.PropertyChanged += (s, e) =>
         {
             if (string.Equals(e.PropertyName, nameof(vm.Palette.IsOpen), StringComparison.Ordinal) && vm.Palette.IsOpen)
@@ -61,6 +70,27 @@ public partial class MainWindow : Window
                 ViewModel.Log.AddWarning($"Could not restore previous window layout: {ex.Message}");
             }
         }
+
+        // Earlier saved layouts predate the Start document. Add it without losing panel positions.
+        var documents = DockManager.Layout.Descendents().OfType<LayoutDocument>().ToArray();
+        if (!documents.Any(document => document.ContentId == "Doc_Start"))
+        {
+            var pane = DockManager.Layout.Descendents().OfType<LayoutDocumentPane>().FirstOrDefault();
+            pane?.Children.Insert(0, StartDocument);
+        }
+        foreach (var document in documents)
+        {
+            if (document.ContentId == "Doc_ActiveWorksheet") document.Title = "Data workspace";
+            else if (document.ContentId == "Doc_ActiveGraph") document.Title = "Figure canvas";
+        }
+        SelectWorkspace("Doc_Start");
+    }
+
+    private void SelectWorkspace(string contentId)
+    {
+        var document = DockManager.Layout.Descendents().OfType<LayoutDocument>()
+            .FirstOrDefault(item => string.Equals(item.ContentId, contentId, StringComparison.Ordinal));
+        if (document != null) document.IsSelected = true;
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Layout save is non-fatal.")]

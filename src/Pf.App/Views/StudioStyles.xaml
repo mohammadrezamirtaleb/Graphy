@@ -151,6 +151,7 @@
         </Setter>
     </Style>
     <Style TargetType="ad:LayoutDocumentTabItem">
+        <Setter Property="Model" Value="{Binding}" />
         <Setter Property="Foreground" Value="{StaticResource StudioText}" />
         <Setter Property="Background" Value="{StaticResource StudioRaised}" />
         <Setter Property="Template">

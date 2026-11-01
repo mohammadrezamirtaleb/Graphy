@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added a Start workspace with working import/open actions and three sample datasets;
   preserved older docking layouts and focused the relevant workspace when data or graphs open.
 - Matched the virtual worksheet palette to the studio and widened cells for readability.
+- Integrated studio navigation with saved dock layouts and kept the startup window inside
+  the available desktop work area.
 
 ### Fixed
 - Connected advertised graph shortcuts and wrapped graph tools in narrow panels.

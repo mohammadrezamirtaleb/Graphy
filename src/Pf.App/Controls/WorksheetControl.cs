@@ -12,18 +12,18 @@ namespace Pf.App.Controls;
 
 public class WorksheetControl : FrameworkElement
 {
-    private static readonly SolidColorBrush BackgroundBrush = CreateFrozenBrush(Color.FromRgb(30, 30, 30));
-    private static readonly SolidColorBrush HeaderBackgroundBrush = CreateFrozenBrush(Color.FromRgb(40, 40, 42));
-    private static readonly SolidColorBrush HeaderSelectedBrush = CreateFrozenBrush(Color.FromRgb(14, 76, 117));
-    private static readonly SolidColorBrush GridLineBrush = CreateFrozenBrush(Color.FromRgb(55, 55, 58));
-    private static readonly SolidColorBrush SelectionBrush = CreateFrozenBrush(Color.FromArgb(70, 0, 122, 204));
-    private static readonly SolidColorBrush TextBrush = CreateFrozenBrush(Color.FromRgb(230, 230, 230));
-    private static readonly SolidColorBrush HeaderTextBrush = CreateFrozenBrush(Color.FromRgb(215, 215, 215));
-    private static readonly SolidColorBrush HeaderLabelBrush = CreateFrozenBrush(Color.FromRgb(150, 150, 150));
+    private static readonly SolidColorBrush BackgroundBrush = CreateFrozenBrush(Color.FromRgb(13, 20, 34));
+    private static readonly SolidColorBrush HeaderBackgroundBrush = CreateFrozenBrush(Color.FromRgb(27, 41, 64));
+    private static readonly SolidColorBrush HeaderSelectedBrush = CreateFrozenBrush(Color.FromRgb(40, 90, 102));
+    private static readonly SolidColorBrush GridLineBrush = CreateFrozenBrush(Color.FromRgb(36, 51, 72));
+    private static readonly SolidColorBrush SelectionBrush = CreateFrozenBrush(Color.FromArgb(55, 94, 224, 192));
+    private static readonly SolidColorBrush TextBrush = CreateFrozenBrush(Color.FromRgb(232, 238, 247));
+    private static readonly SolidColorBrush HeaderTextBrush = CreateFrozenBrush(Color.FromRgb(207, 220, 238));
+    private static readonly SolidColorBrush HeaderLabelBrush = CreateFrozenBrush(Color.FromRgb(169, 186, 208));
     private static readonly SolidColorBrush MaskedTextBrush = CreateFrozenBrush(Color.FromRgb(220, 100, 100));
 
     private static readonly Pen GridPen = CreateFrozenPen(GridLineBrush, 1.0);
-    private static readonly Pen ActiveCellPen = CreateFrozenPen(CreateFrozenBrush(Color.FromRgb(0, 122, 204)), 2.0);
+    private static readonly Pen ActiveCellPen = CreateFrozenPen(CreateFrozenBrush(Color.FromRgb(94, 224, 192)), 2.0);
 
     private static readonly Typeface CellTypeface = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
     private static readonly Typeface HeaderTypeface = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
@@ -52,7 +52,7 @@ public class WorksheetControl : FrameworkElement
         set => SetValue(WorksheetProperty, value);
     }
 
-    public VirtualGridViewport Viewport { get; } = new();
+    public VirtualGridViewport Viewport { get; } = new() { ColumnWidth = 124, RowHeight = 28, RowHeaderWidth = 70 };
 
     public double ScrollX => _hScrollBar.Value;
     public double ScrollY => _vScrollBar.Value;
@@ -81,9 +81,9 @@ public class WorksheetControl : FrameworkElement
         _editorTextBox = new TextBox
         {
             Visibility = Visibility.Collapsed,
-            Background = new SolidColorBrush(Color.FromRgb(45, 45, 48)),
+            Background = new SolidColorBrush(Color.FromRgb(27, 41, 64)),
             Foreground = new SolidColorBrush(Color.FromRgb(255, 255, 255)),
-            BorderBrush = new SolidColorBrush(Color.FromRgb(0, 122, 204)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(94, 224, 192)),
             BorderThickness = new Thickness(1.5),
             Padding = new Thickness(2, 1, 2, 1),
             FontFamily = new FontFamily("Segoe UI"),

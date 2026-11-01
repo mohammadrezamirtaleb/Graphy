@@ -35,6 +35,15 @@ public sealed class StudioWelcomeTests
                 var background = Assert.IsType<SolidColorBrush>(welcome.Background);
                 Assert.Equal(Color.FromRgb(13, 20, 34), background.Color);
 
+                var tab = new AvalonDock.Controls.LayoutDocumentTabItem
+                {
+                    DataContext = new AvalonDock.Layout.LayoutDocument { Title = "Start" },
+                    Style = (Style)welcome.FindResource(typeof(AvalonDock.Controls.LayoutDocumentTabItem))
+                };
+                tab.Measure(new Size(200, 50));
+                tab.Arrange(new Rect(0, 0, 200, 50));
+                Assert.Equal("Start", tab.Model.Title);
+
                 var scroll = Assert.IsType<ScrollViewer>(welcome.Content);
                 Assert.True(scroll.ExtentWidth <= scroll.ViewportWidth + 1);
                 var buttons = FindButtons(welcome).ToArray();

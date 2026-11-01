@@ -6,13 +6,17 @@
         xmlns:dock="clr-namespace:AvalonDock;assembly=AvalonDock"
         xmlns:layout="clr-namespace:AvalonDock.Layout;assembly=AvalonDock"
         xmlns:vm="clr-namespace:Pf.App.ViewModels"
+        xmlns:views="clr-namespace:Pf.App.Views"
         xmlns:controls="clr-namespace:Pf.App.Controls"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}"
-        Height="768" Width="1200" MinHeight="600" MinWidth="960"
+        Height="900" Width="1440" MinHeight="600" MinWidth="960"
+        MaxHeight="{Binding Height, Source={x:Static SystemParameters.WorkArea}}"
+        MaxWidth="{Binding Width, Source={x:Static SystemParameters.WorkArea}}"
         FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
         WindowStartupLocation="CenterScreen"
-        Background="#1E1E1E" Foreground="#ECECEC">
+        Background="{DynamicResource StudioBase}" Foreground="{DynamicResource StudioText}">
 
     <Window.InputBindings>
         <KeyBinding Key="K" Modifiers="Ctrl" Command="{Binding OpenPaletteCommand}" />
@@ -32,29 +36,29 @@
     </Window.InputBindings>
 
     <Window.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="Views/StudioStyles.xaml" />
+        </ResourceDictionary.MergedDictionaries>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
-        <SolidColorBrush x:Key="PanelBackground" Color="#252526" />
-        <SolidColorBrush x:Key="HeaderBackground" Color="#2D2D30" />
-        <SolidColorBrush x:Key="BorderBrush" Color="#3E3E42" />
-        <SolidColorBrush x:Key="ForegroundBrush" Color="#DCDCDC" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#007ACC" />
 
         <Style TargetType="Menu">
-            <Setter Property="Background" Value="#2D2D30" />
-            <Setter Property="Foreground" Value="#DCDCDC" />
+            <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
+            <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
         </Style>
         <Style TargetType="MenuItem">
-            <Setter Property="Background" Value="#2D2D30" />
-            <Setter Property="Foreground" Value="#DCDCDC" />
+            <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
+            <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
         </Style>
         <Style TargetType="ToolBar">
-            <Setter Property="Background" Value="#2D2D30" />
-            <Setter Property="Foreground" Value="#DCDCDC" />
+            <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
+            <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
         </Style>
         <Style TargetType="StatusBar">
-            <Setter Property="Background" Value="#007ACC" />
+            <Setter Property="Background" Value="{DynamicResource StudioAccent}" />
             <Setter Property="Foreground" Value="#FFFFFF" />
         </Style>
+          </ResourceDictionary>
     </Window.Resources>
 
     <Grid>
@@ -72,90 +76,92 @@
                 <MenuItem Header="_Open Project..." Command="{Binding OpenProjectCommand}" InputGestureText="Ctrl+O" />
                 <MenuItem Header="_Import CSV/TXT Data..." Command="{Binding ImportCsvCommand}" InputGestureText="Ctrl+I" />
                 <MenuItem Header="Import _Excel Workbook..." Command="{Binding ImportExcelCommand}" />
-                <Separator Background="#3E3E42" />
+                <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="_Save Project" Command="{Binding SaveProjectCommand}" InputGestureText="Ctrl+S" />
                 <MenuItem Header="Save Project _As..." Command="{Binding SaveProjectAsCommand}" />
-                <Separator Background="#3E3E42" />
+                <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="Recent Projects" ItemsSource="{Binding RecentFiles}" />
-                <Separator Background="#3E3E42" />
+                <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="E_xit" Click="OnFileExit_Click" />
             </MenuItem>
             <MenuItem Header="_Edit">
                 <MenuItem Header="_Undo" Command="{Binding UndoCommand}" InputGestureText="Ctrl+Z" />
                 <MenuItem Header="_Redo" Command="{Binding RedoCommand}" InputGestureText="Ctrl+Y" />
-                <Separator Background="#3E3E42" />
+                <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="Repeat _Last Action" Command="{Binding RepeatLastActionCommand}" InputGestureText="Ctrl+Backspace" />
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="Command _Palette..." Command="{Binding OpenPaletteCommand}" InputGestureText="Ctrl+K" />
-                <Separator Background="#3E3E42" />
+                <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="Toggle Light/Dark _Theme" Command="{Binding ToggleThemeCommand}" />
-                <Separator Background="#3E3E42" />
+                <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="_Reset Window Layout" Command="{Binding ResetLayoutCommand}" />
             </MenuItem>
             <MenuItem Header="_Plot">
                 <MenuItem Header="_Graph Customization &amp; Inspector..." Command="{Binding OpenElementPropertiesCommand}" InputGestureText="Ctrl+G" />
                 <MenuItem Header="_Arrange Multi-Panel Figure..." Command="{Binding OpenMultiPanelLayoutCommand}" InputGestureText="Ctrl+Shift+M" />
-                <Separator Background="#3E3E42" />
+                <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="_Plot Setup &amp; Smart Plot..." Command="{Binding OpenPlotSetupCommand}" InputGestureText="Ctrl+Shift+P" />
-                <Separator Background="#3E3E42" />
+                <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="_Copy Graph to Clipboard" Command="{Binding CopyGraphCommand}" InputGestureText="Ctrl+Shift+C" />
                 <MenuItem Header="_Export Graph Figure..." Command="{Binding ExportGraphCommand}" InputGestureText="Ctrl+E" />
             </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="_Quickstart Tour &amp; Samples..." Command="{Binding OpenTourCommand}" InputGestureText="F1" />
-                <Separator Background="#3E3E42" />
+                <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="_Sample Projects">
                     <MenuItem Header="_Spectroscopy (Gaussian Peaks)" Command="{Binding LoadSpectroscopySampleCommand}" />
                     <MenuItem Header="Sensor _Kinetics (Multi-Channel)" Command="{Binding LoadSensorKineticsSampleCommand}" />
                     <MenuItem Header="_Dose-Response (Pharmacology Assay)" Command="{Binding LoadDoseResponseSampleCommand}" />
                 </MenuItem>
-                <Separator Background="#3E3E42" />
+                <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="_About Plotforge" Click="OnAbout_Click" />
             </MenuItem>
         </Menu>
 
-        <!-- 2. ToolBar -->
-        <ToolBarTray Grid.Row="1" Background="#2D2D30">
-            <ToolBar Band="1" BandIndex="1" Background="#2D2D30" ToolBarTray.IsLocked="True">
-                <Button Command="{Binding NewProjectCommand}" ToolTip="New Project (Ctrl+N)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">New</Button>
-                <Button Command="{Binding OpenProjectCommand}" ToolTip="Open Project (Ctrl+O)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Open</Button>
-                <Button Command="{Binding ImportCsvCommand}" ToolTip="Import CSV/TXT Data (Ctrl+I)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Import</Button>
-                <Button Command="{Binding SaveProjectCommand}" ToolTip="Save Project (Ctrl+S)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Save</Button>
-                <Separator Background="#555555" Margin="4,0" />
-                <Button Command="{Binding UndoCommand}" ToolTip="Undo (Ctrl+Z)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Undo</Button>
-                <Button Command="{Binding RedoCommand}" ToolTip="Redo (Ctrl+Y)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Redo</Button>
-                <Button Command="{Binding RepeatLastActionCommand}" ToolTip="Repeat Last Action (Ctrl+Backspace)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Repeat</Button>
-                <Separator Background="#555555" Margin="4,0" />
-                <Button Command="{Binding OpenPaletteCommand}" ToolTip="Command Palette (Ctrl+K)" Margin="2" Padding="6,2" Background="#007ACC" Foreground="#FFFFFF">Palette (Ctrl+K)</Button>
-                <Separator Background="#555555" Margin="4,0" />
-                <Button Command="{Binding OpenPlotSetupCommand}" ToolTip="Smart Plot &amp; Role Setup (Ctrl+Shift+P)" Margin="2" Padding="6,2" Background="#0E639C" Foreground="#FFFFFF">Smart Plot</Button>
-                <Separator Background="#555555" Margin="4,0" />
-                <Button Command="{Binding ResetLayoutCommand}" ToolTip="Reset Panels to Default" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Reset Layout</Button>
-            </ToolBar>
-        </ToolBarTray>
+        <!-- Studio header: project context, global search, and primary actions. -->
+        <Border Grid.Row="1" Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0,0,0,1" Padding="20,14">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource StudioAccent}" CornerRadius="9" Width="38" Height="38" Margin="0,0,12,0">
+                        <Path Data="M 7,27 L 14,18 L 21,22 L 30,9" Stroke="#092C29" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                    </Border>
+                    <StackPanel><TextBlock Text="plotforge" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" /><TextBlock Text="SCIENTIFIC WORKSPACE" FontSize="9" Foreground="{DynamicResource StudioMuted}" /></StackPanel>
+                </StackPanel>
+                <Button Grid.Column="1" Command="{Binding OpenPaletteCommand}" Style="{StaticResource QuietAction}" HorizontalAlignment="Center"
+                        ToolTip="Search every command (Ctrl+K)" Padding="18,9" MinWidth="210" AutomationProperties.Name="Search commands">
+                    <TextBlock><Run Text="⌕   Search commands" Foreground="{DynamicResource StudioMuted}" /><Run Text="     Ctrl K" Foreground="{DynamicResource StudioAccent}" /></TextBlock>
+                </Button>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Command="{Binding OpenProjectCommand}" Content="Open" Style="{StaticResource QuietAction}" ToolTip="Open project (Ctrl+O)" />
+                    <Button Command="{Binding SaveProjectCommand}" Content="Save" ToolTip="Save project (Ctrl+S)" />
+                    <Button Command="{Binding ImportCsvCommand}" Content="Import data  ↗" Style="{StaticResource PrimaryAction}" ToolTip="Import CSV, TXT, or TSV (Ctrl+I)" />
+                </StackPanel>
+            </Grid>
+        </Border>
 
         <!-- 3. AvalonDock Docking Manager -->
-        <dock:DockingManager x:Name="DockManager" Grid.Row="2" Background="#1E1E1E">
+        <dock:DockingManager x:Name="DockManager" Grid.Row="2" Background="{DynamicResource StudioBase}" Margin="12,12,12,8">
             <layout:LayoutRoot>
                 <layout:LayoutPanel Orientation="Vertical">
                     <layout:LayoutPanel Orientation="Horizontal">
                         <!-- Left Panel: Project Explorer -->
-                        <layout:LayoutAnchorablePane DockWidth="280">
+                        <layout:LayoutAnchorablePane DockWidth="220">
                             <layout:LayoutAnchorable Title="Project Explorer" ContentId="ProjectExplorer" CanClose="False" CanHide="True">
-                                <Grid Background="#252526">
-                                    <TreeView ItemsSource="{Binding Explorer.RootNodes}" Background="#252526" Foreground="#ECECEC" BorderThickness="0"
+                                <Grid Background="{DynamicResource StudioPanel}">
+                                    <TreeView ItemsSource="{Binding Explorer.RootNodes}" Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioText}" BorderThickness="0"
                                               SelectedItemChanged="OnTreeViewSelectedItemChanged"
                                               PreviewMouseLeftButtonDown="OnTreeViewPreviewMouseDown"
                                               PreviewMouseMove="OnTreeViewPreviewMouseMove">
                                         <TreeView.ItemTemplate>
                                             <HierarchicalDataTemplate DataType="{x:Type vm:ProjectNodeViewModel}" ItemsSource="{Binding Children}">
                                                 <StackPanel Orientation="Horizontal" Margin="2">
-                                                    <TextBlock Text="📁 " FontSize="12" />
-                                                    <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="#ECECEC" />
-                                                    <TextBlock Text=" [" Foreground="#888888" />
-                                                    <TextBlock Text="{Binding NodeType}" Foreground="#888888" FontSize="11" />
-                                                    <TextBlock Text="]" Foreground="#888888" />
+                                                    <TextBlock Text="◇" FontSize="16" Foreground="{DynamicResource StudioAccent}" Margin="0,0,8,0" />
+                                                    <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="{DynamicResource StudioText}" />
+                                                    <TextBlock Text="  ·  " Foreground="{DynamicResource StudioMuted}" />
+                                                    <TextBlock Text="{Binding NodeType}" Foreground="{DynamicResource StudioMuted}" FontSize="11" />
+
                                                 </StackPanel>
                                             </HierarchicalDataTemplate>
                                         </TreeView.ItemTemplate>
@@ -166,32 +172,35 @@
 
                         <!-- Center: Document Area for Worksheets and Graphs -->
                         <layout:LayoutDocumentPane x:Name="CentralDocumentPane">
-                            <layout:LayoutDocument Title="Active Worksheet" ContentId="Doc_ActiveWorksheet" CanClose="False">
+                            <layout:LayoutDocument x:Name="StartDocument" Title="Start" ContentId="Doc_Start" CanClose="False" IsSelected="True">
+                                <views:WelcomeView />
+                            </layout:LayoutDocument>
+                            <layout:LayoutDocument Title="Data workspace" ContentId="Doc_ActiveWorksheet" CanClose="False">
                                 <controls:WorksheetControl x:Name="SheetViewportControl" Worksheet="{Binding ActiveWorksheet}" />
                             </layout:LayoutDocument>
-                            <layout:LayoutDocument Title="Active Graph" ContentId="Doc_ActiveGraph" CanClose="False">
-                                <Grid Background="#1E1E1E">
+                            <layout:LayoutDocument Title="Figure canvas" ContentId="Doc_ActiveGraph" CanClose="False">
+                                <Grid Background="{DynamicResource StudioBase}">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
                                     <!-- Graph Interaction Toolbar -->
-                                    <Border Grid.Row="0" Background="#2D2D30" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="4,2">
+                                    <Border Grid.Row="0" Background="{DynamicResource StudioRaised}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0,0,0,1" Padding="8,6">
                                         <WrapPanel>
-                                            <Button Command="{Binding SelectToolCommand}" ToolTip="Select Tool (Ctrl+1)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Pointer" />
-                                            <Button Command="{Binding ZoomToolCommand}" ToolTip="Zoom Rectangle (Ctrl+2)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Zoom" />
-                                            <Button Command="{Binding PanToolCommand}" ToolTip="Pan Tool (Ctrl+3)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Pan" />
-                                            <Separator Background="#555555" Margin="4,2" />
-                                            <Button Command="{Binding DataReaderToolCommand}" ToolTip="Data Reader / Snapping Probe (Ctrl+4)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Data Reader" />
-                                            <Button Command="{Binding ScreenReaderToolCommand}" ToolTip="Screen Reader / Coordinate Cursor (Ctrl+5)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Screen Reader" />
-                                            <Button Command="{Binding DataSelectorToolCommand}" ToolTip="Data Selector (Ctrl+6)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Select Points" />
-                                            <Separator Background="#555555" Margin="4,2" />
-                                            <Button Command="{Binding ResetZoomCommand}" ToolTip="Reset Zoom to Auto Fit (Ctrl+0)" Padding="8,3" Margin="2,0" Background="#007ACC" Foreground="#FFFFFF" BorderThickness="0" FontWeight="SemiBold" Content="Reset View" />
-                                            <Separator Background="#555555" Margin="4,2" />
-                                            <Button Command="{Binding CopyGraphCommand}" ToolTip="Copy Graph to Clipboard as Vector EMF/SVG &amp; PNG (Ctrl+Shift+C)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Copy Graph" />
-                                            <Button Command="{Binding ExportGraphCommand}" ToolTip="Export Graph Figure to File (PNG/SVG/PDF) (Ctrl+E)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Export..." />
-                                            <Separator Background="#555555" Margin="4,2" />
-                                            <Button Command="{Binding OpenMultiPanelLayoutCommand}" ToolTip="Arrange Multi-Panel Figure Layout (Ctrl+Shift+M)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Multi-Panel..." />
+                                            <Button Command="{Binding SelectToolCommand}" ToolTip="Select Tool (Ctrl+1)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Pointer" />
+                                            <Button Command="{Binding ZoomToolCommand}" ToolTip="Zoom Rectangle (Ctrl+2)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Zoom" />
+                                            <Button Command="{Binding PanToolCommand}" ToolTip="Pan Tool (Ctrl+3)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Pan" />
+                                            <Separator Background="{DynamicResource StudioBorder}" Margin="4,2" />
+                                            <Button Command="{Binding DataReaderToolCommand}" ToolTip="Data Reader / Snapping Probe (Ctrl+4)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Data Reader" />
+                                            <Button Command="{Binding ScreenReaderToolCommand}" ToolTip="Screen Reader / Coordinate Cursor (Ctrl+5)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Screen Reader" />
+                                            <Button Command="{Binding DataSelectorToolCommand}" ToolTip="Data Selector (Ctrl+6)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Select Points" />
+                                            <Separator Background="{DynamicResource StudioBorder}" Margin="4,2" />
+                                            <Button Command="{Binding ResetZoomCommand}" ToolTip="Reset Zoom to Auto Fit (Ctrl+0)" Padding="8,3" Margin="2,0" BorderThickness="0" FontWeight="SemiBold" Content="Reset View" />
+                                            <Separator Background="{DynamicResource StudioBorder}" Margin="4,2" />
+                                            <Button Command="{Binding CopyGraphCommand}" ToolTip="Copy Graph to Clipboard as Vector EMF/SVG &amp; PNG (Ctrl+Shift+C)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Copy Graph" />
+                                            <Button Command="{Binding ExportGraphCommand}" ToolTip="Export Graph Figure to File (PNG/SVG/PDF) (Ctrl+E)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Export..." />
+                                            <Separator Background="{DynamicResource StudioBorder}" Margin="4,2" />
+                                            <Button Command="{Binding OpenMultiPanelLayoutCommand}" ToolTip="Arrange Multi-Panel Figure Layout (Ctrl+Shift+M)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Multi-Panel..." />
                                         </WrapPanel>
                                     </Border>
                                     <controls:PlotView Grid.Row="1" x:Name="GraphPlotView"
@@ -212,17 +221,17 @@
                         </layout:LayoutDocumentPane>
 
                         <!-- Right Panel: Properties / Inspector -->
-                        <layout:LayoutAnchorablePane DockWidth="320">
-                            <layout:LayoutAnchorable Title="Properties / Inspector" ContentId="PropertiesInspector" CanClose="False" CanHide="True">
-                                <Grid Background="#252526">
+                        <layout:LayoutAnchorablePane DockWidth="290">
+                            <layout:LayoutAnchorable Title="Inspector" ContentId="PropertiesInspector" CanClose="False" CanHide="True">
+                                <Grid Background="{DynamicResource StudioPanel}">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
-                                    
+
                                     <!-- Header & Format Painter Bar -->
-                                    <Border Grid.Row="0" Background="#2D2D30" Padding="8,6" BorderBrush="#3E3E42" BorderThickness="0,0,0,1">
+                                    <Border Grid.Row="0" Background="{DynamicResource StudioRaised}" Padding="8,6" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0,0,0,1">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -230,27 +239,27 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding Properties.TargetObjectName}" FontWeight="SemiBold" Foreground="#007ACC" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                            <Button Grid.Column="1" Command="{Binding Properties.CopyFormatCommand}" ToolTip="Copy Style (Format Painter)" Margin="4,0,2,0" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF" FontSize="11">Copy Style</Button>
-                                            <Button Grid.Column="2" Command="{Binding Properties.PasteFormatCommand}" ToolTip="Apply Copied Style" Margin="2,0,2,0" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF" FontSize="11">Paste</Button>
-                                            <Button Grid.Column="3" Command="{Binding OpenElementPropertiesCommand}" ToolTip="Open Full Element Customization Dialog (Ctrl+G)" Margin="2,0,0,0" Padding="6,2" Background="#007ACC" Foreground="#FFFFFF" FontSize="11">Dialog...</Button>
+                                            <TextBlock Grid.Column="0" Text="{Binding Properties.TargetObjectName}" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <Button Grid.Column="1" Command="{Binding Properties.CopyFormatCommand}" ToolTip="Copy Style (Format Painter)" Margin="4,0,2,0" Padding="6,2" FontSize="11">Copy</Button>
+                                            <Button Grid.Column="2" Command="{Binding Properties.PasteFormatCommand}" ToolTip="Apply Copied Style" Margin="2,0,2,0" Padding="6,2" FontSize="11">Paste</Button>
+                                            <Button Grid.Column="3" Command="{Binding OpenElementPropertiesCommand}" ToolTip="Open Full Element Customization Dialog (Ctrl+G)" Margin="2,0,0,0" Padding="6,2" FontSize="11">Edit…</Button>
                                         </Grid>
                                     </Border>
 
                                     <!-- Search Filter -->
-                                    <Border Grid.Row="1" Background="#1E1E1E" Padding="6,4" BorderBrush="#3E3E42" BorderThickness="0,0,0,1">
-                                        <TextBox Text="{Binding Properties.SearchFilter, UpdateSourceTrigger=PropertyChanged}" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="4,2" FontSize="11" />
+                                    <Border Grid.Row="1" Background="{DynamicResource StudioBase}" Padding="10,8" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0,0,0,1">
+                                        <TextBox AutomationProperties.Name="Filter inspector properties" ToolTip="Filter properties by name" Text="{Binding Properties.SearchFilter, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource StudioRaised}" Foreground="#FFFFFF" BorderBrush="{DynamicResource StudioBorder}" Padding="4,2" FontSize="11" />
                                     </Border>
 
                                     <!-- Properties DataGrid -->
                                     <DataGrid Grid.Row="2" ItemsSource="{Binding Properties.Properties}" AutoGenerateColumns="False"
-                                              CanUserAddRows="False" CanUserDeleteRows="False" Background="#252526" Foreground="#ECECEC"
-                                              RowBackground="#252526" AlternatingRowBackground="#2D2D30" GridLinesVisibility="Horizontal"
-                                              HorizontalGridLinesBrush="#3E3E42" BorderThickness="0">
+                                              CanUserAddRows="False" CanUserDeleteRows="False" Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioText}"
+                                              RowBackground="{DynamicResource StudioPanel}" AlternatingRowBackground="{DynamicResource StudioRaised}" GridLinesVisibility="Horizontal"
+                                              HorizontalGridLinesBrush="{DynamicResource StudioBorder}" BorderThickness="0">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Property" Binding="{Binding DisplayName}" Width="120" IsReadOnly="True" />
+                                            <DataGridTextColumn Header="Property" Binding="{Binding DisplayName}" Width="*" IsReadOnly="True" />
                                             <DataGridTextColumn Header="Value" Binding="{Binding Value, UpdateSourceTrigger=LostFocus}" Width="*" />
-                                            <DataGridTextColumn Header="Group" Binding="{Binding Category}" Width="80" IsReadOnly="True" />
+                                            <DataGridTextColumn Header="Group" Binding="{Binding Category}" Width="65" IsReadOnly="True" />
                                         </DataGrid.Columns>
                                     </DataGrid>
                                 </Grid>
@@ -259,10 +268,10 @@
                     </layout:LayoutPanel>
 
                     <!-- Bottom Panel: Log and Console -->
-                    <layout:LayoutAnchorablePane DockHeight="180">
-                        <layout:LayoutAnchorable Title="Audit &amp; Events Log" ContentId="LogPanel" CanClose="False" CanHide="True">
-                            <Grid Background="#252526">
-                                <ListView ItemsSource="{Binding Log.Entries}" Background="#252526" Foreground="#ECECEC" BorderThickness="0">
+                    <layout:LayoutAnchorablePane DockHeight="135">
+                        <layout:LayoutAnchorable Title="Activity" ContentId="LogPanel" CanClose="False" CanHide="True">
+                            <Grid Background="{DynamicResource StudioPanel}">
+                                <ListView ItemsSource="{Binding Log.Entries}" Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioText}" BorderThickness="0">
                                     <ListView.View>
                                         <GridView>
                                             <GridViewColumn Header="Time (UTC)" DisplayMemberBinding="{Binding Timestamp}" Width="95" />
@@ -274,21 +283,21 @@
                             </Grid>
                         </layout:LayoutAnchorable>
                         <layout:LayoutAnchorable Title="Interactive Console" ContentId="ConsolePanel" CanClose="False" CanHide="True">
-                            <Grid Background="#1E1E1E">
+                            <Grid Background="{DynamicResource StudioBase}">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="*" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
-                                <ListBox Grid.Row="0" ItemsSource="{Binding Console.OutputLines}" Background="#1E1E1E" Foreground="#CCCCCC"
+                                <ListBox Grid.Row="0" ItemsSource="{Binding Console.OutputLines}" Background="{DynamicResource StudioBase}" Foreground="{DynamicResource StudioMuted}"
                                          FontFamily="Consolas, monospace" BorderThickness="0" Margin="4" />
-                                <Grid Grid.Row="1" Background="#2D2D30">
+                                <Grid Grid.Row="1" Background="{DynamicResource StudioRaised}">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text=" > " Foreground="#007ACC" FontWeight="Bold" VerticalAlignment="Center" Margin="4,0" />
+                                    <TextBlock Grid.Column="0" Text=" > " Foreground="{DynamicResource StudioAccent}" FontWeight="Bold" VerticalAlignment="Center" Margin="4,0" />
                                     <TextBox Grid.Column="1" Text="{Binding Console.InputCommand, UpdateSourceTrigger=PropertyChanged}"
-                                             Background="#252526" Foreground="#FFFFFF" FontFamily="Consolas, monospace"
+                                             Background="{DynamicResource StudioPanel}" Foreground="#FFFFFF" FontFamily="Consolas, monospace"
                                              BorderThickness="0" Padding="4" KeyDown="OnConsoleTextBox_KeyDown" />
                                 </Grid>
                             </Grid>
@@ -299,14 +308,14 @@
         </dock:DockingManager>
 
         <!-- 4. Status Bar -->
-        <StatusBar Grid.Row="3" Background="#007ACC" Foreground="#FFFFFF" Padding="4,2">
+        <StatusBar Grid.Row="3" Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioMuted}" Padding="12,5">
             <StatusBarItem>
                 <TextBlock Text="{Binding StatusText}" FontWeight="Normal" />
             </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{Binding StatusCoordinatesText}" FontWeight="Medium" Margin="0,0,16,0" Foreground="#FFFFFF" />
-                    <TextBlock Text="Plotforge v0.1.0 (.NET 10 LTS)" Margin="0,0,8,0" />
+                    <TextBlock Text="PLOTFORGE  /  SCIENTIFIC WORKSPACE" FontSize="10" Foreground="{DynamicResource StudioMuted}" Margin="0,0,8,0" />
                 </StackPanel>
             </StatusBarItem>
         </StatusBar>
@@ -315,8 +324,8 @@
         <Grid Grid.Row="0" Grid.RowSpan="4" Background="#80000000"
               Visibility="{Binding Palette.IsOpen, Converter={StaticResource BoolToVisibilityConverter}}"
               MouseDown="OnPaletteBackdrop_MouseDown">
-            <Border Width="640" MaxHeight="450" VerticalAlignment="Top" Margin="0,60,0,0"
-                    Background="#252526" BorderBrush="#007ACC" BorderThickness="1.5" CornerRadius="6">
+            <Border Width="640" MaxHeight="500" VerticalAlignment="Top" Margin="0,60,0,0"
+                    Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioAccent}" BorderThickness="1" CornerRadius="12">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="25" ShadowDepth="8" Opacity="0.6" Color="#000000" />
                 </Border.Effect>
@@ -328,13 +337,13 @@
                     </Grid.RowDefinitions>
 
                     <!-- Search Input -->
-                    <Border Grid.Row="0" BorderBrush="#3E3E42" BorderThickness="0,0,0,1" Padding="12,10">
+                    <Border Grid.Row="0" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0,0,0,1" Padding="12,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="🔍" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="#888888" />
+                            <TextBlock Grid.Column="0" Text="⌕" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource StudioMuted}" />
                             <TextBox x:Name="PaletteSearchBox" Grid.Column="1"
                                      AutomationProperties.Name="Search commands"
                                      ToolTip="Search by action, tool, or keyword"
@@ -347,7 +356,7 @@
                     <!-- Filtered Actions List -->
                     <ListBox Grid.Row="1" ItemsSource="{Binding Palette.FilteredActions}"
                              SelectedItem="{Binding Palette.SelectedAction, Mode=TwoWay}"
-                             Background="#252526" Foreground="#ECECEC" BorderThickness="0"
+                             Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioText}" BorderThickness="0"
                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              MouseDoubleClick="OnPaletteListBox_MouseDoubleClick">
                         <ListBox.ItemTemplate>
@@ -358,19 +367,19 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Background="#3E3E42" CornerRadius="3" Padding="6,2" Margin="0,0,10,0">
-                                        <TextBlock Text="{Binding Category}" FontSize="11" Foreground="#AAAAAA" />
+                                    <Border Grid.Column="0" Background="{DynamicResource StudioBorder}" CornerRadius="3" Padding="6,2" Margin="0,0,10,0">
+                                        <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{DynamicResource StudioMuted}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="Medium" Foreground="#ECECEC" VerticalAlignment="Center" />
-                                    <Border Grid.Column="2" Background="#1E1E1E" CornerRadius="3" Padding="6,2" Margin="4,0">
-                                        <TextBlock Text="{Binding Shortcut}" FontSize="11" Foreground="#007ACC" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="Medium" Foreground="{DynamicResource StudioText}" VerticalAlignment="Center" />
+                                    <Border Grid.Column="2" Background="{DynamicResource StudioBase}" CornerRadius="3" Padding="6,2" Margin="4,0">
+                                        <TextBlock Text="{Binding Shortcut}" FontSize="11" Foreground="{DynamicResource StudioAccent}" />
                                     </Border>
                                 </Grid>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                     <TextBlock Grid.Row="1" Text="No matching commands. Try a different keyword."
-                               Foreground="#DCDCDC" Margin="16,24" TextWrapping="Wrap"
+                               Foreground="{DynamicResource StudioText}" Margin="16,24" TextWrapping="Wrap"
                                HorizontalAlignment="Center" VerticalAlignment="Center"
                                IsHitTestVisible="False">
                         <TextBlock.Style>
@@ -386,8 +395,8 @@
                     </TextBlock>
 
                     <!-- Footer hint -->
-                    <Border Grid.Row="2" Background="#2D2D30" Padding="8,4" BorderBrush="#3E3E42" BorderThickness="0,1,0,0">
-                        <TextBlock Text="Use ↑ ↓ to navigate, Enter to run, Esc to dismiss" FontSize="11" Foreground="#888888" HorizontalAlignment="Right" />
+                    <Border Grid.Row="2" Background="{DynamicResource StudioRaised}" Padding="8,4" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0,1,0,0">
+                        <TextBlock Text="Use ↑ ↓ to navigate, Enter to run, Esc to dismiss" FontSize="11" Foreground="{DynamicResource StudioMuted}" HorizontalAlignment="Right" />
                     </Border>
                 </Grid>
             </Border>

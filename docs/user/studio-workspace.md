@@ -12,3 +12,4 @@ the File, Edit, and View menus with their existing shortcuts.
 the worksheet. **Figure canvas** provides plotting tools. **Inspector** edits selected
 objects; use its filter to find properties. **Activity** and **Interactive Console**
 remain dockable below the workspace. Existing saved panel positions are preserved.
+Opening a sample selects its Figure canvas. Click Data workspace to inspect its source data.
