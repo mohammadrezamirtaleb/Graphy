@@ -137,6 +137,9 @@
                             <layout:LayoutDocument Title="Active Worksheet" ContentId="Doc_ActiveWorksheet" CanClose="False">
                                 <controls:WorksheetControl x:Name="SheetViewportControl" Worksheet="{Binding ActiveWorksheet}" />
                             </layout:LayoutDocument>
+                            <layout:LayoutDocument Title="Active Graph" ContentId="Doc_ActiveGraph" CanClose="False">
+                                <controls:PlotView x:Name="GraphPlotView" Scene="{Binding ActiveGraphScene}" />
+                            </layout:LayoutDocument>
                         </layout:LayoutDocumentPane>
 
                         <!-- Right Panel: Properties / Inspector -->

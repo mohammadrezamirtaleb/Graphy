@@ -9,10 +9,19 @@ using Pf.Core;
 using Pf.Core.Diagnostics;
 using Pf.Data;
 using Pf.IO;
+using Pf.Plot;
+using Pf.Render;
 using WpfCommand = System.Windows.Input.ICommand;
 using PfCommandManager = Pf.Core.CommandManager;
 
 namespace Pf.App.ViewModels;
+
+public enum PlotKind
+{
+    Line,
+    Scatter,
+    Bar
+}
 
 public class DocumentViewModel : INotifyPropertyChanged
 {
@@ -92,6 +101,27 @@ public class MainViewModel : INotifyPropertyChanged
             }
         }
     }
+
+    private GraphModel? _activeGraph;
+
+    public GraphModel? ActiveGraph
+    {
+        get => _activeGraph;
+        set
+        {
+            if (_activeGraph != value)
+            {
+                _activeGraph = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(ActiveGraphScene));
+                OnPropertyChanged(nameof(HasActiveGraph));
+            }
+        }
+    }
+
+    public bool HasActiveGraph => _activeGraph != null;
+
+    public Scene? ActiveGraphScene => _activeGraph?.BuildScene(800, 600);
 
     public ObservableCollection<DocumentViewModel> Documents { get; } = [];
     public ObservableCollection<string> RecentFiles { get; } = [];
@@ -490,9 +520,9 @@ public class MainViewModel : INotifyPropertyChanged
         Registry.Register(new PaletteAction("edit.redo", "Redo", "Edit", Redo, "Ctrl+Y", ["repeat", "step forward"], () => Commands.CanRedo));
         Registry.Register(new PaletteAction("view.reset_layout", "Reset Window Layout", "View", ResetLayout, "", ["docking", "panels", "restore"]));
         Registry.Register(new PaletteAction("view.toggle_theme", "Toggle Light/Dark Theme", "View", ToggleTheme, "", ["dark", "light", "color"]));
-        Registry.Register(new PaletteAction("plot.line", "New 2D Line Plot", "Plot", () => Log.AddInfo("Command Palette triggered: 2D Line Plot"), "", ["graph", "curve", "series"]));
-        Registry.Register(new PaletteAction("plot.scatter", "New 2D Scatter Plot", "Plot", () => Log.AddInfo("Command Palette triggered: 2D Scatter Plot"), "", ["points", "xy", "markers"]));
-        Registry.Register(new PaletteAction("plot.bar", "New Column / Bar Chart", "Plot", () => Log.AddInfo("Command Palette triggered: Column / Bar Chart"), "", ["histogram", "bars"]));
+        Registry.Register(new PaletteAction("plot.line", "New 2D Line Plot", "Plot", () => CreatePlotFromActiveWorksheet(PlotKind.Line), "", ["graph", "curve", "series"]));
+        Registry.Register(new PaletteAction("plot.scatter", "New 2D Scatter Plot", "Plot", () => CreatePlotFromActiveWorksheet(PlotKind.Scatter), "", ["points", "xy", "markers"]));
+        Registry.Register(new PaletteAction("plot.bar", "New Column / Bar Chart", "Plot", () => CreatePlotFromActiveWorksheet(PlotKind.Bar), "", ["histogram", "bars"]));
         Registry.Register(new PaletteAction("analysis.linear_fit", "Linear Fit (y = A + B*x)", "Analysis", () => Log.AddInfo("Command Palette triggered: Linear Fit"), "", ["regression", "trendline"]));
         Registry.Register(new PaletteAction("analysis.nonlinear_fit", "Nonlinear Curve Fit (Auto-Fit Assistant)", "Analysis", () => Log.AddInfo("Command Palette triggered: Nonlinear Fit"), "", ["nlfit", "peak", "gaussian"]));
         Registry.Register(new PaletteAction("analysis.stats", "Descriptive Statistics", "Analysis", () => Log.AddInfo("Command Palette triggered: Descriptive Statistics"), "", ["mean", "stddev", "median"]));
@@ -501,6 +531,73 @@ public class MainViewModel : INotifyPropertyChanged
             var res = Audit.Verify();
             Log.AddInfo(res.IsValid ? $"Audit integrity check passed ({Audit.Count} entries verified)." : $"Audit check failed: {res.Message}");
         }, "", ["cryptography", "hash", "tamper"]));
+    }
+
+    public void CreatePlotFromActiveWorksheet(PlotKind plotKind)
+    {
+        if (ActiveWorksheet == null)
+        {
+            Log.AddWarning("Cannot create plot: no active worksheet available.");
+            return;
+        }
+
+        IColumn? xCol = null;
+        IColumn? yCol = null;
+
+        for (int i = 0; i < ActiveWorksheet.ColumnCount; i++)
+        {
+            var col = ActiveWorksheet.Columns[i];
+            if (col.Designation == ColumnDesignation.X && xCol == null)
+            {
+                xCol = col;
+            }
+            else if (col.Designation == ColumnDesignation.Y && yCol == null)
+            {
+                yCol = col;
+            }
+        }
+
+        if (yCol == null && ActiveWorksheet.ColumnCount > 0)
+        {
+            if (ActiveWorksheet.ColumnCount >= 2)
+            {
+                xCol ??= ActiveWorksheet.Columns[0];
+                yCol = ActiveWorksheet.Columns[1];
+            }
+            else
+            {
+                yCol = ActiveWorksheet.Columns[0];
+            }
+        }
+
+        if (yCol == null)
+        {
+            Log.AddWarning("Cannot create plot: worksheet contains no valid data columns.");
+            return;
+        }
+
+        string graphName = $"Graph{_currentProject.RootFolder.Items.Count + 1}";
+        string titleX = !string.IsNullOrEmpty(xCol?.LongName) ? xCol.LongName : (xCol?.Name ?? "Index");
+        string titleY = !string.IsNullOrEmpty(yCol.LongName) ? yCol.LongName : yCol.Name;
+        var graph = new GraphModel(graphName)
+        {
+            Title = $"{titleY} vs {titleX}"
+        };
+
+        string seriesName = !string.IsNullOrEmpty(yCol.LongName) ? yCol.LongName : yCol.Name;
+        IPlotSeries series = plotKind switch
+        {
+            PlotKind.Scatter => new ScatterSeries { XColumn = xCol, YColumn = yCol, Name = seriesName },
+            PlotKind.Bar => new BarSeries { XColumn = xCol, YColumn = yCol, Name = seriesName },
+            _ => new LineSeries { XColumn = xCol, YColumn = yCol, Name = seriesName }
+        };
+
+        graph.AddSeries(series);
+        graph.AutoFitBounds();
+        _currentProject.RootFolder.AddItem(graph);
+
+        ActiveGraph = graph;
+        Log.AddInfo($"Created {plotKind} plot '{graph.Name}' from worksheet '{ActiveWorksheet.Name}'.");
     }
 
     private static Worksheet? FindFirstWorksheet(Folder folder)

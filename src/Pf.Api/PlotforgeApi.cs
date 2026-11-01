@@ -1,7 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using Pf.Core;
 using Pf.Data;
 using Pf.IO;
+using Pf.Plot;
+using Pf.Render;
+using SkiaSharp;
 
 namespace Pf.Api;
 
@@ -233,6 +239,83 @@ public sealed class PlotforgeSession
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         return ExcelImporter.GetSheetNames(filePath);
+    }
+
+    public GraphModel CreateGraph(string name, string? title = null, string? folderPath = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        var graph = new GraphModel(name)
+        {
+            Title = title ?? name
+        };
+        var folder = string.IsNullOrWhiteSpace(folderPath)
+            ? Project.RootFolder
+            : Project.FindOrCreatePath(folderPath);
+        folder.AddItem(graph);
+        Audit.Append(Environment.UserName, "CreateGraph", $"Created graph '{name}' with title '{graph.Title}'", $"{graph.Id}");
+        return graph;
+    }
+
+    public LineSeries AddLinePlot(GraphModel graph, IColumn yCol, IColumn? xCol = null, string? name = null, SKColor? color = null)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(yCol);
+
+        var series = new LineSeries
+        {
+            Name = name ?? (!string.IsNullOrEmpty(yCol.LongName) ? yCol.LongName : yCol.Name),
+            XColumn = xCol,
+            YColumn = yCol,
+            Color = color ?? SKColors.SteelBlue
+        };
+        graph.AddSeries(series);
+        graph.AutoFitBounds();
+        Audit.Append(Environment.UserName, "AddLinePlot", $"Added line plot '{series.Name}' to graph '{graph.Name}'", $"{series.XColumn?.Id}:{series.YColumn?.Id}");
+        return series;
+    }
+
+    public ScatterSeries AddScatterPlot(GraphModel graph, IColumn yCol, IColumn? xCol = null, string? name = null, MarkerShape shape = MarkerShape.Circle, SKColor? color = null)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(yCol);
+
+        var series = new ScatterSeries
+        {
+            Name = name ?? (!string.IsNullOrEmpty(yCol.LongName) ? yCol.LongName : yCol.Name),
+            XColumn = xCol,
+            YColumn = yCol,
+            Shape = shape,
+            FillColor = color ?? SKColors.SteelBlue
+        };
+        graph.AddSeries(series);
+        graph.AutoFitBounds();
+        Audit.Append(Environment.UserName, "AddScatterPlot", $"Added scatter plot '{series.Name}' to graph '{graph.Name}'", $"{series.XColumn?.Id}:{series.YColumn?.Id}");
+        return series;
+    }
+
+    public BarSeries AddBarPlot(GraphModel graph, IColumn yCol, IColumn? xCol = null, string? name = null, BarOrientation orientation = BarOrientation.Vertical)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(yCol);
+
+        var series = new BarSeries
+        {
+            Name = name ?? (!string.IsNullOrEmpty(yCol.LongName) ? yCol.LongName : yCol.Name),
+            XColumn = xCol,
+            YColumn = yCol,
+            Orientation = orientation
+        };
+        graph.AddSeries(series);
+        graph.AutoFitBounds();
+        Audit.Append(Environment.UserName, "AddBarPlot", $"Added bar plot '{series.Name}' to graph '{graph.Name}'", $"{series.XColumn?.Id}:{series.YColumn?.Id}");
+        return series;
+    }
+
+    public static byte[] RenderGraphToPng(GraphModel graph, float width, float height, float scale = 1f)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var scene = graph.BuildScene(width, height);
+        return SkiaRenderer.RenderToPng(scene, scale);
     }
 
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();

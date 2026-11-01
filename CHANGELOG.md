@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-08 Graph window: title, auto axis titles, legend, grid, tight layout**:
+  - `src/Pf.Plot`: Built `Legend` model supporting flexible placement (`TopRight`, `TopLeft`, `BottomRight`, `BottomLeft`, `OutsideRight`), configurable background/border styling, symbol and line preview samples, and dynamic entry binding to active plot series.
+  - `src/Pf.Plot`: Implemented `TightLayout` engine computing exact margin bounds for plot title, top/bottom/left/right axis labels and tick text, and legend bounding boxes to prevent visual clipping.
+  - `src/Pf.Plot`: Implemented `GraphModel : ProjectObject` integrating Cartesian layers, auto bounds fitting with padding, grid line generation, auto axis titles extracted from column names/units metadata, series clipping, and complete scene graph compilation.
+  - `src/Pf.Api`: Added session methods `CreateGraph`, `AddLinePlot`, `AddScatterPlot`, `AddBarPlot`, and `RenderGraphToPng` with full audit tracking.
+  - `src/Pf.App`: Integrated `PlotView` into `CentralDocumentPane` in `MainWindow.xaml` and registered action palette commands `plot.line`, `plot.scatter`, `plot.bar` to plot active worksheet columns.
+  - `tests/Unit/Pf.UnitTests/GraphModelTests.cs`: Unit tests verifying tight layout margins, auto axis titles, legend scene generation, grid scene generation, and API parity.
 - [x] **P2-07 Plot types live-linked to columns**:
   - `src/Pf.Data`: Enhanced `IColumn` and `ColumnBase` with `event EventHandler? DataChanged` and `NotifyDataChanged()`, notifying downstream consumers when column data is modified, resized, or re-evaluated.
   - `src/Pf.Plot`: Built `IPlotSeries` and `PlotSeriesBase` supporting automated subscription and live-linking to source worksheet columns (`XColumn`, `YColumn`).

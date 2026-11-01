@@ -10,6 +10,8 @@
     <ProjectReference Include="..\Pf.Core\Pf.Core.csproj" />
     <ProjectReference Include="..\Pf.Data\Pf.Data.csproj" />
     <ProjectReference Include="..\Pf.IO\Pf.IO.csproj" />
+    <ProjectReference Include="..\Pf.Plot\Pf.Plot.csproj" />
+    <ProjectReference Include="..\Pf.Render\Pf.Render.csproj" />
   </ItemGroup>
 
 </Project>
