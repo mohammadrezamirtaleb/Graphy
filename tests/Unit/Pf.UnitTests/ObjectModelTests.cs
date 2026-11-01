@@ -83,9 +83,9 @@ public class ObjectModelTests
         };
         native[500] = 42.0;
 
-        long memBefore = GC.GetTotalMemory(true);
+        long memBefore = GC.GetAllocatedBytesForCurrentThread();
         var mirror = new MirrorColumn<double>("MirrorView", native);
-        long memAfter = GC.GetTotalMemory(false);
+        long memAfter = GC.GetAllocatedBytesForCurrentThread();
 
         // Mirror should not allocate duplicate 8 MB buffer
         Assert.True(memAfter - memBefore < 50_000, "Mirror creation allocated more than 50KB!");

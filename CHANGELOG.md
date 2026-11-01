@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P1-08 Plugin abstractions + loader skeleton.**
+- `src/Pf.Plugins.Abstractions`: Extensible plugin contracts (`IPlugin`, `IFitFunctionPlugin`, `IImporterPlugin`, `IExporterPlugin`, `IPlotTypePlugin`, `IAnalysisToolPlugin`, `IPluginHostContext`).
+- `src/Pf.Core`: Isolated dynamic plugin loader (`PluginLoadContext` with `isCollectible: true`, `PluginManager`, `PluginHostContext`) supporting discovery, dependency isolation, and clean unloading.
+- `tests/Unit/Pf.UnitTests/PluginSystemTests.cs`: Unit tests verifying plugin initialization, evaluation, derivative calculation, host logging, service registration, and context unloading.
 - [x] **P1-07 Culture hardening:** analyzer rules, locale test harness (de-DE, fr-FR, tr-TR, ja-JP, fa-IR).
 - `tests/Locale/Pf.LocaleTests`: Comprehensive cross-culture test harness validating invariant numeric string formatting, SHA-256 state hashing, cryptographic audit log chain verification, and project serialization/deserialization across `de-DE`, `fr-FR`, `tr-TR`, `ja-JP`, and `fa-IR`.
 - `src/Pf.Data`: Hardened `NativeColumn<T>`, `FormulaColumn<T>`, and `MemoryMappedColumn<T>` with `string.Create(CultureInfo.InvariantCulture, ...)` to ensure culture-safe formatting across all UI and system environments.
