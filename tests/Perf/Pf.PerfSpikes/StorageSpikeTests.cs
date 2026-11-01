@@ -17,7 +17,7 @@ public class StorageSpikeTests
 
         var sourceCol = new NativeColumn<double>("Source", sourceBuffer);
 
-        long memBefore = GC.GetTotalMemory(true);
+        long memBefore = GC.GetAllocatedBytesForCurrentThread();
 
         // Create 10 mirror columns pointing to the same source
         var mirrors = new MirrorColumn<double>[10];
@@ -26,7 +26,7 @@ public class StorageSpikeTests
             mirrors[i] = new MirrorColumn<double>($"Mirror_{i}", sourceCol);
         }
 
-        long memAfter = GC.GetTotalMemory(false);
+        long memAfter = GC.GetAllocatedBytesForCurrentThread();
         long allocatedBytes = memAfter - memBefore;
 
         // Allocating 10 views should take negligible memory (< 10 KB), NOT 10 x 8 MB = 80 MB!

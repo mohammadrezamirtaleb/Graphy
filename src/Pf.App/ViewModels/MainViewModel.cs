@@ -86,6 +86,7 @@ public class MainViewModel : INotifyPropertyChanged
     public PfCommandManager Commands { get; } = new();
     public AuditLog Audit { get; } = new();
     public ActionRegistry Registry { get; } = new();
+    public FormatPainter FormatPainter { get; } = new();
 
     public ProjectExplorerViewModel Explorer { get; } = new();
     public PropertiesViewModel Properties { get; } = new();
@@ -121,6 +122,7 @@ public class MainViewModel : INotifyPropertyChanged
                 if (_activeGraph != null)
                 {
                     ActiveGraphInteraction = new GraphInteractionController(_activeGraph, Commands);
+                    Properties.InspectObject(_activeGraph);
                 }
                 else
                 {
@@ -248,6 +250,7 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand LoadSpectroscopySampleCommand { get; }
     public WpfCommand LoadSensorKineticsSampleCommand { get; }
     public WpfCommand LoadDoseResponseSampleCommand { get; }
+    public WpfCommand OpenElementPropertiesCommand { get; }
 
     public event EventHandler? RequestResetLayout;
 
@@ -265,6 +268,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         _currentProject = CreateDefaultProject();
         Explorer.LoadProject(_currentProject);
+        Properties.SetContext(Commands, FormatPainter);
 
         var firstSheet = FindFirstWorksheet(_currentProject.RootFolder);
         if (firstSheet != null)
@@ -306,6 +310,7 @@ public class MainViewModel : INotifyPropertyChanged
         LoadSpectroscopySampleCommand = new RelayCommand(() => LoadSampleProject(SampleProjectType.Spectroscopy));
         LoadSensorKineticsSampleCommand = new RelayCommand(() => LoadSampleProject(SampleProjectType.SensorKinetics));
         LoadDoseResponseSampleCommand = new RelayCommand(() => LoadSampleProject(SampleProjectType.DoseResponse));
+        OpenElementPropertiesCommand = new RelayCommand(OpenElementProperties, () => ActiveGraph != null);
 
         CheckForRecoveries();
         Log.AddInfo("Plotforge shell initialized.");
@@ -402,6 +407,22 @@ public class MainViewModel : INotifyPropertyChanged
         if (result == true && dialog.SelectedSample.HasValue)
         {
             LoadSampleProject(dialog.SelectedSample.Value);
+        }
+    }
+
+    public void OpenElementProperties()
+    {
+        if (ActiveGraph == null) return;
+        var dialog = new Views.ElementPropertiesDialog(ActiveGraph, Commands, FormatPainter);
+        if (Application.Current?.MainWindow != null)
+        {
+            dialog.Owner = Application.Current.MainWindow;
+        }
+
+        if (dialog.ShowDialog() == true)
+        {
+            OnPropertyChanged(nameof(ActiveGraphScene));
+            Properties.InspectObject(ActiveGraph);
         }
     }
 
@@ -724,6 +745,7 @@ public class MainViewModel : INotifyPropertyChanged
         Registry.Register(new PaletteAction("plot.setup", "Plot Setup & Smart Plot...", "Plot", OpenPlotSetup, "Ctrl+Shift+P", ["wizard", "roles", "smart plot"]));
         Registry.Register(new PaletteAction("plot.copy_clipboard", "Copy Graph to Clipboard (EMF/SVG/PNG)", "Plot", CopyActiveGraphToClipboard, "Ctrl+Shift+C", ["copy", "clipboard", "vector", "word", "powerpoint"], () => ActiveGraph != null));
         Registry.Register(new PaletteAction("plot.export", "Export Graph Figure (PNG/SVG/PDF)...", "Plot", ExportActiveGraph, "Ctrl+E", ["export", "save", "pdf", "svg", "png", "dpi"], () => ActiveGraph != null));
+        Registry.Register(new PaletteAction("plot.inspect", "Graph Customization & Element Dialog...", "Plot", OpenElementProperties, "Ctrl+G", ["format", "inspector", "dialog", "style", "painter"], () => ActiveGraph != null));
         Registry.Register(new PaletteAction("analysis.linear_fit", "Linear Fit (y = A + B*x)", "Analysis", () => Log.AddInfo("Command Palette triggered: Linear Fit"), "", ["regression", "trendline"]));
         Registry.Register(new PaletteAction("analysis.nonlinear_fit", "Nonlinear Curve Fit (Auto-Fit Assistant)", "Analysis", () => Log.AddInfo("Command Palette triggered: Nonlinear Fit"), "", ["nlfit", "peak", "gaussian"]));
         Registry.Register(new PaletteAction("analysis.stats", "Descriptive Statistics", "Analysis", () => Log.AddInfo("Command Palette triggered: Descriptive Statistics"), "", ["mean", "stddev", "median"]));

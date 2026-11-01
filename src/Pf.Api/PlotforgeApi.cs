@@ -475,6 +475,31 @@ public sealed class PlotforgeSession
         return sample;
     }
 
+    public FormatPainter FormatPainter { get; } = new();
+
+    public void CopyFormat(object source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        FormatPainter.CopyFormat(source);
+        Audit.Append(Environment.UserName, "CopyFormat", $"FormatPainter.CopyFormat({source.GetType().Name});", "");
+    }
+
+    public void ApplyFormat(object target)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        var cmd = FormatPainter.CreateApplyCommand(target);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "ApplyFormat", cmd.ToScript(), "");
+    }
+
+    public void SetObjectProperty(object target, string propertyName, object? newValue)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        var cmd = new SetObjectPropertyCommand(target, propertyName, newValue);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetObjectProperty", cmd.ToScript(), "");
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()

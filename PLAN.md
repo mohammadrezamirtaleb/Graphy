@@ -241,7 +241,7 @@ Goal: kill the biggest risks before committing.
 **Exit (alpha) PASSED:** recorded usability script in `Phase2ExitGateTests.cs` verifies end-to-end user journey: importing messy CSV with European comma formatting and header comments, auto-detecting columns and units, smart plotting, cell editing with live update in < 100 ms, exporting vector PDF and SVG in < 2 s, with complete audit logging and Repeat Last Action.
 
 ### PHASE 3: Publication-Grade Customization (8-12 weeks)
-- [ ] **P3-01 Schema-driven Graph Inspector + dialogs** for every element; searchable; format painter.
+- [x] **P3-01 Schema-driven Graph Inspector + dialogs** for every element; searchable; format painter.
 - [ ] **P3-02 Multi-layer graphs:** dual axes, linked axes (same/offset/formula), insets.
 - [ ] **P3-03 Multi-panel layout tool:** grids, stacked shared-X, merged cells, auto-lettering (a)(b)(c).
 - [ ] **P3-04 Advanced axes:** breaks, custom tick labels, rotated, opposite, offset, formula-linked secondary axes, smart date ticks.

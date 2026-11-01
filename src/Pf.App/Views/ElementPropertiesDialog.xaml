@@ -1,0 +1,133 @@
+<Window x:Class="Pf.App.Views.ElementPropertiesDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Graph &amp; Element Customization" Height="580" Width="720"
+        WindowStartupLocation="CenterOwner"
+        Background="#1E1E1E" Foreground="#FFFFFF">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Margin="0,0,0,12" Padding="0,0,0,10" BorderBrush="#333333" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Graph &amp; Plot Inspector" FontSize="18" FontWeight="SemiBold" Foreground="#FFFFFF" />
+                    <TextBlock Text="Publication-grade styling, formatting, and element configuration." FontSize="12" Foreground="#AAAAAA" Margin="0,2,0,0" />
+                </StackPanel>
+                <Button Grid.Column="1" Click="OnCopyStyle_Click" ToolTip="Copy Style (Format Painter)" Margin="0,0,6,0" Padding="8,4" Background="#2D2D30" BorderBrush="#3E3E42" Foreground="#FFFFFF">Copy Style</Button>
+                <Button Grid.Column="2" Click="OnPasteStyle_Click" ToolTip="Apply Copied Style" Padding="8,4" Background="#2D2D30" BorderBrush="#3E3E42" Foreground="#FFFFFF">Paste Style</Button>
+            </Grid>
+        </Border>
+
+        <!-- Tabs -->
+        <TabControl Grid.Row="1" Background="#252526" BorderBrush="#3E3E42">
+            <!-- 1. Graph / Canvas -->
+            <TabItem Header="Graph &amp; Title">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Graph Title:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBox x:Name="TitleTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Title Font Size (pt):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                                <TextBox x:Name="TitleFontSizeTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Title Color (Hex):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                                <TextBox x:Name="TitleColorTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Canvas Background Color (Hex):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBox x:Name="BackgroundColorTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Plot Area Border Width:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBox x:Name="BorderWidthTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+
+                        <CheckBox x:Name="AutoAxisTitlesCheckBox" Content="Auto-populate axis titles from column names &amp; units" Foreground="#CCCCCC" Margin="0,4,0,0" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 2. Axes & Grids -->
+            <TabItem Header="Axes &amp; Grids">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Bottom Axis Title:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBox x:Name="BottomAxisTitleTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Left Axis Title:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBox x:Name="LeftAxisTitleTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Grid Lines:" FontWeight="SemiBold" Foreground="#007ACC" Margin="0,8,0,8" />
+                        <CheckBox x:Name="ShowMajorGridCheckBox" Content="Show Major Grid Lines" Foreground="#CCCCCC" Margin="0,0,0,6" />
+                        <CheckBox x:Name="ShowMinorGridCheckBox" Content="Show Minor Grid Lines" Foreground="#CCCCCC" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Tick Direction:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <ComboBox x:Name="TickDirectionComboBox" Background="#2D2D30" Foreground="#FFFFFF" Padding="6,4" Margin="0,0,0,12" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 3. Series Styling -->
+            <TabItem Header="Series Styling">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Select Series:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <ComboBox x:Name="SeriesComboBox" SelectionChanged="OnSeriesSelectionChanged" Background="#2D2D30" Foreground="#FFFFFF" Padding="6,4" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Curve / Line Color (Hex):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBox x:Name="SeriesColorTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Stroke Width (pt):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBox x:Name="SeriesStrokeWidthTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Symbol Size (for scatter &amp; symbol plots):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBox x:Name="SymbolSizeTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- 4. Legend -->
+            <TabItem Header="Legend">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
+                    <StackPanel>
+                        <CheckBox x:Name="LegendVisibleCheckBox" Content="Display Legend" Foreground="#CCCCCC" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Legend Placement:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <ComboBox x:Name="LegendPlacementComboBox" Background="#2D2D30" Foreground="#FFFFFF" Padding="6,4" Margin="0,0,0,12" />
+
+                        <TextBlock Text="Font Size (pt):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBox x:Name="LegendFontSizeTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- Footer -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Apply" Click="OnApply_Click" Margin="0,0,8,0" Padding="14,6" Background="#2D2D30" BorderBrush="#3E3E42" Foreground="#FFFFFF" />
+            <Button Content="OK" Click="OnOk_Click" Margin="0,0,8,0" Padding="18,6" Background="#007ACC" Foreground="#FFFFFF" FontWeight="SemiBold" BorderThickness="0" />
+            <Button Content="Cancel" Click="OnCancel_Click" Padding="14,6" Background="#2D2D30" BorderBrush="#3E3E42" Foreground="#FFFFFF" />
+        </StackPanel>
+    </Grid>
+</Window>

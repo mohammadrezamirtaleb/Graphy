@@ -23,6 +23,7 @@
         <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding RedoCommand}" />
         <KeyBinding Key="Back" Modifiers="Ctrl" Command="{Binding RepeatLastActionCommand}" />
         <KeyBinding Key="F1" Command="{Binding OpenTourCommand}" />
+        <KeyBinding Key="G" Modifiers="Ctrl" Command="{Binding OpenElementPropertiesCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
@@ -88,6 +89,8 @@
                 <MenuItem Header="_Reset Window Layout" Command="{Binding ResetLayoutCommand}" />
             </MenuItem>
             <MenuItem Header="_Plot">
+                <MenuItem Header="_Graph Customization &amp; Inspector..." Command="{Binding OpenElementPropertiesCommand}" InputGestureText="Ctrl+G" />
+                <Separator Background="#3E3E42" />
                 <MenuItem Header="_Plot Setup &amp; Smart Plot..." Command="{Binding OpenPlotSetupCommand}" InputGestureText="Ctrl+Shift+P" />
                 <Separator Background="#3E3E42" />
                 <MenuItem Header="_Copy Graph to Clipboard" Command="{Binding CopyGraphCommand}" InputGestureText="Ctrl+Shift+C" />
@@ -196,18 +199,39 @@
                                 <Grid Background="#252526">
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
-                                    <Border Grid.Row="0" Background="#2D2D30" Padding="8,4" BorderBrush="#3E3E42" BorderThickness="0,0,0,1">
-                                        <TextBlock Text="{Binding Properties.TargetObjectName}" FontWeight="SemiBold" Foreground="#007ACC" />
+                                    
+                                    <!-- Header & Format Painter Bar -->
+                                    <Border Grid.Row="0" Background="#2D2D30" Padding="8,6" BorderBrush="#3E3E42" BorderThickness="0,0,0,1">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Properties.TargetObjectName}" FontWeight="SemiBold" Foreground="#007ACC" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <Button Grid.Column="1" Command="{Binding Properties.CopyFormatCommand}" ToolTip="Copy Style (Format Painter)" Margin="4,0,2,0" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF" FontSize="11">Copy Style</Button>
+                                            <Button Grid.Column="2" Command="{Binding Properties.PasteFormatCommand}" ToolTip="Apply Copied Style" Margin="2,0,2,0" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF" FontSize="11">Paste</Button>
+                                            <Button Grid.Column="3" Command="{Binding OpenElementPropertiesCommand}" ToolTip="Open Full Element Customization Dialog (Ctrl+G)" Margin="2,0,0,0" Padding="6,2" Background="#007ACC" Foreground="#FFFFFF" FontSize="11">Dialog...</Button>
+                                        </Grid>
                                     </Border>
-                                    <DataGrid Grid.Row="1" ItemsSource="{Binding Properties.Properties}" AutoGenerateColumns="False"
+
+                                    <!-- Search Filter -->
+                                    <Border Grid.Row="1" Background="#1E1E1E" Padding="6,4" BorderBrush="#3E3E42" BorderThickness="0,0,0,1">
+                                        <TextBox Text="{Binding Properties.SearchFilter, UpdateSourceTrigger=PropertyChanged}" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="4,2" FontSize="11" />
+                                    </Border>
+
+                                    <!-- Properties DataGrid -->
+                                    <DataGrid Grid.Row="2" ItemsSource="{Binding Properties.Properties}" AutoGenerateColumns="False"
                                               CanUserAddRows="False" CanUserDeleteRows="False" Background="#252526" Foreground="#ECECEC"
                                               RowBackground="#252526" AlternatingRowBackground="#2D2D30" GridLinesVisibility="Horizontal"
                                               HorizontalGridLinesBrush="#3E3E42" BorderThickness="0">
                                         <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Property" Binding="{Binding Name}" Width="110" IsReadOnly="True" />
-                                            <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*" />
+                                            <DataGridTextColumn Header="Property" Binding="{Binding DisplayName}" Width="120" IsReadOnly="True" />
+                                            <DataGridTextColumn Header="Value" Binding="{Binding Value, UpdateSourceTrigger=LostFocus}" Width="*" />
                                             <DataGridTextColumn Header="Group" Binding="{Binding Category}" Width="80" IsReadOnly="True" />
                                         </DataGrid.Columns>
                                     </DataGrid>

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P3-01 Schema-driven Graph Inspector, element dialogs, and Format Painter**:
+  - `src/Pf.Plot`: Created `SetObjectPropertyCommand : IRepeatableCommand` providing typed property modification with merge consolidation (drag/typing), complete undo/redo restoration, and Repeat Last Action duplication across elements.
+  - `src/Pf.Plot`: Built `FormatPainter` and `ApplyFormatCommand` capturing visual style snapshots across series, axes, legends, and canvases to copy and paste styling across any plot element with undo/redo.
+  - `src/Pf.App`: Re-engineered `PropertiesViewModel` into a searchable Graph Inspector featuring live text search filtering, element type inspection (`GraphModel`, `Axis`, `IPlotSeries`, `Legend`, `Worksheet`, `ColumnBase`), direct two-way editing, and toolbar style copy/paste.
+  - `src/Pf.App`: Built `ElementPropertiesDialog` modal customization window for deep element formatting with tabbed inspection, live input validation, and format painter integration.
+  - `src/Pf.Api`: Added session methods `PlotforgeSession.SetObjectProperty`, `PlotforgeSession.CopyFormat`, and `PlotforgeSession.ApplyFormat` with cryptographic audit tracking.
+  - `src/Pf.App`: Registered `plot.inspect` in Action Registry and shortcut `Ctrl+G` in main window.
+  - `tests/Unit/Pf.UnitTests/GraphInspectorTests.cs`: 7 unit tests verifying property mutation, undo/redo, merge consolidation, format painter transfer between series and axes, Repeat Last Action replication, and API parity audit log verification.
 - [x] **P2-13 Built-in sample projects, first-run tour, and Phase 2 Usability Exit Gate**:
   - `src/Pf.Api`: Implemented `SampleProjects` library generating realistic scientific datasets and preconfigured graphs:
     - Spectroscopy: UV-Vis dual Gaussian absorption peaks (520 nm and 610 nm) with linear baseline and detector noise.
