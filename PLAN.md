@@ -213,7 +213,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P1-02 Object model** incl. Native/Formula/**Mirror** columns, masks, designations, user-parameter rows, naming rules. *Acceptance:* unit + property tests; mirror edits propagate with zero data copy (allocation test).
 - [x] **P1-03 Property schema framework + source generator.** *Acceptance:* 20 schemas round-trip JSON; invalid values rejected with messages.
 - [x] **P1-04 Command/undo system + ToScript().** *Acceptance:* state-hash property tests for every command; generated scripts reproduce state on a fresh project.
-- [ ] **P1-05 Audit log** (hash-chained) + `pf audit verify`.
+- [x] **P1-05 Audit log** (hash-chained) + `pf audit verify`.
 - [ ] **P1-06 Project format v1:** save/load, atomic writes, migrations framework, folder mode, spec at `docs/dev/file-format.md`. *Acceptance:* truncated/corrupt/zip-slip/zip-bomb files fail gracefully.
 - [ ] **P1-07 Culture hardening:** analyzer rules, locale test harness (de-DE, fr-FR, tr-TR, ja-JP, fa-IR). *Acceptance:* entire unit suite passes in all locales.
 - [ ] **P1-08 Plugin abstractions + loader skeleton.**

@@ -28,6 +28,7 @@
     <ProjectReference Include="..\..\..\src\Pf.Render\Pf.Render.csproj" />
     <ProjectReference Include="..\..\..\src\Pf.IO\Pf.IO.csproj" />
     <ProjectReference Include="..\..\..\src\Pf.Api\Pf.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Pf.Cli\Pf.Cli.csproj" />
   </ItemGroup>
 
 </Project>

@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `src/Pf.Core`: Typed property schema system (`PropertyDefinition`, `ObjectSchema`, `ValidationResult`, `AffectsKind`) powering inspection, validation, reset-to-defaults, copy/paste formats, and JSON serialization (P1-03).
 - `src/Pf.Core`: Command and Undo/Redo architecture (`ICommand`, `CommandManager`, `MacroCommand`) supporting merging, macro grouping, script generation (`ToScript`), and undo/redo execution (P1-04).
 - `src/Pf.Data`: Core data commands (`SetCellValueCommand<T>`, `SetColumnMaskCommand`, `AddColumnCommand`, `SetColumnFormulaCommand`) and `StateHasher` SHA-256 state hashing (P1-04).
+- `src/Pf.Core`: Cryptographically hash-chained append-only audit log (`AuditLog`, `AuditEntry`, `AuditVerificationResult`) verifying data state provenance and detecting tampering (P1-05).
+- `src/Pf.Cli`: Implemented `pf audit verify <file.json>` CLI command validating cryptographic audit integrity with standard status and return codes (P1-05).
+- `tests/Unit/Pf.UnitTests/AuditLogTests.cs`: Unit tests verifying hash-chain verification, tamper detection, entry deletion detection, and CLI command execution.
 - `tests/Unit/Pf.UnitTests/CommandSystemTests.cs`: State-hash property tests and unit tests verifying Do->Undo exact state-hash restoration, command merging, and macro execution.
 - `tests/Unit/Pf.UnitTests/PropertySchemaTests.cs`: Unit tests verifying 20 plot, font, and axis schema definitions round-trip JSON and reject invalid values with descriptive messages.
 - `tests/Unit/Pf.UnitTests/ObjectModelTests.cs`: Unit & FsCheck property tests verifying project hierarchy, naming rules, row masking, and zero-allocation mirror column propagation.
