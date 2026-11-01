@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P3-03 Multi-panel layout tool: grids, stacked shared-X, merged cells, and auto-lettering**:
+  - `src/Pf.Plot`: Built `MultiPanelLayout` and `MultiPanelGridConfig` providing publication grid panel arrangement with configurable outer margins, horizontal/vertical gaps, merged asymmetric cells (`PanelCellDefinition`), and stacked shared-X layout with linked bottom axes and hidden upper tick marks.
+  - `src/Pf.Plot`: Implemented publication auto-lettering (`(a)`, `(b)`, `(A)`, `(B)`, `A`, `B`) supporting multiple lettering styles, font customization, inside/outside placement, and automatic layer synchronization.
+  - `src/Pf.Plot`: Created `ArrangeMultiPanelCommand` and `SetAutoLetteringCommand` implementing `IRepeatableCommand` with undo/redo and Repeat Last Action.
+  - `src/Pf.Api`: Added session methods `ArrangeMultiPanel`, `ArrangeStackedSharedX`, and `SetAutoLettering` with full cryptographic audit logging.
+  - `src/Pf.App`: Built `MultiPanelDialog` with live input validation, row/column geometry, spacing, shared-X toggle, and auto-lettering presets. Wired `Ctrl+Shift+M`, Graph menu, toolbar button, and Command Palette (`plot.multipanel`).
+  - `tests/Unit/Pf.UnitTests/MultiPanelLayoutTests.cs`: Added 6 unit tests covering 2x2 grid non-overlapping bounds, formatting styles, stacked shared-X axis linking and tick hiding, asymmetric merged cells, command undo/redo/repeat, and API parity audit log verification.
 - [x] **P3-02 Multi-layer graphs: dual axes, linked axes, and insets**:
   - `src/Pf.Plot`: Built `GraphLayer` encapsulating independent bottom, left, top, and right axes, plot series collections, legend, normalized bounds, and coordinate transform rendering.
   - `src/Pf.Plot`: Implemented `AxisLinkage` supporting `Identical`, `Offset`, and `Formula` modes (e.g. Celsius to Kelvin, wavelength to photon energy) with automatic synchronization on viewport zoom, pan, and rescale.

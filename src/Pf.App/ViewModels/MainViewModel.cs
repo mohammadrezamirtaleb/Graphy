@@ -251,6 +251,7 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand LoadSensorKineticsSampleCommand { get; }
     public WpfCommand LoadDoseResponseSampleCommand { get; }
     public WpfCommand OpenElementPropertiesCommand { get; }
+    public WpfCommand OpenMultiPanelLayoutCommand { get; }
 
     public event EventHandler? RequestResetLayout;
 
@@ -311,6 +312,7 @@ public class MainViewModel : INotifyPropertyChanged
         LoadSensorKineticsSampleCommand = new RelayCommand(() => LoadSampleProject(SampleProjectType.SensorKinetics));
         LoadDoseResponseSampleCommand = new RelayCommand(() => LoadSampleProject(SampleProjectType.DoseResponse));
         OpenElementPropertiesCommand = new RelayCommand(OpenElementProperties, () => ActiveGraph != null);
+        OpenMultiPanelLayoutCommand = new RelayCommand(OpenMultiPanelLayout, () => ActiveGraph != null);
 
         CheckForRecoveries();
         Log.AddInfo("Plotforge shell initialized.");
@@ -421,6 +423,23 @@ public class MainViewModel : INotifyPropertyChanged
 
         if (dialog.ShowDialog() == true)
         {
+            OnPropertyChanged(nameof(ActiveGraphScene));
+            Properties.InspectObject(ActiveGraph);
+        }
+    }
+
+    public void OpenMultiPanelLayout()
+    {
+        if (ActiveGraph == null) return;
+        var dialog = new Views.MultiPanelDialog(ActiveGraph, Commands);
+        if (Application.Current?.MainWindow != null)
+        {
+            dialog.Owner = Application.Current.MainWindow;
+        }
+
+        if (dialog.ShowDialog() == true)
+        {
+            ActiveGraph.Touch();
             OnPropertyChanged(nameof(ActiveGraphScene));
             Properties.InspectObject(ActiveGraph);
         }
@@ -746,6 +765,7 @@ public class MainViewModel : INotifyPropertyChanged
         Registry.Register(new PaletteAction("plot.copy_clipboard", "Copy Graph to Clipboard (EMF/SVG/PNG)", "Plot", CopyActiveGraphToClipboard, "Ctrl+Shift+C", ["copy", "clipboard", "vector", "word", "powerpoint"], () => ActiveGraph != null));
         Registry.Register(new PaletteAction("plot.export", "Export Graph Figure (PNG/SVG/PDF)...", "Plot", ExportActiveGraph, "Ctrl+E", ["export", "save", "pdf", "svg", "png", "dpi"], () => ActiveGraph != null));
         Registry.Register(new PaletteAction("plot.inspect", "Graph Customization & Element Dialog...", "Plot", OpenElementProperties, "Ctrl+G", ["format", "inspector", "dialog", "style", "painter"], () => ActiveGraph != null));
+        Registry.Register(new PaletteAction("plot.multipanel", "Arrange Multi-Panel Figure Layout...", "Plot", OpenMultiPanelLayout, "Ctrl+Shift+M", ["grid", "panel", "lettering", "stacked", "shared x"], () => ActiveGraph != null));
         Registry.Register(new PaletteAction("analysis.linear_fit", "Linear Fit (y = A + B*x)", "Analysis", () => Log.AddInfo("Command Palette triggered: Linear Fit"), "", ["regression", "trendline"]));
         Registry.Register(new PaletteAction("analysis.nonlinear_fit", "Nonlinear Curve Fit (Auto-Fit Assistant)", "Analysis", () => Log.AddInfo("Command Palette triggered: Nonlinear Fit"), "", ["nlfit", "peak", "gaussian"]));
         Registry.Register(new PaletteAction("analysis.stats", "Descriptive Statistics", "Analysis", () => Log.AddInfo("Command Palette triggered: Descriptive Statistics"), "", ["mean", "stddev", "median"]));

@@ -90,6 +90,7 @@
             </MenuItem>
             <MenuItem Header="_Plot">
                 <MenuItem Header="_Graph Customization &amp; Inspector..." Command="{Binding OpenElementPropertiesCommand}" InputGestureText="Ctrl+G" />
+                <MenuItem Header="_Arrange Multi-Panel Figure..." Command="{Binding OpenMultiPanelLayoutCommand}" InputGestureText="Ctrl+Shift+M" />
                 <Separator Background="#3E3E42" />
                 <MenuItem Header="_Plot Setup &amp; Smart Plot..." Command="{Binding OpenPlotSetupCommand}" InputGestureText="Ctrl+Shift+P" />
                 <Separator Background="#3E3E42" />
@@ -184,6 +185,8 @@
                                             <Separator Background="#555555" Margin="4,2" />
                                             <Button Command="{Binding CopyGraphCommand}" ToolTip="Copy Graph to Clipboard as Vector EMF/SVG &amp; PNG (Ctrl+Shift+C)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Copy Graph" />
                                             <Button Command="{Binding ExportGraphCommand}" ToolTip="Export Graph Figure to File (PNG/SVG/PDF) (Ctrl+E)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Export..." />
+                                            <Separator Background="#555555" Margin="4,2" />
+                                            <Button Command="{Binding OpenMultiPanelLayoutCommand}" ToolTip="Arrange Multi-Panel Figure Layout (Ctrl+Shift+M)" Padding="8,3" Margin="2,0" Background="#3E3E42" Foreground="#FFFFFF" BorderThickness="0" Content="Multi-Panel..." />
                                         </StackPanel>
                                     </Border>
                                     <controls:PlotView Grid.Row="1" x:Name="GraphPlotView"

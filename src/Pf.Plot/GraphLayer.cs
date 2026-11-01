@@ -18,6 +18,14 @@ public enum AxisLinkMode
     Formula
 }
 
+public enum PanelLabelPlacement
+{
+    InsideTopLeft,
+    OutsideTopLeft,
+    InsideTopRight,
+    Custom
+}
+
 public class AxisLinkage
 {
     public Axis MasterAxis { get; set; }
@@ -88,6 +96,14 @@ public class GraphLayer
     public SKColor? BackgroundColor { get; set; }
     public SKColor? BorderColor { get; set; }
     public float BorderWidth { get; set; } = 1f;
+
+    public string? PanelLabel { get; set; }
+    public PanelLabelPlacement PanelLabelPlacement { get; set; } = PanelLabelPlacement.InsideTopLeft;
+    public float PanelLabelFontSize { get; set; } = 14f;
+    public string PanelLabelFontFamily { get; set; } = "Arial";
+    public bool PanelLabelBold { get; set; } = true;
+    public SKColor PanelLabelColor { get; set; } = SKColors.Black;
+    public SKPoint PanelLabelOffset { get; set; } = new SKPoint(10f, 20f);
 
     public CoordinateTransform? LastTransform { get; internal set; }
     public SKRect LastDataArea { get; internal set; }

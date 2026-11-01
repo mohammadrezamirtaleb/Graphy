@@ -1,0 +1,111 @@
+<Window x:Class="Pf.App.Views.MultiPanelDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Multi-Panel Layout Tool"
+        Width="460" Height="480"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F9F9FB">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <TextBlock Text="Arrange Multi-Panel Figure" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
+            <TextBlock Text="Configure multi-panel grids, stacked shared-X panels, and publication auto-lettering." FontSize="12" Foreground="#64748B" Margin="0,4,0,0"/>
+        </StackPanel>
+
+        <!-- Settings Groups -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- Grid Dimensions -->
+                <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Grid Dimensions" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,10"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Rows:" FontSize="12" Foreground="#475569" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtRows" Text="2" Height="28" VerticalContentAlignment="Center" Padding="4,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Columns:" FontSize="12" Foreground="#475569" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtCols" Text="2" Height="28" VerticalContentAlignment="Center" Padding="4,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <CheckBox x:Name="ChkSharedX" Content="Stacked panels with shared X-axis (single column)" Margin="0,10,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Spacing & Gaps -->
+                <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="Gaps &amp; Margins (%)" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,10"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Horizontal Gap (%):" FontSize="12" Foreground="#475569" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtHGap" Text="6" Height="28" VerticalContentAlignment="Center" Padding="4,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Vertical Gap (%):" FontSize="12" Foreground="#475569" Margin="0,0,0,4"/>
+                                <TextBox x:Name="TxtVGap" Text="6" Height="28" VerticalContentAlignment="Center" Padding="4,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Lettering -->
+                <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Auto-Lettering (Nature / Science / IEEE)" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,10"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Format:" FontSize="12" Foreground="#475569" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="CmbLettering" Height="28" SelectedIndex="1">
+                                    <ComboBoxItem Content="None"/>
+                                    <ComboBoxItem Content="(a), (b), (c)..."/>
+                                    <ComboBoxItem Content="(A), (B), (C)..."/>
+                                    <ComboBoxItem Content="A, B, C..."/>
+                                    <ComboBoxItem Content="a, b, c..."/>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Placement:" FontSize="12" Foreground="#475569" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="CmbPlacement" Height="28" SelectedIndex="0">
+                                    <ComboBoxItem Content="Inside Top-Left"/>
+                                    <ComboBoxItem Content="Outside Top-Left"/>
+                                    <ComboBoxItem Content="Inside Top-Right"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Actions -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Apply" Width="85" Height="30" Margin="0,0,8,0" Click="OnApplyClick"/>
+            <Button Content="OK" Width="85" Height="30" Margin="0,0,8,0" Background="#2563EB" Foreground="White" Click="OnOkClick"/>
+            <Button Content="Cancel" Width="85" Height="30" Click="OnCancelClick"/>
+        </StackPanel>
+    </Grid>
+</Window>

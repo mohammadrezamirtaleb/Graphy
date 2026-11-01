@@ -314,6 +314,28 @@ public class GraphModel : ProjectObject
             {
                 scene.Root.AddChild(layer.Legend.GenerateSceneNode([.. layer.Series], layerDataArea));
             }
+
+            // Panel Label (e.g. "(a)", "(b)", "A")
+            if (!string.IsNullOrEmpty(layer.PanelLabel))
+            {
+                SKPoint labelPos = layer.PanelLabelPlacement switch
+                {
+                    PanelLabelPlacement.InsideTopLeft => new SKPoint(layerDataArea.Left + layer.PanelLabelOffset.X, layerDataArea.Top + layer.PanelLabelOffset.Y),
+                    PanelLabelPlacement.OutsideTopLeft => new SKPoint(layerDataArea.Left - layer.PanelLabelOffset.X, layerDataArea.Top - layer.PanelLabelOffset.Y),
+                    PanelLabelPlacement.InsideTopRight => new SKPoint(layerDataArea.Right - layer.PanelLabelOffset.X, layerDataArea.Top + layer.PanelLabelOffset.Y),
+                    _ => new SKPoint(layerDataArea.Left + layer.PanelLabelOffset.X, layerDataArea.Top + layer.PanelLabelOffset.Y)
+                };
+
+                scene.Root.AddChild(new TextNode
+                {
+                    Text = layer.PanelLabel,
+                    Position = labelPos,
+                    FontFamily = layer.PanelLabelFontFamily,
+                    TextSize = layer.PanelLabelFontSize,
+                    Color = layer.PanelLabelColor,
+                    Alignment = layer.PanelLabelPlacement == PanelLabelPlacement.InsideTopRight ? SKTextAlign.Right : SKTextAlign.Left
+                });
+            }
         }
 
         // 4. Title

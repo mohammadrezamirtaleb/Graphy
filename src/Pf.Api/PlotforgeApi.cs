@@ -593,6 +593,39 @@ public sealed class PlotforgeSession
         Audit.Append(Environment.UserName, "LinkAxes", cmd.ToScript(), "");
     }
 
+    public void ArrangeMultiPanel(GraphModel graph, MultiPanelGridConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentNullException.ThrowIfNull(config);
+        var cmd = new ArrangeMultiPanelCommand(graph, config);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "ArrangeMultiPanel", cmd.ToScript(), "");
+    }
+
+    public void ArrangeStackedSharedX(GraphModel graph, PanelLetteringFormat lettering = PanelLetteringFormat.LowerParens, float verticalGap = 0.02f)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var config = new MultiPanelGridConfig
+        {
+            Rows = Math.Max(1, graph.Layers.Count),
+            Columns = 1,
+            VerticalGap = verticalGap,
+            HorizontalGap = 0f,
+            StackedSharedX = true,
+            LetteringFormat = lettering,
+            LabelPlacement = PanelLabelPlacement.InsideTopLeft
+        };
+        ArrangeMultiPanel(graph, config);
+    }
+
+    public void SetAutoLettering(GraphModel graph, PanelLetteringFormat format = PanelLetteringFormat.LowerParens, PanelLabelPlacement placement = PanelLabelPlacement.InsideTopLeft)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        var cmd = new SetAutoLetteringCommand(graph, format, placement);
+        Commands.Execute(cmd);
+        Audit.Append(Environment.UserName, "SetAutoLettering", cmd.ToScript(), "");
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()
