@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using Pf.Core;
 
 namespace Pf.Data;
 
@@ -15,46 +17,110 @@ public enum ColumnDesignation
     Disregard
 }
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Naming", "CA1720:Identifiers should not contain type names", Justification = "ColumnDataType explicitly represents data types.")]
+public enum ColumnDataType
+{
+    Numeric,
+    Integer,
+    Text,
+    DateTime,
+    Boolean,
+    Category
+}
+
+public sealed class ColumnMask
+{
+    private BitArray _bits = new(0);
+
+    public int MaskedCount
+    {
+        get
+        {
+            int count = 0;
+            for (int i = 0; i < _bits.Count; i++)
+            {
+                if (_bits[i]) count++;
+            }
+            return count;
+        }
+    }
+
+    public bool IsMasked(int row)
+    {
+        if (row < 0 || row >= _bits.Count) return false;
+        return _bits[row];
+    }
+
+    public void SetMasked(int row, bool masked)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(row);
+        if (row >= _bits.Count)
+        {
+            _bits.Length = row + 1;
+        }
+        _bits[row] = masked;
+    }
+
+    public void Clear()
+    {
+        _bits.SetAll(false);
+    }
+}
+
 public interface IColumn
 {
+    Guid Id { get; }
     string Name { get; set; }
     string LongName { get; set; }
     string Units { get; set; }
     string Comments { get; set; }
     ColumnDesignation Designation { get; set; }
-    Type DataType { get; }
+    ColumnDataType DataType { get; }
     int RowCount { get; }
+    ColumnMask Mask { get; }
+    Dictionary<string, string> UserParameters { get; }
     string GetFormattedValue(int row);
 }
 
-/// <summary>
-/// Contiguous typed columnar data storage optimized for zero-copy operations and zero GC overhead.
-/// </summary>
-public class NativeColumn<T> : IColumn where T : struct
+public abstract class ColumnBase : ProjectObject, IColumn
+{
+    public string Units { get; set; } = string.Empty;
+    public ColumnDesignation Designation { get; set; } = ColumnDesignation.Y;
+    public abstract ColumnDataType DataType { get; }
+    public abstract int RowCount { get; }
+    public ColumnMask Mask { get; } = new();
+    public Dictionary<string, string> UserParameters { get; } = new(StringComparer.Ordinal);
+
+    protected ColumnBase(string name) : base(name) { }
+
+    public abstract string GetFormattedValue(int row);
+}
+
+public class NativeColumn<T> : ColumnBase where T : struct
 {
     private T[] _data;
     private int _count;
 
-    public string Name { get; set; } = string.Empty;
-    public string LongName { get; set; } = string.Empty;
-    public string Units { get; set; } = string.Empty;
-    public string Comments { get; set; } = string.Empty;
-    public ColumnDesignation Designation { get; set; } = ColumnDesignation.Y;
-
-    public Type DataType => typeof(T);
-    public int RowCount => _count;
-
-    public NativeColumn(string name, int initialCapacity = 0)
+    public override ColumnDataType DataType => typeof(T) switch
     {
-        Name = name;
+        _ when typeof(T) == typeof(double) => ColumnDataType.Numeric,
+        _ when typeof(T) == typeof(long) => ColumnDataType.Integer,
+        _ when typeof(T) == typeof(bool) => ColumnDataType.Boolean,
+        _ when typeof(T) == typeof(DateTime) => ColumnDataType.DateTime,
+        _ => ColumnDataType.Numeric
+    };
+
+    public override int RowCount => _count;
+
+    public NativeColumn(string name, int initialCapacity = 0) : base(name)
+    {
         _data = initialCapacity > 0 ? new T[initialCapacity] : [];
         _count = initialCapacity;
     }
 
-    public NativeColumn(string name, T[] buffer)
+    public NativeColumn(string name, T[] buffer) : base(name)
     {
         ArgumentNullException.ThrowIfNull(buffer);
-        Name = name;
         _data = buffer;
         _count = buffer.Length;
     }
@@ -65,10 +131,14 @@ public class NativeColumn<T> : IColumn where T : struct
     public T this[int index]
     {
         get => _data[index];
-        set => _data[index] = value;
+        set
+        {
+            _data[index] = value;
+            Touch();
+        }
     }
 
-    public string GetFormattedValue(int row)
+    public override string GetFormattedValue(int row)
     {
         if ((uint)row >= (uint)_count) return string.Empty;
         return _data[row].ToString() ?? string.Empty;

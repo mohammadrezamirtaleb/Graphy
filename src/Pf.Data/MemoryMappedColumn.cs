@@ -9,7 +9,7 @@ namespace Pf.Data;
 /// High-performance memory-mapped columnar storage for massive datasets.
 /// Pages are faulted in on-demand by the OS, enabling sub-second opens of gigabyte-scale files.
 /// </summary>
-public sealed class MemoryMappedColumn<T> : IColumn, IDisposable where T : unmanaged
+public sealed class MemoryMappedColumn<T> : ColumnBase, IDisposable where T : unmanaged
 {
     private readonly FileStream _fileStream;
     private readonly MemoryMappedFile _mmf;
@@ -18,21 +18,20 @@ public sealed class MemoryMappedColumn<T> : IColumn, IDisposable where T : unman
     private readonly int _rowCount;
     private bool _disposed;
 
-    public string Name { get; set; }
-    public string LongName { get; set; } = string.Empty;
-    public string Units { get; set; } = string.Empty;
-    public string Comments { get; set; } = string.Empty;
-    public ColumnDesignation Designation { get; set; } = ColumnDesignation.Y;
-
-    public Type DataType => typeof(T);
-    public int RowCount => _rowCount;
-
-    public unsafe MemoryMappedColumn(string name, string filePath, int rowCount)
+    public override ColumnDataType DataType => typeof(T) switch
     {
-        ArgumentNullException.ThrowIfNull(name);
+        _ when typeof(T) == typeof(double) => ColumnDataType.Numeric,
+        _ when typeof(T) == typeof(long) => ColumnDataType.Integer,
+        _ when typeof(T) == typeof(bool) => ColumnDataType.Boolean,
+        _ => ColumnDataType.Numeric
+    };
+
+    public override int RowCount => _rowCount;
+
+    public unsafe MemoryMappedColumn(string name, string filePath, int rowCount) : base(name)
+    {
         ArgumentNullException.ThrowIfNull(filePath);
 
-        Name = name;
         _rowCount = rowCount;
 
         long byteLength = (long)rowCount * sizeof(T);
@@ -71,7 +70,7 @@ public sealed class MemoryMappedColumn<T> : IColumn, IDisposable where T : unman
         return new ReadOnlySpan<T>(_pointer, _rowCount);
     }
 
-    public string GetFormattedValue(int row)
+    public override string GetFormattedValue(int row)
     {
         return this[row].ToString() ?? string.Empty;
     }

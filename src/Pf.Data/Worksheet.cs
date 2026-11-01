@@ -1,0 +1,92 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pf.Core;
+
+namespace Pf.Data;
+
+public class Worksheet : ProjectObject
+{
+    private readonly List<ColumnBase> _columns = [];
+
+    public IReadOnlyList<ColumnBase> Columns => _columns;
+
+    public int ColumnCount => _columns.Count;
+
+    public int RowCount => _columns.Count > 0 ? _columns.Max(c => c.RowCount) : 0;
+
+    public Worksheet(string name) : base(name) { }
+
+    public void AddColumn(ColumnBase column)
+    {
+        ArgumentNullException.ThrowIfNull(column);
+        if (_columns.Any(c => string.Equals(c.Name, column.Name, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new InvalidOperationException($"A column named '{column.Name}' already exists in worksheet '{Name}'.");
+        }
+
+        column.SetParent(this);
+        _columns.Add(column);
+        Touch();
+    }
+
+    public ColumnBase? FindColumn(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        return _columns.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public ColumnBase this[int index] => _columns[index];
+
+    public ColumnBase this[string name] => FindColumn(name)
+        ?? throw new KeyNotFoundException($"Column '{name}' was not found in worksheet '{Name}'.");
+
+    public bool RemoveColumn(ColumnBase column)
+    {
+        ArgumentNullException.ThrowIfNull(column);
+        bool removed = _columns.Remove(column);
+        if (removed)
+        {
+            column.SetParent(null);
+            Touch();
+        }
+        return removed;
+    }
+}
+
+public class Workbook : ProjectObject
+{
+    private readonly List<Worksheet> _sheets = [];
+
+    public IReadOnlyList<Worksheet> Sheets => _sheets;
+
+    public Workbook(string name) : base(name)
+    {
+        // Add a default sheet
+        AddSheet(new Worksheet("Sheet1"));
+    }
+
+    public void AddSheet(Worksheet sheet)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        if (_sheets.Any(s => string.Equals(s.Name, sheet.Name, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new InvalidOperationException($"A sheet named '{sheet.Name}' already exists in workbook '{Name}'.");
+        }
+
+        sheet.SetParent(this);
+        _sheets.Add(sheet);
+        Touch();
+    }
+
+    public Worksheet? FindSheet(string name)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        return _sheets.FirstOrDefault(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public Worksheet this[int index] => _sheets[index];
+
+    public Worksheet this[string name] => FindSheet(name)
+        ?? throw new KeyNotFoundException($"Sheet '{name}' was not found in workbook '{Name}'.");
+}

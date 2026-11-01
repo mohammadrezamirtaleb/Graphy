@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `src/Pf.Data`: `IColumn`, `NativeColumn<T>`, `MirrorColumn<T>` zero-copy views, `MemoryMappedColumn<T>` lazy memory-mapped storage, and `VirtualGridViewport`.
 - `tests/Perf/Pf.PerfSpikes/StorageSpikeTests.cs`: Benchmarks verifying MirrorColumn zero-allocation and 1GB file lazy open in <10ms.
 - `src/Pf.Core`: Event bus (`EventBus`), reactive dependency graph (`DependencyGraph`), cycle detection with path reporting, topological evaluation engine, and background scheduler (`DependencyScheduler`) with coalescing and clean cancellation (P1-01).
+- `src/Pf.Core`: Hierarchical project object model (`Project`, `Folder`, `ProjectObject`) with GUID identity, parent hierarchy, and naming validation rules (P1-02).
+- `src/Pf.Data`: `Workbook`, `Worksheet`, `ColumnBase`, `NativeColumn<T>`, `FormulaColumn<T>`, `MirrorColumn<T>`, `ColumnMask` bit-level row exclusion, and `UserParameters` metadata rows (P1-02).
+- `tests/Unit/Pf.UnitTests/ObjectModelTests.cs`: Unit & FsCheck property tests verifying project hierarchy, naming rules, row masking, and zero-allocation mirror column propagation.
 - `tests/Unit/Pf.UnitTests/DependencyGraphTests.cs`: Unit & FsCheck property tests verifying random DAG topological order, cycle detection, and cancellation guarantees.
 - `tests/Perf/Pf.PerfSpikes/GridPerformanceSpikeTests.cs`: Benchmarks verifying 5M x 20 doubles memory (<0.8 GB vs 1.5 GB budget) and 60+ FPS scrolling with zero Gen-2 GCs.
 - `src/Pf.Render`: Scene graph, node hierarchy (`GroupNode`, `LineNode`, `RectNode`, `TextNode`, `MarkerNode`), `M4Decimator` for 1M-10M point datasets, and `SkiaRenderer` multi-target exports (PNG, PDF, SVG).
