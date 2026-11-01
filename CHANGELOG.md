@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Example-driven, editable Smart Formula text rules with Unicode-safe parsing, live source links, cycle detection, and undoable replacement.
 - Project schema 2 with automatic schema 1 migration, typed/formula/mirror column restoration, stable sheet IDs, versions, and recipe metadata.
 - Normal/exponential maximum-likelihood fits and an explicitly asymptotic Jarque–Bera normality test.
 - Structured analysis report objects and escaped invariant Markdown/HTML formatting.

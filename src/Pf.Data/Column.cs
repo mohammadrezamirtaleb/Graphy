@@ -193,6 +193,14 @@ public class TextColumn : ColumnBase
         _count = buffer.Length;
     }
 
+    /// <summary>Replaces text values with an owned copy and emits one change notification.</summary>
+    public void ReplaceValues(ReadOnlySpan<string> values)
+    {
+        _data = values.ToArray();
+        _count = values.Length;
+        NotifyDataChanged();
+    }
+
     public string this[int index]
     {
         get => index < _count ? _data[index] ?? string.Empty : string.Empty;
