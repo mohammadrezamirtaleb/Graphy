@@ -38,7 +38,7 @@ public static class StateHasher
     }
 }
 
-public class SetCellValueCommand<T> : ICommand where T : struct, IEquatable<T>
+public class SetCellValueCommand<T> : IRepeatableCommand where T : struct, IEquatable<T>
 {
     private readonly NativeColumn<T> _column;
     private readonly int _row;
@@ -78,6 +78,23 @@ public class SetCellValueCommand<T> : ICommand where T : struct, IEquatable<T>
         return false;
     }
 
+    public ICommand? CreateRepeatCommand(object? currentTarget)
+    {
+        if (currentTarget is ValueTuple<NativeColumn<T>, int> cell)
+        {
+            return new SetCellValueCommand<T>(cell.Item1, cell.Item2, _newValue);
+        }
+        if (currentTarget is NativeColumn<T> singleCol)
+        {
+            return new SetCellValueCommand<T>(singleCol, _row, _newValue);
+        }
+        if (currentTarget == null)
+        {
+            return new SetCellValueCommand<T>(_column, _row, _newValue);
+        }
+        return null;
+    }
+
     public string ToScript()
     {
         string valStr = Convert.ToString(_newValue, CultureInfo.InvariantCulture) ?? "0";
@@ -85,7 +102,7 @@ public class SetCellValueCommand<T> : ICommand where T : struct, IEquatable<T>
     }
 }
 
-public class SetColumnMaskCommand : ICommand
+public class SetColumnMaskCommand : IRepeatableCommand
 {
     private readonly ColumnBase _column;
     private readonly int _row;
@@ -117,10 +134,27 @@ public class SetColumnMaskCommand : ICommand
 
     public bool TryMerge(ICommand nextCommand) => false;
 
+    public ICommand? CreateRepeatCommand(object? currentTarget)
+    {
+        if (currentTarget is ValueTuple<ColumnBase, int> targetCell)
+        {
+            return new SetColumnMaskCommand(targetCell.Item1, targetCell.Item2, _newMask);
+        }
+        if (currentTarget is ColumnBase targetCol)
+        {
+            return new SetColumnMaskCommand(targetCol, _row, _newMask);
+        }
+        if (currentTarget == null)
+        {
+            return new SetColumnMaskCommand(_column, _row, _newMask);
+        }
+        return null;
+    }
+
     public string ToScript() => $"col(\"{_column.Name}\").Mask.SetMasked({_row}, {(_newMask ? "true" : "false")});";
 }
 
-public class AddColumnCommand(Worksheet sheet, ColumnBase column) : ICommand
+public class AddColumnCommand(Worksheet sheet, ColumnBase column) : IRepeatableCommand
 {
     private readonly Worksheet _sheet = sheet ?? throw new ArgumentNullException(nameof(sheet));
     private readonly ColumnBase _column = column ?? throw new ArgumentNullException(nameof(column));
@@ -139,10 +173,17 @@ public class AddColumnCommand(Worksheet sheet, ColumnBase column) : ICommand
 
     public bool TryMerge(ICommand nextCommand) => false;
 
+    public ICommand? CreateRepeatCommand(object? currentTarget)
+    {
+        var targetSheet = currentTarget as Worksheet ?? _sheet;
+        string name = $"Col_{targetSheet.ColumnCount + 1}";
+        return new AddColumnCommand(targetSheet, new NativeColumn<double>(name, targetSheet.RowCount));
+    }
+
     public string ToScript() => $"sheet(\"{_sheet.Name}\").AddColumn(new NativeColumn<double>(\"{_column.Name}\", {_column.RowCount}));";
 }
 
-public class SetColumnFormulaCommand(FormulaColumn<double> column, string newFormula) : ICommand
+public class SetColumnFormulaCommand(FormulaColumn<double> column, string newFormula) : IRepeatableCommand
 {
     private readonly FormulaColumn<double> _column = column ?? throw new ArgumentNullException(nameof(column));
     private readonly string _oldFormula = column.Formula;
@@ -163,6 +204,12 @@ public class SetColumnFormulaCommand(FormulaColumn<double> column, string newFor
     }
 
     public bool TryMerge(ICommand nextCommand) => false;
+
+    public ICommand? CreateRepeatCommand(object? currentTarget)
+    {
+        var targetCol = currentTarget as FormulaColumn<double> ?? _column;
+        return new SetColumnFormulaCommand(targetCol, _newFormula);
+    }
 
     public string ToScript() => $"col(\"{_column.Name}\").Formula = \"{_newFormula.Replace("\"", "\\\"", StringComparison.Ordinal)}\";";
 }

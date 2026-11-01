@@ -49,7 +49,7 @@ public class CursorCoordinatesChangedEventArgs(double x, double y) : EventArgs
     public double Y { get; } = y;
 }
 
-public class ZoomAxesRangeCommand : ICommand
+public class ZoomAxesRangeCommand : IRepeatableCommand
 {
     private readonly GraphModel _graph;
     private readonly double _oldMinX, _oldMaxX, _oldMinY, _oldMaxY;
@@ -94,6 +94,16 @@ public class ZoomAxesRangeCommand : ICommand
     public bool TryMerge(ICommand nextCommand)
     {
         return false;
+    }
+
+    public ICommand? CreateRepeatCommand(object? currentTarget)
+    {
+        var targetGraph = currentTarget as GraphModel ?? _graph;
+        return new ZoomAxesRangeCommand(
+            targetGraph,
+            targetGraph.BottomAxis.Scale.Min, targetGraph.BottomAxis.Scale.Max,
+            targetGraph.LeftAxis.Scale.Min, targetGraph.LeftAxis.Scale.Max,
+            _newMinX, _newMaxX, _newMinY, _newMaxY);
     }
 
     public string ToScript()

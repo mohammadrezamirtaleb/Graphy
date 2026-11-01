@@ -83,4 +83,30 @@ public sealed class WorksheetSelection
         }
         return false;
     }
+
+    public IEnumerable<int> GetSelectedColumns()
+    {
+        var cols = new HashSet<int>();
+        foreach (var range in _ranges)
+        {
+            for (int c = range.MinColumn; c <= range.MaxColumn; c++)
+            {
+                cols.Add(c);
+            }
+        }
+        return cols;
+    }
+
+    public IEnumerable<int> GetSelectedRows()
+    {
+        var rows = new HashSet<int>();
+        foreach (var range in _ranges)
+        {
+            for (int r = range.MinRow; r <= range.MaxRow; r++)
+            {
+                rows.Add(r);
+            }
+        }
+        return rows;
+    }
 }

@@ -21,6 +21,7 @@
         <KeyBinding Key="S" Modifiers="Ctrl" Command="{Binding SaveProjectCommand}" />
         <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding UndoCommand}" />
         <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding RedoCommand}" />
+        <KeyBinding Key="Back" Modifiers="Ctrl" Command="{Binding RepeatLastActionCommand}" />
     </Window.InputBindings>
 
     <Window.Resources>
@@ -75,6 +76,8 @@
             <MenuItem Header="_Edit">
                 <MenuItem Header="_Undo" Command="{Binding UndoCommand}" InputGestureText="Ctrl+Z" />
                 <MenuItem Header="_Redo" Command="{Binding RedoCommand}" InputGestureText="Ctrl+Y" />
+                <Separator Background="#3E3E42" />
+                <MenuItem Header="Repeat _Last Action" Command="{Binding RepeatLastActionCommand}" InputGestureText="Ctrl+Backspace" />
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="Command _Palette..." Command="{Binding OpenPaletteCommand}" InputGestureText="Ctrl+K" />
@@ -104,6 +107,7 @@
                 <Separator Background="#555555" Margin="4,0" />
                 <Button Command="{Binding UndoCommand}" ToolTip="Undo (Ctrl+Z)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Undo</Button>
                 <Button Command="{Binding RedoCommand}" ToolTip="Redo (Ctrl+Y)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Redo</Button>
+                <Button Command="{Binding RepeatLastActionCommand}" ToolTip="Repeat Last Action (Ctrl+Backspace)" Margin="2" Padding="6,2" Background="#3E3E42" Foreground="#FFFFFF">Repeat</Button>
                 <Separator Background="#555555" Margin="4,0" />
                 <Button Command="{Binding OpenPaletteCommand}" ToolTip="Command Palette (Ctrl+K)" Margin="2" Padding="6,2" Background="#007ACC" Foreground="#FFFFFF">Palette (Ctrl+K)</Button>
                 <Separator Background="#555555" Margin="4,0" />

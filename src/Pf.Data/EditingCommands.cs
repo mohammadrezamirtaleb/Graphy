@@ -9,7 +9,7 @@ namespace Pf.Data;
 /// <summary>
 /// Undoable command to change a column's designation (X, Y, Z, Error, Label, Disregard).
 /// </summary>
-public sealed class SetColumnDesignationCommand(ColumnBase column, ColumnDesignation newDesignation) : ICommand
+public sealed class SetColumnDesignationCommand(ColumnBase column, ColumnDesignation newDesignation) : IRepeatableCommand
 {
     private readonly ColumnBase _column = column ?? throw new ArgumentNullException(nameof(column));
     private readonly ColumnDesignation _oldDesignation = column?.Designation ?? ColumnDesignation.Y;
@@ -31,13 +31,35 @@ public sealed class SetColumnDesignationCommand(ColumnBase column, ColumnDesigna
 
     public bool TryMerge(ICommand nextCommand) => false;
 
+    public ICommand? CreateRepeatCommand(object? currentTarget)
+    {
+        if (currentTarget is ColumnBase col)
+        {
+            return new SetColumnDesignationCommand(col, _newDesignation);
+        }
+        if (currentTarget is IEnumerable<ColumnBase> cols)
+        {
+            var macro = new MacroCommand($"Set designations to {_newDesignation}");
+            foreach (var c in cols)
+            {
+                macro.Add(new SetColumnDesignationCommand(c, _newDesignation));
+            }
+            return macro.Count > 0 ? macro : null;
+        }
+        if (currentTarget == null)
+        {
+            return new SetColumnDesignationCommand(_column, _newDesignation);
+        }
+        return null;
+    }
+
     public string ToScript() => $"col(\"{_column.Name}\").Designation = ColumnDesignation.{_newDesignation};";
 }
 
 /// <summary>
 /// Undoable command to mask or unmask multiple rows across a worksheet.
 /// </summary>
-public sealed class MaskRowsCommand : ICommand
+public sealed class MaskRowsCommand : IRepeatableCommand
 {
     private readonly Worksheet _sheet;
     private readonly List<int> _rows;
@@ -93,13 +115,34 @@ public sealed class MaskRowsCommand : ICommand
 
     public bool TryMerge(ICommand nextCommand) => false;
 
+    public ICommand? CreateRepeatCommand(object? currentTarget)
+    {
+        if (currentTarget is Worksheet ws)
+        {
+            return new MaskRowsCommand(ws, _rows, _mask);
+        }
+        if (currentTarget is ValueTuple<Worksheet, IEnumerable<int>> targetTuple)
+        {
+            return new MaskRowsCommand(targetTuple.Item1, targetTuple.Item2, _mask);
+        }
+        if (currentTarget is IEnumerable<int> newRows)
+        {
+            return new MaskRowsCommand(_sheet, newRows, _mask);
+        }
+        if (currentTarget == null)
+        {
+            return new MaskRowsCommand(_sheet, _rows, _mask);
+        }
+        return null;
+    }
+
     public string ToScript() => $"sheet(\"{_sheet.Name}\").MaskRows(new[] {{ {string.Join(", ", _rows)} }}, {(_mask ? "true" : "false")});";
 }
 
 /// <summary>
 /// Undoable command to fill a numeric series (linear interpolation/extrapolation).
 /// </summary>
-public sealed class FillSeriesCommand : ICommand
+public sealed class FillSeriesCommand : IRepeatableCommand
 {
     private readonly NativeColumn<double> _column;
     private readonly int _startRow;
@@ -155,6 +198,23 @@ public sealed class FillSeriesCommand : ICommand
 
     public bool TryMerge(ICommand nextCommand) => false;
 
+    public ICommand? CreateRepeatCommand(object? currentTarget)
+    {
+        if (currentTarget is NativeColumn<double> col)
+        {
+            return new FillSeriesCommand(col, _startRow, _endRow, _startVal, _step);
+        }
+        if (currentTarget is ValueTuple<NativeColumn<double>, int, int> targetTuple)
+        {
+            return new FillSeriesCommand(targetTuple.Item1, targetTuple.Item2, targetTuple.Item3, _startVal, _step);
+        }
+        if (currentTarget == null)
+        {
+            return new FillSeriesCommand(_column, _startRow, _endRow, _startVal, _step);
+        }
+        return null;
+    }
+
     public string ToScript() =>
         $"col(\"{_column.Name}\").FillSeries({_startRow}, {_endRow}, {_startVal.ToString(CultureInfo.InvariantCulture)}, {_step.ToString(CultureInfo.InvariantCulture)});";
 }
@@ -162,7 +222,7 @@ public sealed class FillSeriesCommand : ICommand
 /// <summary>
 /// Undoable multi-key sort preserving row integrity across worksheet columns.
 /// </summary>
-public sealed class SortWorksheetCommand : ICommand
+public sealed class SortWorksheetCommand : IRepeatableCommand
 {
     private readonly Worksheet _sheet;
     private readonly List<(int ColumnIndex, bool Ascending)> _sortKeys;
@@ -253,13 +313,30 @@ public sealed class SortWorksheetCommand : ICommand
 
     public bool TryMerge(ICommand nextCommand) => false;
 
+    public ICommand? CreateRepeatCommand(object? currentTarget)
+    {
+        if (currentTarget is Worksheet ws)
+        {
+            return new SortWorksheetCommand(ws, _sortKeys);
+        }
+        if (currentTarget is ValueTuple<Worksheet, IReadOnlyList<(int ColumnIndex, bool Ascending)>> targetTuple)
+        {
+            return new SortWorksheetCommand(targetTuple.Item1, targetTuple.Item2);
+        }
+        if (currentTarget == null)
+        {
+            return new SortWorksheetCommand(_sheet, _sortKeys);
+        }
+        return null;
+    }
+
     public string ToScript() => $"sheet(\"{_sheet.Name}\").Sort();";
 }
 
 /// <summary>
 /// Undoable command to transpose a worksheet (matrix transposition of numeric cells).
 /// </summary>
-public sealed class TransposeWorksheetCommand : ICommand
+public sealed class TransposeWorksheetCommand : IRepeatableCommand
 {
     private readonly Worksheet _sheet;
     private readonly List<ColumnBase> _originalColumns = [];
@@ -328,13 +405,19 @@ public sealed class TransposeWorksheetCommand : ICommand
 
     public bool TryMerge(ICommand nextCommand) => false;
 
+    public ICommand? CreateRepeatCommand(object? currentTarget)
+    {
+        var targetSheet = currentTarget as Worksheet ?? _sheet;
+        return new TransposeWorksheetCommand(targetSheet);
+    }
+
     public string ToScript() => $"sheet(\"{_sheet.Name}\").Transpose();";
 }
 
 /// <summary>
 /// Undoable command to paste TSV/clipboard text with automatic type inference.
 /// </summary>
-public sealed class PasteClipboardCommand : ICommand
+public sealed class PasteClipboardCommand : IRepeatableCommand
 {
     private readonly Worksheet _sheet;
     private readonly int _startRow;
@@ -455,6 +538,16 @@ public sealed class PasteClipboardCommand : ICommand
     }
 
     public bool TryMerge(ICommand nextCommand) => false;
+
+    public ICommand? CreateRepeatCommand(object? currentTarget)
+    {
+        if (currentTarget is ValueTuple<Worksheet, int, int> pos)
+        {
+            return new PasteClipboardCommand(pos.Item1, pos.Item2, pos.Item3, _tsvText);
+        }
+        var targetSheet = currentTarget as Worksheet ?? _sheet;
+        return new PasteClipboardCommand(targetSheet, _startRow, _startCol, _tsvText);
+    }
 
     public string ToScript() => $"sheet(\"{_sheet.Name}\").Paste({_startRow}, {_startCol}, \"...\");";
 }

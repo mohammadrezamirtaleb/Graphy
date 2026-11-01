@@ -235,7 +235,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P2-09 Interaction tools:** select, zoom (rect/wheel/axis), pan, data reader, screen reader, data selector, reset.
 - [x] **P2-10 Smart Plot + drag-and-drop;** Plot Setup panel.
 - [x] **P2-11 Export v1:** PNG/SVG/PDF; **copy to clipboard as EMF+ / SVG / PNG**. *Acceptance:* paste into Word and PowerPoint keeps vector text editable.
-- [ ] **P2-12 Repeat Last Action (Ctrl+Backspace)** powered by the command stream.
+- [x] **P2-12 Repeat Last Action (Ctrl+Backspace)** powered by the command stream.
 - [ ] **P2-13 Samples + first-run tour.**
 
 **Exit (alpha):** new user imports a messy CSV, drags two columns, edits data, sees live update, exports vector PDF in < 2 min with no docs. Run a recorded usability script.

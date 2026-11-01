@@ -228,6 +228,7 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand SaveProjectAsCommand { get; }
     public WpfCommand UndoCommand { get; }
     public WpfCommand RedoCommand { get; }
+    public WpfCommand RepeatLastActionCommand { get; }
     public WpfCommand ResetLayoutCommand { get; }
     public WpfCommand ToggleThemeCommand { get; }
     public WpfCommand OpenPaletteCommand { get; }
@@ -282,6 +283,7 @@ public class MainViewModel : INotifyPropertyChanged
         SaveProjectAsCommand = new RelayCommand(SaveProjectAs);
         UndoCommand = new RelayCommand(Undo, () => Commands.CanUndo);
         RedoCommand = new RelayCommand(Redo, () => Commands.CanRedo);
+        RepeatLastActionCommand = new RelayCommand(RepeatLastAction, () => Commands.CanRepeatLastAction);
         ResetLayoutCommand = new RelayCommand(ResetLayout);
         ToggleThemeCommand = new RelayCommand(ToggleTheme);
         SelectToolCommand = new RelayCommand(() => SetPlotTool(GraphToolMode.Select));
@@ -496,6 +498,55 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    public void RepeatLastAction()
+    {
+        if (Commands.CanRepeatLastAction)
+        {
+            object? target = GetCurrentContextTarget();
+            var repeated = Commands.RepeatLastAction(target);
+            if (repeated != null)
+            {
+                StatusText = $"Repeated: {repeated.Description}";
+                Log.AddInfo($"Repeated last action: {repeated.Description}");
+            }
+            else
+            {
+                StatusText = "Could not repeat last action on current selection.";
+            }
+        }
+    }
+
+    private object? GetCurrentContextTarget()
+    {
+        if (ActiveWorksheet != null)
+        {
+            var sheet = ActiveWorksheet;
+            var selectedCols = sheet.Selection.GetSelectedColumns().ToList();
+            if (selectedCols.Count == 1 && selectedCols[0] < sheet.ColumnCount)
+            {
+                return sheet.Columns[selectedCols[0]];
+            }
+            if (selectedCols.Count > 1)
+            {
+                var list = new List<ColumnBase>();
+                foreach (int colIdx in selectedCols)
+                {
+                    if (colIdx < sheet.ColumnCount)
+                    {
+                        list.Add(sheet.Columns[colIdx]);
+                    }
+                }
+                if (list.Count > 0) return list;
+            }
+            return sheet;
+        }
+        if (ActiveGraph != null)
+        {
+            return ActiveGraph;
+        }
+        return null;
+    }
+
     public void ResetLayout()
     {
         RequestResetLayout?.Invoke(this, EventArgs.Empty);
@@ -596,6 +647,7 @@ public class MainViewModel : INotifyPropertyChanged
         Registry.Register(new PaletteAction("file.saveas", "Save Project As...", "File", SaveProjectAs, "", ["export", "copy"]));
         Registry.Register(new PaletteAction("edit.undo", "Undo", "Edit", Undo, "Ctrl+Z", ["revert", "step back"], () => Commands.CanUndo));
         Registry.Register(new PaletteAction("edit.redo", "Redo", "Edit", Redo, "Ctrl+Y", ["repeat", "step forward"], () => Commands.CanRedo));
+        Registry.Register(new PaletteAction("edit.repeat_last_action", "Repeat Last Action", "Edit", RepeatLastAction, "Ctrl+Backspace", ["repeat", "duplicate", "again"], () => Commands.CanRepeatLastAction));
         Registry.Register(new PaletteAction("view.reset_layout", "Reset Window Layout", "View", ResetLayout, "", ["docking", "panels", "restore"]));
         Registry.Register(new PaletteAction("view.toggle_theme", "Toggle Light/Dark Theme", "View", ToggleTheme, "", ["dark", "light", "color"]));
         Registry.Register(new PaletteAction("plot.line", "New 2D Line Plot", "Plot", () => CreatePlotFromActiveWorksheet(PlotKind.Line), "", ["graph", "curve", "series"]));

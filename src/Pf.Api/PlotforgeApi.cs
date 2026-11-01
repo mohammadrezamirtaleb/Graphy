@@ -444,6 +444,16 @@ public sealed class PlotforgeSession
         Audit.Append(Environment.UserName, "AddColumnToPlot", $"Added column '{column.Name}' to graph '{graph.Name}'", "");
     }
 
+    public ICommand? RepeatLastAction(object? currentTarget = null)
+    {
+        var cmd = Commands.RepeatLastAction(currentTarget);
+        if (cmd != null)
+        {
+            Audit.Append(Environment.UserName, "RepeatLastAction", cmd.ToScript(), "");
+        }
+        return cmd;
+    }
+
     public AuditVerificationResult VerifyAuditLog() => Audit.Verify();
 
     private Worksheet GetFirstSheetSafe()

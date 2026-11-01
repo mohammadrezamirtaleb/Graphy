@@ -18,6 +18,15 @@ public interface ICommand
     string ToScript();
 }
 
+/// <summary>
+/// Represents an undoable command that can be repeated on its original target or duplicated onto a new target.
+/// Powered by the command stream for Repeat Last Action (Ctrl+Backspace).
+/// </summary>
+public interface IRepeatableCommand : ICommand
+{
+    ICommand? CreateRepeatCommand(object? currentTarget);
+}
+
 public class CommandExecutedEventArgs(ICommand command, bool isUndo) : EventArgs
 {
     public ICommand Command { get; } = command ?? throw new ArgumentNullException(nameof(command));
@@ -35,11 +44,25 @@ public class CommandManager
 
     public bool CanUndo => _undoStack.Count > 0;
     public bool CanRedo => _redoStack.Count > 0;
+    public bool CanRepeatLastAction => _undoStack.Count > 0 && _undoStack.Peek() is IRepeatableCommand;
 
     public ICommand? LastCommand => _undoStack.Count > 0 ? _undoStack.Peek() : null;
 
     public IReadOnlyCollection<ICommand> UndoHistory => _undoStack.ToArray();
     public IReadOnlyCollection<ICommand> RedoHistory => _redoStack.ToArray();
+
+    public ICommand? RepeatLastAction(object? currentTarget = null)
+    {
+        if (_undoStack.Count == 0) return null;
+        var last = _undoStack.Peek();
+        if (last is not IRepeatableCommand repeatable) return null;
+
+        var cmd = repeatable.CreateRepeatCommand(currentTarget);
+        if (cmd == null) return null;
+
+        Execute(cmd);
+        return cmd;
+    }
 
     public void BeginMacro(string description)
     {
@@ -113,7 +136,7 @@ public class CommandManager
     }
 }
 
-public class MacroCommand(string description) : ICommand
+public class MacroCommand(string description) : IRepeatableCommand
 {
     private readonly List<ICommand> _commands = [];
 
@@ -144,6 +167,23 @@ public class MacroCommand(string description) : ICommand
     }
 
     public bool TryMerge(ICommand nextCommand) => false;
+
+    public ICommand? CreateRepeatCommand(object? currentTarget)
+    {
+        var repeatedMacro = new MacroCommand(Description);
+        foreach (var cmd in _commands)
+        {
+            if (cmd is IRepeatableCommand rep)
+            {
+                var repCmd = rep.CreateRepeatCommand(currentTarget);
+                if (repCmd != null)
+                {
+                    repeatedMacro.Add(repCmd);
+                }
+            }
+        }
+        return repeatedMacro.Count > 0 ? repeatedMacro : null;
+    }
 
     public string ToScript()
     {

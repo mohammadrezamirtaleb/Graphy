@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P2-12 Repeat Last Action (Ctrl+Backspace) powered by command stream**:
+  - `src/Pf.Core`: Defined `IRepeatableCommand : ICommand` featuring `CreateRepeatCommand(object? currentTarget)` enabling commands to replicate their operation on new selection targets or re-execute on original targets.
+  - `src/Pf.Core`: Enhanced `CommandManager` and `MacroCommand` with `RepeatLastAction(object? currentTarget)` to replay the most recent action or composite macro across new targets.
+  - `src/Pf.Data`: Implemented `IRepeatableCommand` across `SetColumnDesignationCommand`, `MaskRowsCommand`, `FillSeriesCommand`, `SortWorksheetCommand`, `TransposeWorksheetCommand`, `PasteClipboardCommand`, `SetCellValueCommand<T>`, `SetColumnMaskCommand`, `AddColumnCommand`, and `SetColumnFormulaCommand`.
+  - `src/Pf.Plot`: Implemented `IRepeatableCommand` on `ZoomAxesRangeCommand` to duplicate viewport zoom/pan ranges across graph windows.
+  - `src/Pf.Api`: Added session method `PlotforgeSession.RepeatLastAction(object? currentTarget)` with complete audit logging.
+  - `src/Pf.App`: Wired `Ctrl+Backspace` shortcut, Edit menu item, toolbar button, and Command Palette action (`edit.repeat_last_action`) context-aware of active worksheet column selections or active graphs.
+  - `tests/Unit/Pf.UnitTests/RepeatLastActionTests.cs`: 10 comprehensive unit tests verifying repeat across columns, multiple target columns, fill series duplication, masking across sheets, sorting, matrix transposition, cell value editing, zoom duplication, macro repeating, and API parity audit log integrity.
 - [x] **P2-11 Publication export v1 and multi-format clipboard (EMF+ / SVG / PNG)**:
   - `src/Pf.App/Rendering`: Built `EmfRenderer` using native Win32 GDI enhanced metafile generation (`CreateEnhMetaFileW`, `CreateFontW`, `TextOutW`, `Rectangle`, `LineTo`, `CreateSolidBrush`, `CreatePen`) compiling `Scene` graph nodes into native Windows `HENHMETAFILE` metafile objects with fully editable vector text in Word and PowerPoint.
   - `src/Pf.App/Rendering`: Implemented `GraphExportManager.CopyGraphToClipboard` synthesizing a multi-format `DataObject` holding:
