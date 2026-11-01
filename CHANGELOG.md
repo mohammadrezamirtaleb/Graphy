@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/decisions/0003-large-data-rendering.md`: Large-data rendering and M4 decimation architecture decision (P0-03).
 - `docs/decisions/0004-virtualized-grid.md`: Custom virtualized grid architecture decision for 5M+ row datasets (P0-04).
 - `docs/decisions/0005-column-storage-and-mirrors.md`: Columnar storage, Mirror Columns, and memory-mapped I/O decision (P0-05).
+- `docs/decisions/0006-ui-framework.md`: UI framework confirmation (WPF on .NET 10 LTS) based on docking and custom canvas evaluation (P0-06).
+- `src/Pf.Data`: `IColumn`, `NativeColumn<T>`, `MirrorColumn<T>` zero-copy views, `MemoryMappedColumn<T>` lazy memory-mapped storage, and `VirtualGridViewport`.
 - `src/Pf.Data`: `IColumn`, `NativeColumn<T>`, `MirrorColumn<T>` zero-copy views, `MemoryMappedColumn<T>` lazy memory-mapped storage, and `VirtualGridViewport`.
 - `tests/Perf/Pf.PerfSpikes/StorageSpikeTests.cs`: Benchmarks verifying MirrorColumn zero-allocation and 1GB file lazy open in <10ms.
 - `tests/Perf/Pf.PerfSpikes/GridPerformanceSpikeTests.cs`: Benchmarks verifying 5M x 20 doubles memory (<0.8 GB vs 1.5 GB budget) and 60+ FPS scrolling with zero Gen-2 GCs.
