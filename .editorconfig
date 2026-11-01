@@ -1,0 +1,29 @@
+root = true
+
+[*]
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+
+# In tests, allow underscores in test method names (e.g. Given_When_Then)
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1303.severity = none
+
+# In CLI / App, allow console output, standard WPF Application naming, and internal types
+[src/Pf.Cli/**.cs]
+dotnet_diagnostic.CA1303.severity = none
+dotnet_diagnostic.CA1515.severity = none
+
+[src/Pf.App/**.cs]
+dotnet_diagnostic.CA1724.severity = none
+dotnet_diagnostic.CA1303.severity = none
+dotnet_diagnostic.CA1515.severity = none
+
+

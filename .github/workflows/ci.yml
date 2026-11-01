@@ -1,0 +1,38 @@
+name: Plotforge CI
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        architecture: [x64, arm64]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore Plotforge.slnx
+
+      - name: Build solution (${{ matrix.architecture }})
+        run: dotnet build Plotforge.slnx --configuration Release -p:Platform=${{ matrix.architecture }} --no-restore
+
+      - name: Run Architecture & Unit Tests (x64 only)
+        if: matrix.architecture == 'x64'
+        run: dotnet test Plotforge.slnx --configuration Release --no-build --verbosity normal
+
+      - name: Code Signing (Placeholder)
+        if: matrix.architecture == 'x64'
+        shell: pwsh
+        run: |
+          Write-Host "CI code signing pipeline placeholder ready."

@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Pf.Analysis/Pf.Analysis.csproj" />
+    <Project Path="src/Pf.Api/Pf.Api.csproj" />
+    <Project Path="src/Pf.App/Pf.App.csproj" />
+    <Project Path="src/Pf.Cli/Pf.Cli.csproj" />
+    <Project Path="src/Pf.Com/Pf.Com.csproj" />
+    <Project Path="src/Pf.Core/Pf.Core.csproj" />
+    <Project Path="src/Pf.Data/Pf.Data.csproj" />
+    <Project Path="src/Pf.Expr/Pf.Expr.csproj" />
+    <Project Path="src/Pf.IO/Pf.IO.csproj" />
+    <Project Path="src/Pf.Plot/Pf.Plot.csproj" />
+    <Project Path="src/Pf.Plugins.Abstractions/Pf.Plugins.Abstractions.csproj" />
+    <Project Path="src/Pf.Render/Pf.Render.csproj" />
+    <Project Path="src/Pf.Scripting/Pf.Scripting.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/Arch/">
+    <Project Path="tests/Arch/Pf.ArchTests/Pf.ArchTests.csproj" />
+  </Folder>
+  <Folder Name="/tests/Perf/">
+    <Project Path="tests/Perf/Pf.PerfSpikes/Pf.PerfSpikes.csproj" />
+  </Folder>
+  <Folder Name="/tests/Unit/">
+    <Project Path="tests/Unit/Pf.UnitTests/Pf.UnitTests.csproj" />
+  </Folder>
+</Solution>
