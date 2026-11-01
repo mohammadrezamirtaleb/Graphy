@@ -209,7 +209,7 @@ Goal: kill the biggest risks before committing.
 **Exit:** ADRs for render path, storage, UI framework; CI green.
 
 ### PHASE 1: Foundations (6-8 weeks)
-- [ ] **P1-01 Event bus, dependency graph, scheduler** (cancellation, coalescing, cycle detection). *Acceptance:* FsCheck random DAGs recompute in valid order; cancel leaves no partial state.
+- [x] **P1-01 Event bus, dependency graph, scheduler** (cancellation, coalescing, cycle detection). *Acceptance:* FsCheck random DAGs recompute in valid order; cancel leaves no partial state.
 - [ ] **P1-02 Object model** incl. Native/Formula/**Mirror** columns, masks, designations, user-parameter rows, naming rules. *Acceptance:* unit + property tests; mirror edits propagate with zero data copy (allocation test).
 - [ ] **P1-03 Property schema framework + source generator.** *Acceptance:* 20 schemas round-trip JSON; invalid values rejected with messages.
 - [ ] **P1-04 Command/undo system + ToScript().** *Acceptance:* state-hash property tests for every command; generated scripts reproduce state on a fresh project.

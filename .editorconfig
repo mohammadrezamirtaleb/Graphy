@@ -11,10 +11,13 @@ indent_size = 4
 [*.cs]
 csharp_style_namespace_declarations = file_scoped:warning
 
-# In tests, allow underscores in test method names (e.g. Given_When_Then)
+# In tests, allow underscores, System.Random, and unvalidated arguments
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1303.severity = none
+dotnet_diagnostic.CA5394.severity = none
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.CA1062.severity = none
 
 # In CLI / App, allow console output, standard WPF Application naming, and internal types
 [src/Pf.Cli/**.cs]
