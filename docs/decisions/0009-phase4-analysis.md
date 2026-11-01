@@ -18,11 +18,13 @@ Desktop preview uses workers and cancellation. Apply results through the same
 session CommandManager/AuditLog as the shell. Output vectors go to a new worksheet
 so omitted fit observations cannot shift predictions against original rows.
 
-Reports and Smart Formula links are explicitly session-local in this increment.
-They must be exported before closing. Persisting recipes/results requires a project
-schema migration and migration tests; do not silently extend or claim the v1 format.
-Manual recalculation and freezing are supported; automatic dependency scheduling
-and the multi-spectrum global-fit phase exit are remaining work.
+Project schema 2 persists typed columns, evaluated formulas, source versions,
+project variables/settings, Smart Formula metadata, and analysis recipes/results.
+A built-in schema 1→2 migration and typed ZIP/folder-mode round-trip tests cover the
+format change. Restore rejects unknown versions and validates dependency cycles.
+Manual recalculation and freezing are supported; automatic analysis scheduling and
+the complete GUI multi-spectrum global-fit phase exit remain open. The global core
+has a separate synthetic 20-spectrum/3-peak shared-parameter recovery test.
 
 References:
 - https://www.itl.nist.gov/div898/handbook/eda/section3/eda353.htm

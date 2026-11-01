@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Project schema 2 with automatic schema 1 migration, typed/formula/mirror column restoration, stable sheet IDs, versions, and recipe metadata.
 - Normal/exponential maximum-likelihood fits and an explicitly asymptotic Jarque–Bera normality test.
 - Structured analysis report objects and escaped invariant Markdown/HTML formatting.
 - Shared-parameter multi-dataset fits, weighted nonlinear fits, and constant-error Deming regression; tested a 20-spectrum three-peak shared model.

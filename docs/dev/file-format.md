@@ -1,7 +1,7 @@
 # Plotforge Project Format Specification (.pfp)
 
-**Version:** 1.0  
-**Status:** Stable  
+**Version:** 2.0  
+**Status:** Active; schema 1 is read through a built-in migration  
 **MIME Type:** `application/x-plotforge-project`
 
 ---
@@ -31,7 +31,7 @@ The manifest contains root metadata and schema versioning:
 ```json
 {
   "format": "PlotforgeProject",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "appVersion": "0.1.0",
   "title": "Kinetics Experiment Run 4",
   "createdUtc": "2026-10-31T20:00:00Z",
@@ -47,3 +47,28 @@ All Plotforge project loaders must enforce the following security constraints:
 2. **Zip-Bomb Prevention:** Decompression ratio is restricted to at most 100:1, with an absolute uncompressed budget limit (default 2 GB per project).
 3. **Graceful Error Handling:** Truncated or corrupt archives must throw `InvalidDataException` with actionable messages and never crash the process.
 4. **Atomic Writes:** All save operations write to an adjacent temporary file (`.pfp.tmp`) and replace the target file atomically to prevent project corruption during sudden power loss or process termination.
+
+## Schema 2 storage details
+
+Schema 2 preserves workbook/sheet/column identities, column modification versions,
+project variables/settings, designations, masks, and column user parameters.
+`StorageKind` distinguishes `Double`, `Int64`, `Boolean`, `DateTime`, `Text`,
+`FormulaDouble`, and `MirrorDouble`. Double/Int64 buffers use eight-byte values
+on the supported little-endian Windows targets. Booleans use one byte per value.
+DateTimes store `DateTime.ToBinary()` Int64 values. Text buffers contain UTF-8 JSON
+string arrays. Formula doubles retain formula, recalc mode, and evaluated values.
+Mirror doubles retain a source GUID and are reconstructed as zero-copy references.
+
+Schema 1 has a built-in 1→2 migration: absent schema-2 fields retain legacy native
+Double storage semantics. It cannot recover data that old writers never stored.
+Future schema versions, invalid storage kinds, mismatched buffer lengths, missing
+mirror sources, and invalid mask rows are rejected. ZIP metadata accepts a UTF-8 BOM.
+
+The current implementation writes `manifest.json`, `project.json`, and `data/*.bin`.
+The `audit.log`, `results/`, and `assets/` locations above are reserved architecture
+locations rather than a claim that all object types are currently persisted.
+
+Analysis recipes/results are stored in the versioned project setting
+`Plotforge.Analyses.v1`. Smart Formula source GUIDs and expressions use column
+user-parameter keys `Plotforge.SmartSource.v1` and `Plotforge.SmartRule.v1`.
+The API validates identities and cycles before attaching restored text dependencies.

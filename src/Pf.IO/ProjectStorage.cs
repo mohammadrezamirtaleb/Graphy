@@ -13,7 +13,7 @@ namespace Pf.IO;
 public class ProjectManifest
 {
     public string Format { get; set; } = "PlotforgeProject";
-    public int SchemaVersion { get; set; } = 1;
+    public int SchemaVersion { get; set; } = 2;
     public string AppVersion { get; set; } = "0.1.0";
     public string Title { get; set; } = string.Empty;
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
@@ -56,9 +56,9 @@ public class MigrationRegistry
     }
 }
 
-public static class ProjectStorage
+public static partial class ProjectStorage
 {
-    public const int CurrentSchemaVersion = 1;
+    public const int CurrentSchemaVersion = 2;
     public const long MaxDecompressedBytes = 2L * 1024 * 1024 * 1024; // 2 GB
     public const int MaxCompressionRatio = 100;
 
@@ -167,11 +167,11 @@ public static class ProjectStorage
 
                 if (string.Equals(entry.FullName, "manifest.json", StringComparison.OrdinalIgnoreCase))
                 {
-                    manifest = JsonSerializer.Deserialize<ProjectManifest>(bytes);
+                    manifest = JsonSerializer.Deserialize<ProjectManifest>(Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF'));
                 }
                 else if (string.Equals(entry.FullName, "project.json", StringComparison.OrdinalIgnoreCase))
                 {
-                    projectJson = Encoding.UTF8.GetString(bytes);
+                    projectJson = Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF');
                 }
                 else if (entry.FullName.StartsWith("data/", StringComparison.OrdinalIgnoreCase))
                 {
@@ -185,12 +185,10 @@ public static class ProjectStorage
                 throw new InvalidDataException("Project archive is missing required 'manifest.json' or 'project.json'.");
             }
 
+            if (manifest.SchemaVersion > CurrentSchemaVersion) throw new InvalidDataException("Unsupported future project schema.");
             if (manifest.SchemaVersion < CurrentSchemaVersion)
             {
-                if (migrations == null)
-                {
-                    throw new InvalidOperationException($"Project has schema version {manifest.SchemaVersion}, but no migrations registry was supplied.");
-                }
+                migrations ??= DefaultMigrations();
                 projectJson = migrations.MigrateToLatest(projectJson, manifest.SchemaVersion, CurrentSchemaVersion);
             }
 
@@ -250,8 +248,10 @@ public static class ProjectStorage
         var manifest = JsonSerializer.Deserialize<ProjectManifest>(File.ReadAllText(manifestPath));
         string projectJson = File.ReadAllText(projectPath);
 
-        if (manifest != null && manifest.SchemaVersion < CurrentSchemaVersion && migrations != null)
+        if (manifest != null && manifest.SchemaVersion > CurrentSchemaVersion) throw new InvalidDataException("Unsupported future project schema.");
+        if (manifest != null && manifest.SchemaVersion < CurrentSchemaVersion)
         {
+            migrations ??= DefaultMigrations();
             projectJson = migrations.MigrateToLatest(projectJson, manifest.SchemaVersion, CurrentSchemaVersion);
         }
 
@@ -287,6 +287,8 @@ public static class ProjectStorage
         return new ProjectDto
         {
             Name = project.Name,
+            Variables = new Dictionary<string, string>(project.Variables, StringComparer.Ordinal),
+            Settings = new Dictionary<string, string>(project.Settings, StringComparer.Ordinal),
             Id = project.Id,
             RootFolder = BuildFolderDto(project.RootFolder)
         };
@@ -323,7 +325,13 @@ public static class ProjectStorage
                             LongName = col.LongName,
                             Designation = col.Designation.ToString(),
                             DataType = col.DataType.ToString(),
-                            RowCount = col.RowCount
+                            RowCount = col.RowCount,
+                            ModifiedUtc = col.ModifiedUtc,
+                            StorageKind = StorageKind(col),
+                            Formula = (col as FormulaColumn<double>)?.Formula,
+                            RecalcMode = (col as FormulaColumn<double>)?.RecalcMode.ToString(),
+                            SourceId = (col as MirrorColumn<double>)?.SourceColumn.Id,
+                            UserParameters = new Dictionary<string, string>(col.UserParameters, StringComparer.Ordinal)
                         };
                         for (int r = 0; r < col.RowCount; r++)
                         {
@@ -363,11 +371,7 @@ public static class ProjectStorage
 
     private static byte[] GetColumnBytes(ColumnBase col)
     {
-        if (col is NativeColumn<double> doubleCol)
-        {
-            return MemoryMarshal.AsBytes(doubleCol.AsReadOnlySpan()).ToArray();
-        }
-        return [];
+        return EncodeColumn(col);
     }
 
     private static void WriteDataBuffers(Project project, ZipArchive archive)
@@ -401,50 +405,30 @@ public static class ProjectStorage
         }
     }
 
-    private static void RestoreFolder(Folder targetFolder, FolderDto folderDto, Dictionary<string, byte[]> dataBuffers)
+    private static void RestoreFolder(Folder targetFolder, FolderDto folderDto, Dictionary<string, byte[]> dataBuffers, List<(Worksheet Sheet, ColumnBase Placeholder, Guid Source)> mirrors)
     {
         foreach (var subDto in folderDto.Subfolders)
         {
             var subFolder = targetFolder.AddFolder(subDto.Name);
-            RestoreFolder(subFolder, subDto, dataBuffers);
+            RestoreFolder(subFolder, subDto, dataBuffers, mirrors);
         }
 
         foreach (var wbDto in folderDto.Workbooks)
         {
-            var wb = new Workbook(wbDto.Name);
-            bool first = true;
+            var wb = new Workbook(wbDto.Name) { Id = wbDto.Id == Guid.Empty ? Guid.NewGuid() : wbDto.Id };
+            foreach (var initial in wb.Sheets.ToArray()) wb.RemoveSheet(initial);
             foreach (var sheetDto in wbDto.Sheets)
             {
-                var sheet = first ? wb["Sheet1"] : new Worksheet(sheetDto.Name);
-                if (first) { sheet.Name = sheetDto.Name; first = false; }
-                else { wb.AddSheet(sheet); }
+                var sheet = new Worksheet(sheetDto.Name) { Id = sheetDto.Id == Guid.Empty ? Guid.NewGuid() : sheetDto.Id };
+                wb.AddSheet(sheet);
 
                 foreach (var colDto in sheetDto.Columns)
                 {
-                    double[] buffer;
-                    string key = colDto.Id.ToString("N");
-                    if (dataBuffers.TryGetValue(key, out var bytes) && bytes.Length >= colDto.RowCount * sizeof(double))
-                    {
-                        buffer = MemoryMarshal.Cast<byte, double>(bytes).Slice(0, colDto.RowCount).ToArray();
-                    }
-                    else
-                    {
-                        buffer = new double[colDto.RowCount];
-                    }
-
-                    var col = new NativeColumn<double>(colDto.Name, buffer)
-                    {
-                        Id = colDto.Id == Guid.Empty ? Guid.NewGuid() : colDto.Id,
-                        Units = colDto.Units,
-                        LongName = colDto.LongName
-                    };
-
-                    foreach (int r in colDto.MaskedRows)
-                    {
-                        col.Mask.SetMasked(r, true);
-                    }
-
+                    dataBuffers.TryGetValue(colDto.Id.ToString("N"), out var bytes);
+                    var col = DecodeColumn(colDto, bytes ?? []);
+                    if (colDto.StorageKind == "MirrorDouble") mirrors.Add((sheet, col, colDto.SourceId ?? throw new InvalidDataException("Mirror source is missing.")));
                     sheet.AddColumn(col);
+                    if (colDto.ModifiedUtc.HasValue) col.ModifiedUtc = colDto.ModifiedUtc.Value;
                 }
             }
             targetFolder.AddItem(wb);
@@ -457,20 +441,26 @@ public static class ProjectStorage
         {
             Id = dto.Id == Guid.Empty ? Guid.NewGuid() : dto.Id
         };
+        foreach (var pair in dto.Variables) project.Variables[pair.Key] = pair.Value;
+        foreach (var pair in dto.Settings) project.Settings[pair.Key] = pair.Value;
+        var mirrors = new List<(Worksheet Sheet, ColumnBase Placeholder, Guid Source)>();
         if (dto.RootFolder != null && (dto.RootFolder.Subfolders.Count > 0 || dto.RootFolder.Workbooks.Count > 0))
         {
-            RestoreFolder(project.RootFolder, dto.RootFolder, dataBuffers);
+            RestoreFolder(project.RootFolder, dto.RootFolder, dataBuffers, mirrors);
         }
         else if (dto.Workbooks.Count > 0)
         {
             var dummyDto = new FolderDto { Workbooks = dto.Workbooks };
-            RestoreFolder(project.RootFolder, dummyDto, dataBuffers);
+            RestoreFolder(project.RootFolder, dummyDto, dataBuffers, mirrors);
         }
+        RestoreMirrors(project, mirrors);
         return project;
     }
 
     private sealed class ProjectDto
     {
+        public Dictionary<string, string> Variables { get; set; } = [];
+        public Dictionary<string, string> Settings { get; set; } = [];
         public string Name { get; set; } = string.Empty;
         public Guid Id { get; set; }
         public FolderDto RootFolder { get; set; } = new();
@@ -501,6 +491,12 @@ public static class ProjectStorage
 
     private sealed class ColumnDto
     {
+        public string StorageKind { get; set; } = string.Empty;
+        public DateTime? ModifiedUtc { get; set; }
+        public string? Formula { get; set; }
+        public string? RecalcMode { get; set; }
+        public Guid? SourceId { get; set; }
+        public Dictionary<string, string> UserParameters { get; set; } = [];
         public string Name { get; set; } = string.Empty;
         public Guid Id { get; set; }
         public string Units { get; set; } = string.Empty;

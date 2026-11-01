@@ -83,6 +83,17 @@ public class Worksheet : ProjectObject
         }
         return removed;
     }
+
+    /// <summary>Replaces a column in place, preserving column order during model restoration.</summary>
+    public void ReplaceColumn(ColumnBase original, ColumnBase replacement)
+    {
+        ArgumentNullException.ThrowIfNull(original); ArgumentNullException.ThrowIfNull(replacement);
+        int index = _columns.IndexOf(original);
+        if (index < 0) throw new ArgumentException("Original column does not belong to this worksheet.", nameof(original));
+        if (_columns.Any(column => column != original && string.Equals(column.Name, replacement.Name, StringComparison.OrdinalIgnoreCase)))
+            throw new ArgumentException("Replacement column name is already used.", nameof(replacement));
+        original.SetParent(null); replacement.SetParent(this); _columns[index] = replacement; Touch();
+    }
 }
 
 public class Workbook : ProjectObject
