@@ -72,7 +72,7 @@ public sealed class MemoryMappedColumn<T> : ColumnBase, IDisposable where T : un
 
     public override string GetFormattedValue(int row)
     {
-        return this[row].ToString() ?? string.Empty;
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{this[row]}");
     }
 
     public void Dispose()

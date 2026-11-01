@@ -141,6 +141,6 @@ public class NativeColumn<T> : ColumnBase where T : struct
     public override string GetFormattedValue(int row)
     {
         if ((uint)row >= (uint)_count) return string.Empty;
-        return _data[row].ToString() ?? string.Empty;
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{_data[row]}");
     }
 }

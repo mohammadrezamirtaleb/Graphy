@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- [x] **P1-07 Culture hardening:** analyzer rules, locale test harness (de-DE, fr-FR, tr-TR, ja-JP, fa-IR).
+- `tests/Locale/Pf.LocaleTests`: Comprehensive cross-culture test harness validating invariant numeric string formatting, SHA-256 state hashing, cryptographic audit log chain verification, and project serialization/deserialization across `de-DE`, `fr-FR`, `tr-TR`, `ja-JP`, and `fa-IR`.
+- `src/Pf.Data`: Hardened `NativeColumn<T>`, `FormulaColumn<T>`, and `MemoryMappedColumn<T>` with `string.Create(CultureInfo.InvariantCulture, ...)` to ensure culture-safe formatting across all UI and system environments.
+- `src/Pf.IO`: Recursive folder tree and column binary buffer preservation in `ProjectStorage`, guaranteeing bit-exact numeric round-trip across any locale.
 - [x] **P1-06 Project format v1:** save/load, atomic writes, migrations framework, folder mode, spec at `docs/dev/file-format.md`.
 - `src/Pf.IO`: Project storage container format (`ProjectStorage`, `ProjectManifest`, `ProjectDto`), atomic file replacement, `.pfp.d/` folder mode, schema migrations registry (`MigrationRegistry`), and archive security (ZipSlip path validation, ZipBomb compression ratio limits).
 - `tests/Unit/Pf.UnitTests/ProjectStorageTests.cs`: Unit tests verifying save/load round-trips for both `.pfp` and folder modes, schema migration, graceful handling of corrupt archives, and ZipSlip path traversal prevention.

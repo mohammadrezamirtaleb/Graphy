@@ -42,7 +42,9 @@ public class ProjectStorageTests
             var loaded = ProjectStorage.Load(tempFile);
             Assert.Equal("Spectroscopy_Run1", loaded.Name);
 
-            var wb = (Workbook)loaded.RootFolder.Items[0];
+            var folder = loaded.RootFolder.Subfolders[0];
+            Assert.Equal("UV_Vis", folder.Name);
+            var wb = (Workbook)folder.Items[0];
             Assert.Equal("ScanA", wb.Name);
             var sheet = wb["RawValues"];
             Assert.Equal(2, sheet.ColumnCount);

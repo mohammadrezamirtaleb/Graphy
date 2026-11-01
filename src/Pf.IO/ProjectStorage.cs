@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using Pf.Core;
@@ -287,13 +288,23 @@ public static class ProjectStorage
         {
             Name = project.Name,
             Id = project.Id,
-            Workbooks = CollectWorkbooks(project.RootFolder)
+            RootFolder = BuildFolderDto(project.RootFolder)
         };
     }
 
-    private static List<WorkbookDto> CollectWorkbooks(Folder folder)
+    private static FolderDto BuildFolderDto(Folder folder)
     {
-        var list = new List<WorkbookDto>();
+        var dto = new FolderDto
+        {
+            Name = folder.Name,
+            Id = folder.Id
+        };
+
+        foreach (var sub in folder.Subfolders)
+        {
+            dto.Subfolders.Add(BuildFolderDto(sub));
+        }
+
         foreach (var item in folder.Items)
         {
             if (item is Workbook wb)
@@ -304,7 +315,7 @@ public static class ProjectStorage
                     var sheetDto = new WorksheetDto { Name = sheet.Name, Id = sheet.Id };
                     foreach (var col in sheet.Columns)
                     {
-                        sheetDto.Columns.Add(new ColumnDto
+                        var colDto = new ColumnDto
                         {
                             Name = col.Name,
                             Id = col.Id,
@@ -313,59 +324,94 @@ public static class ProjectStorage
                             Designation = col.Designation.ToString(),
                             DataType = col.DataType.ToString(),
                             RowCount = col.RowCount
-                        });
+                        };
+                        for (int r = 0; r < col.RowCount; r++)
+                        {
+                            if (col.Mask.IsMasked(r))
+                            {
+                                colDto.MaskedRows.Add(r);
+                            }
+                        }
+                        sheetDto.Columns.Add(colDto);
                     }
                     wbDto.Sheets.Add(sheetDto);
                 }
-                list.Add(wbDto);
+                dto.Workbooks.Add(wbDto);
+            }
+        }
+
+        return dto;
+    }
+
+    private static void CollectColumns(Folder folder, List<ColumnBase> columns)
+    {
+        foreach (var item in folder.Items)
+        {
+            if (item is Workbook wb)
+            {
+                foreach (var sheet in wb.Sheets)
+                {
+                    columns.AddRange(sheet.Columns);
+                }
             }
         }
         foreach (var sub in folder.Subfolders)
         {
-            list.AddRange(CollectWorkbooks(sub));
+            CollectColumns(sub, columns);
         }
-        return list;
+    }
+
+    private static byte[] GetColumnBytes(ColumnBase col)
+    {
+        if (col is NativeColumn<double> doubleCol)
+        {
+            return MemoryMarshal.AsBytes(doubleCol.AsReadOnlySpan()).ToArray();
+        }
+        return [];
     }
 
     private static void WriteDataBuffers(Project project, ZipArchive archive)
     {
-        foreach (var wb in CollectWorkbooks(project.RootFolder))
+        var cols = new List<ColumnBase>();
+        CollectColumns(project.RootFolder, cols);
+        foreach (var col in cols)
         {
-            foreach (var sheet in wb.Sheets)
+            byte[] bytes = GetColumnBytes(col);
+            if (bytes.Length > 0)
             {
-                foreach (var col in sheet.Columns)
-                {
-                    var entry = archive.CreateEntry($"data/{col.Id:N}.bin", CompressionLevel.Fastest);
-                    using var s = entry.Open();
-                    // Write placeholder or binary stream
-                    s.Write(Encoding.UTF8.GetBytes($"DATA_STUB_{col.RowCount}"));
-                }
+                var entry = archive.CreateEntry($"data/{col.Id:N}.bin", CompressionLevel.Fastest);
+                using var s = entry.Open();
+                s.Write(bytes);
             }
         }
     }
 
     private static void WriteFolderDataBuffers(Project project, string dataDir)
     {
-        foreach (var wb in CollectWorkbooks(project.RootFolder))
+        var cols = new List<ColumnBase>();
+        CollectColumns(project.RootFolder, cols);
+        foreach (var col in cols)
         {
-            foreach (var sheet in wb.Sheets)
+            byte[] bytes = GetColumnBytes(col);
+            if (bytes.Length > 0)
             {
-                foreach (var col in sheet.Columns)
-                {
-                    string filePath = Path.Combine(dataDir, $"{col.Id:N}.bin");
-                    File.WriteAllText(filePath, $"DATA_STUB_{col.RowCount}");
-                }
+                string filePath = Path.Combine(dataDir, $"{col.Id:N}.bin");
+                File.WriteAllBytes(filePath, bytes);
             }
         }
     }
 
-    private static Project RestoreProject(ProjectDto dto, Dictionary<string, byte[]> dataBuffers)
+    private static void RestoreFolder(Folder targetFolder, FolderDto folderDto, Dictionary<string, byte[]> dataBuffers)
     {
-        var project = new Project(dto.Name);
-        foreach (var wbDto in dto.Workbooks)
+        foreach (var subDto in folderDto.Subfolders)
+        {
+            var subFolder = targetFolder.AddFolder(subDto.Name);
+            RestoreFolder(subFolder, subDto, dataBuffers);
+        }
+
+        foreach (var wbDto in folderDto.Workbooks)
         {
             var wb = new Workbook(wbDto.Name);
-            // Replace default sheet with loaded sheets
             bool first = true;
             foreach (var sheetDto in wbDto.Sheets)
             {
@@ -375,15 +421,46 @@ public static class ProjectStorage
 
                 foreach (var colDto in sheetDto.Columns)
                 {
-                    var col = new NativeColumn<double>(colDto.Name, colDto.RowCount)
+                    double[] buffer;
+                    string key = colDto.Id.ToString("N");
+                    if (dataBuffers.TryGetValue(key, out var bytes) && bytes.Length >= colDto.RowCount * sizeof(double))
+                    {
+                        buffer = MemoryMarshal.Cast<byte, double>(bytes).Slice(0, colDto.RowCount).ToArray();
+                    }
+                    else
+                    {
+                        buffer = new double[colDto.RowCount];
+                    }
+
+                    var col = new NativeColumn<double>(colDto.Name, buffer)
                     {
                         Units = colDto.Units,
                         LongName = colDto.LongName
                     };
+
+                    foreach (int r in colDto.MaskedRows)
+                    {
+                        col.Mask.SetMasked(r, true);
+                    }
+
                     sheet.AddColumn(col);
                 }
             }
-            project.RootFolder.AddItem(wb);
+            targetFolder.AddItem(wb);
+        }
+    }
+
+    private static Project RestoreProject(ProjectDto dto, Dictionary<string, byte[]> dataBuffers)
+    {
+        var project = new Project(dto.Name);
+        if (dto.RootFolder != null && (dto.RootFolder.Subfolders.Count > 0 || dto.RootFolder.Workbooks.Count > 0))
+        {
+            RestoreFolder(project.RootFolder, dto.RootFolder, dataBuffers);
+        }
+        else if (dto.Workbooks.Count > 0)
+        {
+            var dummyDto = new FolderDto { Workbooks = dto.Workbooks };
+            RestoreFolder(project.RootFolder, dummyDto, dataBuffers);
         }
         return project;
     }
@@ -392,6 +469,15 @@ public static class ProjectStorage
     {
         public string Name { get; set; } = string.Empty;
         public Guid Id { get; set; }
+        public FolderDto RootFolder { get; set; } = new();
+        public List<WorkbookDto> Workbooks { get; set; } = [];
+    }
+
+    private sealed class FolderDto
+    {
+        public string Name { get; set; } = string.Empty;
+        public Guid Id { get; set; }
+        public List<FolderDto> Subfolders { get; set; } = [];
         public List<WorkbookDto> Workbooks { get; set; } = [];
     }
 
@@ -418,5 +504,6 @@ public static class ProjectStorage
         public string Designation { get; set; } = string.Empty;
         public string DataType { get; set; } = string.Empty;
         public int RowCount { get; set; }
+        public List<int> MaskedRows { get; set; } = [];
     }
 }

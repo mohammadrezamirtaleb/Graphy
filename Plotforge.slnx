@@ -21,6 +21,9 @@
   <Folder Name="/tests/Perf/">
     <Project Path="tests/Perf/Pf.PerfSpikes/Pf.PerfSpikes.csproj" />
   </Folder>
+  <Folder Name="/tests/Locale/">
+    <Project Path="tests/Locale/Pf.LocaleTests/Pf.LocaleTests.csproj" />
+  </Folder>
   <Folder Name="/tests/Unit/">
     <Project Path="tests/Unit/Pf.UnitTests/Pf.UnitTests.csproj" />
   </Folder>

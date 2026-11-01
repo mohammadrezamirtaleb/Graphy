@@ -215,7 +215,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P1-04 Command/undo system + ToScript().** *Acceptance:* state-hash property tests for every command; generated scripts reproduce state on a fresh project.
 - [x] **P1-05 Audit log** (hash-chained) + `pf audit verify`.
 - [x] **P1-06 Project format v1:** save/load, atomic writes, migrations framework, folder mode, spec at `docs/dev/file-format.md`. *Acceptance:* truncated/corrupt/zip-slip/zip-bomb files fail gracefully.
-- [ ] **P1-07 Culture hardening:** analyzer rules, locale test harness (de-DE, fr-FR, tr-TR, ja-JP, fa-IR). *Acceptance:* entire unit suite passes in all locales.
+- [x] **P1-07 Culture hardening:** analyzer rules, locale test harness (de-DE, fr-FR, tr-TR, ja-JP, fa-IR). *Acceptance:* entire unit suite passes in all locales.
 - [ ] **P1-08 Plugin abstractions + loader skeleton.**
 - [ ] **P1-09 WPF shell:** main window, dockable panels (Project Explorer/Project Browser, Properties/Inspector, Log, Console), theme, settings, recent files, window layout save/reset.
 - [ ] **P1-10 Command palette** with action registry.
