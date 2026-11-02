@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- Analysis Studio keeps X/Y selections independent, resets operation-specific defaults, and invalidates result actions after parameter edits.
+- Studio dropdowns now display readable selected values and editable text on dark surfaces; analysis configuration scrolls in shorter windows.
+
 ### Added
 - **Phase 10: Ecosystem, Packaging, In-App Recipes & 1.0 Release Readiness**:
   - `docs/user/migration-guide.md`: Migration guide with direct concept maps for researchers coming from OriginPro, GraphPad Prism, Microsoft Excel, and LabPlot.

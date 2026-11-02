@@ -77,6 +77,58 @@
         <Setter Property="Padding" Value="8,7" />
         <Setter Property="SelectionBrush" Value="#285A66" />
     </Style>
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="Background" Value="{StaticResource StudioPanel}" />
+        <Setter Property="Foreground" Value="{StaticResource StudioText}" />
+        <Setter Property="Padding" Value="8,7" />
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="ItemChrome" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                <ContentPresenter />
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="#285A66" /></Trigger>
+                <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="#285A66" /></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="Background" Value="{StaticResource StudioRaised}" />
+        <Setter Property="Foreground" Value="{StaticResource StudioText}" />
+        <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="8,7" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBox">
+            <Grid>
+                <Border x:Name="ComboChrome" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" />
+                <ToggleButton x:Name="DropDownToggle" Focusable="False" ClickMode="Press"
+                              IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                    <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent"><TextBlock Text="⌄" Foreground="{StaticResource StudioMuted}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" /></Border>
+                    </ControlTemplate></ToggleButton.Template>
+                </ToggleButton>
+                <ContentPresenter x:Name="SelectionContent" IsHitTestVisible="False" Margin="8,5,28,5" VerticalAlignment="Center"
+                                  Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
+                <TextBox x:Name="PART_EditableTextBox" Visibility="Collapsed" Margin="2,2,28,2" Background="Transparent" BorderThickness="0"
+                         IsReadOnly="{TemplateBinding IsReadOnly}" Foreground="{TemplateBinding Foreground}" />
+                <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
+                    <Border Background="{StaticResource StudioPanel}" BorderBrush="{StaticResource StudioBorder}" BorderThickness="1" CornerRadius="5"
+                            MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                        <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" /></ScrollViewer>
+                    </Border>
+                </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsEditable" Value="True">
+                    <Setter TargetName="SelectionContent" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="ComboChrome" Property="BorderBrush" Value="{StaticResource StudioAccent}" /></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
     <Style TargetType="ToolTip">
         <Setter Property="Background" Value="{StaticResource StudioRaised}" />
         <Setter Property="Foreground" Value="{StaticResource StudioText}" />

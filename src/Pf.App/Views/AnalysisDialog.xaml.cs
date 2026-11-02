@@ -71,13 +71,20 @@ public sealed partial class AnalysisDialog : Window, IDisposable
             AnalysisOperation.MovingAverage or AnalysisOperation.MedianFilter => "Window width (positive odd integer)", _ => "Parameter (not used)"
         };
         ParameterBox.IsEnabled = choice.Operation is AnalysisOperation.OneSampleT or AnalysisOperation.Histogram or AnalysisOperation.MovingAverage or AnalysisOperation.MedianFilter;
-        if (choice.Operation == AnalysisOperation.OneSampleT || choice.Operation == AnalysisOperation.Histogram) ParameterBox.Text = "0";
+        ParameterBox.Text = choice.Operation switch
+        {
+            AnalysisOperation.OneSampleT or AnalysisOperation.Histogram => "0",
+            AnalysisOperation.MovingAverage or AnalysisOperation.MedianFilter => "5",
+            _ => ParameterBox.Text
+        };
     }
 
     private void OnParameterChanged(object sender, TextChangedEventArgs e)
     {
         if (!_ready) return;
-        _prepared = null; ApplyButton.IsEnabled = false;
+        _prepared = null; _applied = null; ApplyButton.IsEnabled = false;
+        StatusLabel.Text = "Configuration changed. Calculate a new preview.";
+        EnableResultActions();
     }
 
     private async void OnPreview(object sender, RoutedEventArgs e) => await CalculateAsync(false).ConfigureAwait(true);
@@ -119,7 +126,11 @@ public sealed partial class AnalysisDialog : Window, IDisposable
     {
         _busy = busy;
         OperationPicker.IsEnabled = XPicker.IsEnabled = YPicker.IsEnabled = HistoryPicker.IsEnabled = PreviewButton.IsEnabled = !busy;
-        ParameterBox.IsEnabled = !busy;
+        ParameterBox.IsEnabled = !busy && OperationPicker.SelectedItem is OperationChoice
+        {
+            Operation: AnalysisOperation.OneSampleT or AnalysisOperation.Histogram or
+                AnalysisOperation.MovingAverage or AnalysisOperation.MedianFilter
+        };
         CancelButton.IsEnabled = busy;
         ApplyButton.IsEnabled = !busy && _prepared != null;
         EnableResultActions();

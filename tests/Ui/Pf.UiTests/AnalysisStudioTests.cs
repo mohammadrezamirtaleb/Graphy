@@ -3,6 +3,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using Pf.Api;
+using Pf.Analysis;
 using Pf.App.Views;
 using Pf.Data;
 
@@ -10,6 +11,106 @@ namespace Pf.UiTests;
 
 public sealed class AnalysisStudioTests
 {
+    [Fact]
+    public void SourcePickers_KeepIndependentSelections()
+    {
+        RunOnSta(() =>
+        {
+            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            var x = session.AddNativeColumn(sheet, "X", new[] { 1.0, 2, 3 });
+            var y = session.AddNativeColumn(sheet, "Y", new[] { 4.0, 5, 6 });
+            x.Designation = ColumnDesignation.X; y.Designation = ColumnDesignation.Y;
+            using var dialog = new AnalysisDialog(session, sheet);
+            var primary = Assert.IsType<ComboBox>(dialog.FindName("YPicker"));
+            var comparison = Assert.IsType<ComboBox>(dialog.FindName("XPicker"));
+            Assert.Same(y, primary.SelectedItem);
+            Assert.Same(x, comparison.SelectedItem);
+            comparison.SelectedItem = y;
+            comparison.SelectedItem = x;
+            Assert.Same(y, primary.SelectedItem);
+        });
+    }
+
+    [Fact]
+    public void DropdownTemplate_PresentsSelectionAndEditableTextOnDarkSurfaces()
+    {
+        RunOnSta(() =>
+        {
+            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            session.AddNativeColumn(sheet, "Y", new[] { 1.0, 2, 3 });
+            using var dialog = new AnalysisDialog(session, sheet);
+            var picker = Assert.IsType<ComboBox>(dialog.FindName("YPicker"));
+            picker.ApplyTemplate();
+            var chrome = Assert.IsType<Border>(picker.Template.FindName("ComboChrome", picker));
+            Assert.Same(picker.Background, chrome.Background);
+            Assert.NotEqual(picker.Background, picker.Foreground);
+            var selection = Assert.IsType<ContentPresenter>(picker.Template.FindName("SelectionContent", picker));
+            Assert.NotNull(selection.Content);
+            picker.IsEditable = true;
+            picker.ApplyTemplate();
+            var editor = Assert.IsType<TextBox>(picker.Template.FindName("PART_EditableTextBox", picker));
+            Assert.Equal(Visibility.Visible, editor.Visibility);
+            picker.Text = "new expression";
+            Assert.Equal("new expression", editor.Text);
+        });
+    }
+
+    [Fact]
+    public void OperationSwitches_ResetSmoothingDefaultsAndDisableUnusedParameters()
+    {
+        RunOnSta(() =>
+        {
+            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            session.AddNativeColumn(sheet, "Y", new[] { 1.0, 2, 3, 4, 5 });
+            using var dialog = new AnalysisDialog(session, sheet);
+            var operations = Assert.IsType<ComboBox>(dialog.FindName("OperationPicker"));
+            var parameter = Assert.IsType<TextBox>(dialog.FindName("ParameterBox"));
+            operations.SelectedIndex = (int)AnalysisOperation.Histogram;
+            Assert.Equal("0", parameter.Text);
+            operations.SelectedIndex = (int)AnalysisOperation.MovingAverage;
+            Assert.Equal("5", parameter.Text);
+            Assert.True(parameter.IsEnabled);
+            operations.SelectedIndex = (int)AnalysisOperation.OneSampleT;
+            operations.SelectedIndex = (int)AnalysisOperation.MedianFilter;
+            Assert.Equal("5", parameter.Text);
+            operations.SelectedIndex = (int)AnalysisOperation.Summary;
+            Assert.False(parameter.IsEnabled);
+        });
+    }
+
+    [Fact]
+    public void ParameterEdit_DetachesSavedResultActions()
+    {
+        RunOnSta(() =>
+        {
+            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            var y = session.AddNativeColumn(sheet, "Y", new[] { 1.0, 2, 3, 4, 5 });
+            var entry = session.AddAnalysis(PlotforgeSession.PrepareAnalysis(sheet, y, AnalysisOperation.Histogram));
+            using var dialog = new AnalysisDialog(session, sheet, AnalysisOperation.Histogram);
+            Assert.IsType<ComboBox>(dialog.FindName("HistoryPicker")).SelectedItem = entry;
+            var export = Assert.IsType<Button>(dialog.FindName("ExportButton"));
+            Assert.True(export.IsEnabled);
+            Assert.IsType<TextBox>(dialog.FindName("ParameterBox")).Text = "2";
+            Assert.False(export.IsEnabled);
+            Assert.False(Assert.IsType<Button>(dialog.FindName("RecalculateButton")).IsEnabled);
+            Assert.False(Assert.IsType<Button>(dialog.FindName("PublishButton")).IsEnabled);
+            Assert.Single(session.Analyses);
+        });
+    }
+
+    private static void RunOnSta(Action action)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try { action(); }
+            catch (Exception error) when (error is not OutOfMemoryException) { failure = error; }
+        });
+        thread.SetApartmentState(ApartmentState.STA); thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(20)));
+        if (failure != null) throw new AggregateException(failure);
+    }
+
     [Fact]
     public void Dialogs_LoadAndPresentApiBackedOperations()
     {
