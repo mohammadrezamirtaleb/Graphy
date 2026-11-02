@@ -252,45 +252,48 @@
                         <!-- Right Panel: Properties / Inspector -->
                         <layout:LayoutAnchorablePane DockWidth="290">
                             <layout:LayoutAnchorable Title="Inspector" ContentId="PropertiesInspector" CanClose="False" CanHide="True">
-                                <Grid Background="{DynamicResource StudioPanel}">
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                    </Grid.RowDefinitions>
-
-                                    <!-- Header & Format Painter Bar -->
-                                    <Border Grid.Row="0" Background="{DynamicResource StudioRaised}" Padding="8,6" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" CornerRadius="14">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding Properties.TargetObjectName}" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccentText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                            <Button Grid.Column="1" Command="{Binding Properties.CopyFormatCommand}" ToolTip="Copy Style (Format Painter)" Margin="4,0,2,0" Padding="6,2" FontSize="11">Copy</Button>
-                                            <Button Grid.Column="2" Command="{Binding Properties.PasteFormatCommand}" ToolTip="Apply Copied Style" Margin="2,0,2,0" Padding="6,2" FontSize="11">Paste</Button>
-                                            <Button Grid.Column="3" Command="{Binding OpenElementPropertiesCommand}" ToolTip="Open Full Element Customization Dialog (Ctrl+G)" Margin="2,0,0,0" Padding="6,2" FontSize="11">Edit…</Button>
+                                <Grid Background="{DynamicResource StudioPanel}" Margin="8">
+                                    <Grid x:Name="InspectorDetails" Visibility="{Binding Properties.HasSelection, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Text="{Binding Properties.TargetObjectName}" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource StudioText}" TextWrapping="Wrap" Margin="2,4,2,12" />
+                                        <WrapPanel Grid.Row="1" Margin="-3,0,0,12">
+                                            <Button Command="{Binding Properties.CopyFormatCommand}" Content="Copy style" ToolTip="Copy the selected object's style" Padding="10,6" FontSize="11" />
+                                            <Button Command="{Binding Properties.PasteFormatCommand}" Content="Paste style" ToolTip="Apply copied style" Padding="10,6" FontSize="11" />
+                                            <Button Command="{Binding OpenElementPropertiesCommand}" Content="Edit…" ToolTip="Full customization (Ctrl+G)" Padding="10,6" FontSize="11" />
+                                        </WrapPanel>
+                                        <Grid Grid.Row="2" Margin="0,0,0,14">
+                                            <TextBox x:Name="InspectorFilter" AutomationProperties.Name="Filter inspector properties"
+                                                     Text="{Binding Properties.SearchFilter, UpdateSourceTrigger=PropertyChanged}" Padding="10,8" />
+                                            <TextBlock Text="Filter properties…" Margin="10,8" IsHitTestVisible="False" Foreground="{DynamicResource StudioMuted}">
+                                                <TextBlock.Style><Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=InspectorFilter}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                                </Style></TextBlock.Style>
+                                            </TextBlock>
                                         </Grid>
-                                    </Border>
-
-                                    <!-- Search Filter -->
-                                    <Border Grid.Row="1" Background="{DynamicResource StudioBase}" Padding="10,8" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" CornerRadius="14">
-                                        <TextBox AutomationProperties.Name="Filter inspector properties" ToolTip="Filter properties by name" Text="{Binding Properties.SearchFilter, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="{DynamicResource StudioBorder}" Padding="4,2" FontSize="11" />
-                                    </Border>
-
-                                    <!-- Properties DataGrid -->
-                                    <DataGrid Grid.Row="2" ItemsSource="{Binding Properties.Properties}" AutoGenerateColumns="False"
-                                              CanUserAddRows="False" CanUserDeleteRows="False" Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioText}"
-                                              RowBackground="{DynamicResource StudioPanel}" AlternatingRowBackground="{DynamicResource StudioRaised}" GridLinesVisibility="Horizontal"
-                                              HorizontalGridLinesBrush="{DynamicResource StudioBorder}" BorderThickness="0">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Property" Binding="{Binding DisplayName}" Width="*" IsReadOnly="True" />
-                                            <DataGridTextColumn Header="Value" Binding="{Binding Value, UpdateSourceTrigger=LostFocus}" Width="*" />
-                                            <DataGridTextColumn Header="Group" Binding="{Binding Category}" Width="65" IsReadOnly="True" />
-                                        </DataGrid.Columns>
-                                    </DataGrid>
+                                        <DataGrid Grid.Row="3" ItemsSource="{Binding Properties.Properties}" AutoGenerateColumns="False"
+                                                  CanUserAddRows="False" CanUserDeleteRows="False" GridLinesVisibility="None" BorderThickness="0">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Property" Binding="{Binding DisplayName}" Width="*" IsReadOnly="True" />
+                                                <DataGridTextColumn Header="Value" Binding="{Binding Value, UpdateSourceTrigger=LostFocus}" Width="*" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </Grid>
+                                    <StackPanel x:Name="InspectorEmptyState" VerticalAlignment="Center" Margin="14,24">
+                                        <StackPanel.Style><Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers><DataTrigger Binding="{Binding Properties.HasSelection}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                                        </Style></StackPanel.Style>
+                                        <TextBlock Text="Make it yours" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" TextWrapping="Wrap" />
+                                        <TextBlock Text="Select a graph, axis, curve, or column to explore its properties."
+                                                   Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="21" />
+                                    </StackPanel>
                                 </Grid>
                             </layout:LayoutAnchorable>
                         </layout:LayoutAnchorablePane>

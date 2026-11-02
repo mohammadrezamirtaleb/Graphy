@@ -62,6 +62,8 @@ public sealed class StudioNavigationTests
                 dock.UpdateLayout();
                 Assert.Contains(VisualDescendants(dock).OfType<WelcomeView>(), view => view.Visibility == Visibility.Visible);
                 Assert.Contains(VisualDescendants(dock).OfType<TextBlock>(), text => text.Text == "Start");
+                Assert.Equal(Visibility.Collapsed, Assert.IsType<Grid>(window.FindName("InspectorDetails")).Visibility);
+                Assert.Equal(Visibility.Visible, Assert.IsType<StackPanel>(window.FindName("InspectorEmptyState")).Visibility);
 
                 window.ViewModel.LoadSpectroscopySampleCommand.Execute(null);
                 var figure = Assert.Single(dock.Layout.Descendents().OfType<LayoutDocument>(),
@@ -72,6 +74,12 @@ public sealed class StudioNavigationTests
                 dock.UpdateLayout();
                 var pane = Assert.Single(VisualDescendants(dock).OfType<LayoutDocumentPaneControl>());
                 Assert.Same(figure, pane.SelectedItem);
+                Assert.Equal(Visibility.Visible, Assert.IsType<Grid>(window.FindName("InspectorDetails")).Visibility);
+                Assert.Equal(Visibility.Collapsed, Assert.IsType<StackPanel>(window.FindName("InspectorEmptyState")).Visibility);
+                window.ViewModel.Properties.InspectObject(null);
+                dock.UpdateLayout();
+                Assert.Equal(Visibility.Collapsed, Assert.IsType<Grid>(window.FindName("InspectorDetails")).Visibility);
+                Assert.Equal(Visibility.Visible, Assert.IsType<StackPanel>(window.FindName("InspectorEmptyState")).Visibility);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {

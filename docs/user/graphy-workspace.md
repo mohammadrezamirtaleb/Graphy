@@ -20,3 +20,7 @@ figure-preflight features. Their scope and acceptance gates are documented in
 Choose **View → Toggle Light/Dark Theme** to switch modes. The preference persists
 across launches. Secondary surfaces use coordinated gray tones; text accents use
 contrast-adjusted orange while primary action fills retain exactly `#FB8500`.
+
+The inspector shows selection guidance until an object is selected. Its title and
+style actions occupy separate rows; use **Filter properties…** to search the
+two-column Property/Value table. Clearing selection restores the guidance view.

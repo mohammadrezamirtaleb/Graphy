@@ -105,6 +105,9 @@ public class PropertiesViewModel : INotifyPropertyChanged
 
     public object? CurrentTarget => _currentTarget;
 
+    /// <summary>Whether the inspector has an object to edit.</summary>
+    public bool HasSelection => _currentTarget != null;
+
     public ObservableCollection<PropertyItemViewModel> AllProperties { get; } = [];
     public ObservableCollection<PropertyItemViewModel> Properties { get; } = [];
 
@@ -144,6 +147,8 @@ public class PropertiesViewModel : INotifyPropertyChanged
     public void InspectObject(object? obj)
     {
         _currentTarget = obj;
+        OnPropertyChanged(nameof(CurrentTarget));
+        OnPropertyChanged(nameof(HasSelection));
         AllProperties.Clear();
 
         if (obj == null)
