@@ -237,8 +237,8 @@ public partial class MainWindow : Window
     private void OnAbout_Click(object sender, RoutedEventArgs e)
     {
         MessageBox.Show(
-            "Plotforge v0.1.0\nScientific Graphing and Data Analysis\nBuilt with C# 14 / .NET 10 LTS and SkiaSharp.\n\nPermissive Apache-2.0 / MIT Architecture.",
-            "About Plotforge",
+            "Graphy v0.1.0\nScientific Graphing and Data Analysis\nBuilt with C# 14 / .NET 10 LTS and SkiaSharp.\n\nPermissive Apache-2.0 / MIT Architecture.",
+            "About Graphy",
             MessageBoxButton.OK,
             MessageBoxImage.Information);
     }

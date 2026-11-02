@@ -30,7 +30,7 @@ public class ConsoleViewModel : INotifyPropertyChanged
     public ConsoleViewModel()
     {
         ExecuteCommand = new RelayCommand(RunInput);
-        OutputLines.Add("Plotforge Interactive Console v0.1.0");
+        OutputLines.Add("Graphy Interactive Console v0.1.0");
         OutputLines.Add("Type C# script expressions or command statements and press Enter.");
     }
 
@@ -53,7 +53,7 @@ public class ConsoleViewModel : INotifyPropertyChanged
         }
         else if (string.Equals(cmd, "version", StringComparison.OrdinalIgnoreCase))
         {
-            OutputLines.Add("Plotforge v0.1.0 (.NET 10 LTS x64 Native)");
+            OutputLines.Add("Graphy v0.1.0 (.NET 10 LTS x64 Native)");
         }
         else
         {

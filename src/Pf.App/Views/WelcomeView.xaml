@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="{DynamicResource StudioBase}" AutomationProperties.Name="Start your next discovery">
     <ScrollViewer Background="{DynamicResource StudioBase}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid Margin="28,28" MaxWidth="800" HorizontalAlignment="Stretch">
+        <Grid Margin="36,36" MaxWidth="800" HorizontalAlignment="Stretch">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -13,11 +13,11 @@
             <Grid>
               <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
               <StackPanel Margin="0,0,12,0">
-                <TextBlock Text="YOUR NEXT DISCOVERY STARTS HERE" Foreground="{DynamicResource StudioAccent}"
+                <TextBlock Text="GRAPHY / YOUR RESEARCH, IN FOCUS" Foreground="{DynamicResource StudioAccent}"
                            FontSize="10" FontWeight="SemiBold" />
-                <TextBlock Text="From raw data.&#x0a;To a clear story." Foreground="{DynamicResource StudioText}"
-                           FontSize="30" FontWeight="SemiBold" LineHeight="38" Margin="0,12,0,10" />
-                <TextBlock Text="Explore your data and create figures worth sharing."
+                <TextBlock Text="Make the data&#x0a;make sense." Foreground="{DynamicResource StudioText}"
+                           FontSize="36" FontWeight="SemiBold" LineHeight="44" Margin="0,12,0,10" />
+                <TextBlock Text="A calm space for complex questions. Explore, analyze, and shape your next discovery."
                            Foreground="{DynamicResource StudioMuted}" FontSize="13" TextWrapping="Wrap" />
                 <WrapPanel Margin="-3,20,0,22">
                     <Button Command="{Binding ImportCsvCommand}" Content="Import your data  ↗"
@@ -29,10 +29,10 @@
                         <Canvas Width="280" Height="140" ClipToBounds="True">
                             <Path Data="M 15,15 V 120 H 270 M 15,85 H 270 M 15,50 H 270" Stroke="#2B3D56" StrokeThickness="1" />
                             <Path Data="M 15,111 C 45,110 60,107 80,95 S 103,15 125,26 S 143,111 166,104 S 186,60 205,68 S 234,111 270,107"
-                                  Stroke="#5EE0C0" StrokeThickness="2.5" />
+                                  Stroke="#BEABFF" StrokeThickness="2.5" />
                             <Path Data="M 15,116 C 56,114 76,112 93,108 S 113,56 134,65 S 155,115 180,111 S 205,83 226,88 S 247,115 270,113"
-                                  Stroke="#93A5FF" StrokeThickness="2" />
-                            <Ellipse Canvas.Left="122" Canvas.Top="23" Width="7" Height="7" Fill="#5EE0C0" />
+                                  Stroke="#80D8C5" StrokeThickness="2" />
+                            <Ellipse Canvas.Left="122" Canvas.Top="23" Width="7" Height="7" Fill="#BEABFF" />
                             <TextBlock Canvas.Left="18" Canvas.Top="126" Text="SIGNAL / ILLUSTRATION" FontSize="8" Foreground="#A9BAD0" />
                         </Canvas>
                     </Viewbox>
@@ -44,13 +44,13 @@
             </Grid>
             <StackPanel Grid.Row="3">
               <UniformGrid Columns="3" Margin="-3,0">
-                <Button Command="{Binding LoadSpectroscopySampleCommand}" AutomationProperties.Name="Open spectroscopy sample" HorizontalContentAlignment="Stretch" Padding="12,14" Margin="3">
-                    <StackPanel><TextBlock Text="∿" FontSize="24" Foreground="#5EE0C0" /><TextBlock Text="Spectroscopy" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Gaussian peaks" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
+                <Button Command="{Binding LoadSpectroscopySampleCommand}" AutomationProperties.Name="Open spectroscopy sample" HorizontalContentAlignment="Stretch" Padding="18,20" Margin="3">
+                    <StackPanel><TextBlock Text="∿" FontSize="24" Foreground="#BEABFF" /><TextBlock Text="Spectroscopy" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Gaussian peaks" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
                 </Button>
-                <Button Command="{Binding LoadSensorKineticsSampleCommand}" AutomationProperties.Name="Open sensor kinetics sample" HorizontalContentAlignment="Stretch" Padding="12,14" Margin="3">
-                    <StackPanel><TextBlock Text="⌁" FontSize="24" Foreground="#93A5FF" /><TextBlock Text="Sensor kinetics" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Time series" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
+                <Button Command="{Binding LoadSensorKineticsSampleCommand}" AutomationProperties.Name="Open sensor kinetics sample" HorizontalContentAlignment="Stretch" Padding="18,20" Margin="3">
+                    <StackPanel><TextBlock Text="⌁" FontSize="24" Foreground="#80D8C5" /><TextBlock Text="Sensor kinetics" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Time series" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
                 </Button>
-                <Button Command="{Binding LoadDoseResponseSampleCommand}" AutomationProperties.Name="Open dose response sample" HorizontalContentAlignment="Stretch" Padding="12,14" Margin="3">
+                <Button Command="{Binding LoadDoseResponseSampleCommand}" AutomationProperties.Name="Open dose response sample" HorizontalContentAlignment="Stretch" Padding="18,20" Margin="3">
                     <StackPanel><TextBlock Text="⤴" FontSize="24" Foreground="#F2BF78" /><TextBlock Text="Dose–response" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Biology assay" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
                 </Button>
               </UniformGrid>

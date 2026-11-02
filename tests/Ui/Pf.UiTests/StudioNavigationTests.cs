@@ -4,8 +4,12 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Windows;
+using System.Windows.Media;
+using Pf.App.Views;
+using System.Windows.Controls;
 using System.Xml.Linq;
 using AvalonDock;
+using AvalonDock.Controls;
 using AvalonDock.Layout;
 using AvalonDock.Serializer.Xml;
 using Pf.App;
@@ -15,6 +19,21 @@ namespace Pf.UiTests;
 public sealed class StudioNavigationTests
 {
     [Fact]
+    public void Shell_UsesGraphyBrandAndRoundedSurfacesWithoutOutlines()
+    {
+        var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));
+        var surfaces = shell.Descendants().Where(element => element.Name.LocalName == "Border").ToArray();
+        Assert.NotEmpty(surfaces);
+        foreach (var surface in surfaces)
+        {
+            Assert.Equal("14", (string?)surface.Attribute("CornerRadius"));
+            Assert.True(surface.Attribute("BorderThickness") == null ||
+                (string?)surface.Attribute("BorderThickness") == "0");
+        }
+        Assert.Contains(shell.Descendants(), element => (string?)element.Attribute("Text") == "Graphy");
+    }
+
+    [Fact]
     public void LegacyLayout_AddsStartOnceAndSampleSelectsItsFigure()
     {
         Exception? failure = null;
@@ -23,6 +42,7 @@ public sealed class StudioNavigationTests
             try
             {
                 var window = new MainWindow();
+                Assert.StartsWith("Graphy", window.ViewModel.WindowTitle, StringComparison.Ordinal);
                 var dock = Assert.IsType<DockingManager>(window.FindName("DockManager"));
                 using var writer = new StringWriter(CultureInfo.InvariantCulture);
                 new XmlLayoutSerializer(dock).Serialize(writer);
@@ -36,6 +56,12 @@ public sealed class StudioNavigationTests
                     document => document.ContentId == "Doc_Start");
                 Assert.True(start.IsSelected);
                 Assert.Equal("Start", start.Title);
+                dock.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+                dock.Measure(new Size(1440, 900));
+                dock.Arrange(new Rect(0, 0, 1440, 900));
+                dock.UpdateLayout();
+                Assert.Contains(VisualDescendants(dock).OfType<WelcomeView>(), view => view.Visibility == Visibility.Visible);
+                Assert.Contains(VisualDescendants(dock).OfType<TextBlock>(), text => text.Text == "Start");
 
                 window.ViewModel.LoadSpectroscopySampleCommand.Execute(null);
                 var figure = Assert.Single(dock.Layout.Descendents().OfType<LayoutDocument>(),
@@ -43,6 +69,9 @@ public sealed class StudioNavigationTests
                 Assert.True(figure.IsSelected);
                 Assert.Equal("Figure canvas", figure.Title);
                 Assert.False(start.IsSelected);
+                dock.UpdateLayout();
+                var pane = Assert.Single(VisualDescendants(dock).OfType<LayoutDocumentPaneControl>());
+                Assert.Same(figure, pane.SelectedItem);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
@@ -54,4 +83,14 @@ public sealed class StudioNavigationTests
         Assert.True(thread.Join(TimeSpan.FromSeconds(20)));
         if (failure != null) throw new AggregateException(failure);
     }
+    private static System.Collections.Generic.IEnumerable<DependencyObject> VisualDescendants(DependencyObject parent)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            yield return child;
+            foreach (var descendant in VisualDescendants(child)) yield return descendant;
+        }
+    }
+
 }

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Renamed the desktop product to Graphy while preserving existing API, settings and project compatibility.
+- Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
+
 ### Fixed
 - Migration registration rejects non-advancing versions; migration execution rejects downgrades and target overshoots instead of hanging or returning the wrong schema.
 - Analysis Studio keeps X/Y selections independent, resets operation-specific defaults, and invalidates result actions after parameter edits.

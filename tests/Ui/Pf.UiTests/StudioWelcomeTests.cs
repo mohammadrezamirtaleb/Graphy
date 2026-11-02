@@ -33,7 +33,7 @@ public sealed class StudioWelcomeTests
                 welcome.UpdateLayout();
 
                 var background = Assert.IsType<SolidColorBrush>(welcome.Background);
-                Assert.Equal(Color.FromRgb(13, 20, 34), background.Color);
+                Assert.Equal(Color.FromRgb(17, 18, 22), background.Color);
 
                 var scroll = Assert.IsType<ScrollViewer>(welcome.Content);
                 Assert.True(scroll.ExtentWidth <= scroll.ViewportWidth + 1);
@@ -41,6 +41,10 @@ public sealed class StudioWelcomeTests
                 Assert.Equal(5, buttons.Length);
                 foreach (var button in buttons)
                 {
+                    button.ApplyTemplate();
+                    var surface = Assert.IsType<Border>(button.Template.FindName("Chrome", button));
+                    Assert.Equal(new Thickness(0), surface.BorderThickness);
+                    Assert.True(surface.CornerRadius.TopLeft >= 10);
                     Assert.NotNull(button.Command);
                     Assert.True(button.Command.CanExecute(null));
                     button.Command.Execute(null);

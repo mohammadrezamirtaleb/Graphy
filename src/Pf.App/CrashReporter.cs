@@ -101,8 +101,8 @@ public static class CrashReporter
     private static void ShowCrashNotification(Exception ex, string dumpPath)
     {
         MessageBox.Show(
-            $"An unexpected error occurred in Plotforge:\n\n{ex.Message}\n\nCrash dump saved to:\n{dumpPath}\n\nYour active project was automatically saved to autosave snapshot.",
-            "Plotforge - Unexpected Error",
+            $"An unexpected error occurred in Graphy:\n\n{ex.Message}\n\nCrash dump saved to:\n{dumpPath}\n\nYour active project was automatically saved to autosave snapshot.",
+            "Graphy — Unexpected Error",
             MessageBoxButton.OK,
             MessageBoxImage.Error);
     }

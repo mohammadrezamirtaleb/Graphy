@@ -219,8 +219,8 @@ public class MainViewModel : INotifyPropertyChanged
     }
 
     public string WindowTitle => string.IsNullOrWhiteSpace(_currentFilePath)
-        ? $"Plotforge - {CurrentProject.Name}"
-        : $"Plotforge - {CurrentProject.Name} [{_currentFilePath}]";
+        ? $"Graphy — {CurrentProject.Name}"
+        : $"Graphy — {CurrentProject.Name} [{_currentFilePath}]";
 
     public string StatusText
     {
@@ -367,7 +367,7 @@ public class MainViewModel : INotifyPropertyChanged
         OpenSmartFormulaCommand = new RelayCommand(OpenSmartFormula);
 
         CheckForRecoveries();
-        Log.AddInfo("Plotforge shell initialized.");
+        Log.AddInfo("Graphy shell initialized.");
         var auditEntry = Audit.Append(Environment.UserName, "ProjectCreated", "new Project()", "GENESIS");
         Log.AddAudit(auditEntry);
     }
@@ -501,8 +501,8 @@ public class MainViewModel : INotifyPropertyChanged
     {
         var dlg = new Microsoft.Win32.OpenFileDialog
         {
-            Filter = "Plotforge Project (*.pfp)|*.pfp|All Files (*.*)|*.*",
-            Title = "Open Plotforge Project"
+            Filter = "Graphy Project (*.pfp)|*.pfp|All Files (*.*)|*.*",
+            Title = "Open Graphy Project"
         };
         if (dlg.ShowDialog() == true)
         {
@@ -616,8 +616,8 @@ public class MainViewModel : INotifyPropertyChanged
     {
         var dlg = new Microsoft.Win32.SaveFileDialog
         {
-            Filter = "Plotforge Project (*.pfp)|*.pfp|All Files (*.*)|*.*",
-            Title = "Save Plotforge Project As",
+            Filter = "Graphy Project (*.pfp)|*.pfp|All Files (*.*)|*.*",
+            Title = "Save Graphy Project As",
             FileName = $"{CurrentProject.Name}.pfp"
         };
         if (dlg.ShowDialog() == true)
