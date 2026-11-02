@@ -1054,8 +1054,8 @@ public class MainViewModel : INotifyPropertyChanged
         var wb = new Workbook("Book1");
         var sheet = wb["Sheet1"];
 
-        var colA = new NativeColumn<double>("X", 10) { Units = "s", LongName = "Time" };
-        var colB = new NativeColumn<double>("Y", 10) { Units = "V", LongName = "Signal" };
+        var colA = new NativeColumn<double>("X", 10) { Units = "s", LongName = "Time", Designation = ColumnDesignation.X };
+        var colB = new NativeColumn<double>("Y", 10) { Units = "V", LongName = "Signal", Designation = ColumnDesignation.Y };
 
         for (int i = 0; i < 10; i++)
         {

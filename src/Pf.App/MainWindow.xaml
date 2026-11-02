@@ -126,7 +126,7 @@
         </Menu>
 
         <!-- Studio header: project context, global search, and primary actions. -->
-        <Border Grid.Row="1" Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" Padding="24,18" Margin="12,8,12,0" CornerRadius="14">
+        <Border Grid.Row="1" Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" Padding="20,12" Margin="12,8,12,0" CornerRadius="14">
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -135,8 +135,8 @@
                     </Border>
                     <StackPanel><TextBlock Text="Graphy" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" /><TextBlock Text="RESEARCH STUDIO" FontSize="9" Foreground="{DynamicResource StudioMuted}" /></StackPanel>
                 </StackPanel>
-                <Button Grid.Column="1" Command="{Binding OpenPaletteCommand}" Style="{StaticResource QuietAction}" HorizontalAlignment="Center"
-                        ToolTip="Search every command (Ctrl+K)" Padding="18,9" MinWidth="210" AutomationProperties.Name="Search commands">
+                <Button Grid.Column="1" Command="{Binding OpenPaletteCommand}" HorizontalAlignment="Center"
+                        ToolTip="Search every command (Ctrl+K)" Padding="16,9" MinWidth="210" AutomationProperties.Name="Search commands">
                     <TextBlock><Run Text="⌕   Search commands" Foreground="{DynamicResource StudioMuted}" /><Run Text="     Ctrl K" Foreground="{DynamicResource StudioAccentText}" /></TextBlock>
                 </Button>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -154,7 +154,7 @@
                 <layout:LayoutPanel Orientation="Vertical">
                     <layout:LayoutPanel Orientation="Horizontal">
                         <!-- Left Panel: Project Explorer -->
-                        <layout:LayoutAnchorablePane DockWidth="220">
+                        <layout:LayoutAnchorablePane DockWidth="240">
                             <layout:LayoutAnchorable Title="Project Explorer" ContentId="ProjectExplorer" CanClose="False" CanHide="True">
                                 <Grid Background="{DynamicResource StudioPanel}">
                                     <TreeView ItemsSource="{Binding Explorer.RootNodes}" Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioText}" BorderThickness="0"
@@ -165,9 +165,8 @@
                                             <HierarchicalDataTemplate DataType="{x:Type vm:ProjectNodeViewModel}" ItemsSource="{Binding Children}">
                                                 <StackPanel Orientation="Horizontal" Margin="2">
                                                     <TextBlock Text="◇" FontSize="16" Foreground="{DynamicResource StudioAccentText}" Margin="0,0,8,0" />
-                                                    <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="{DynamicResource StudioText}" />
-                                                    <TextBlock Text="  ·  " Foreground="{DynamicResource StudioMuted}" />
-                                                    <TextBlock Text="{Binding NodeType}" Foreground="{DynamicResource StudioMuted}" FontSize="11" />
+                                                    <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="{DynamicResource StudioText}"
+                                                               ToolTip="{Binding NodeType}" TextTrimming="CharacterEllipsis" MaxWidth="170" />
 
                                                 </StackPanel>
                                             </HierarchicalDataTemplate>
@@ -201,7 +200,7 @@
                                             <TextBlock Grid.Column="1" Text="ƒ(x)" VerticalAlignment="Center" FontStyle="Italic" FontWeight="Bold" Foreground="{DynamicResource StudioMuted}" Margin="0,0,8,0" />
                                             <ComboBox IsEditable="True" IsTextSearchEnabled="True" ItemsSource="{Binding FormulaSuggestions}" AutomationProperties.Name="Column formula" Grid.Column="2" x:Name="FormulaTextBox" Text="{Binding CurrentFormulaText, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Padding="6,4" ToolTip="Formula expression (e.g. A*2 + 1, sin(A), A^2 - B)" />
                                             <Button Grid.Column="3" Content="Apply" Command="{Binding ApplyFormulaCommand}" Margin="6,0,0,0" Padding="12,4" FontWeight="SemiBold" Style="{DynamicResource PrimaryAction}" />
-                                            <TextBlock Grid.Column="4" Text="{Binding FormulaStatusText}" Foreground="{DynamicResource StudioAccentText}" VerticalAlignment="Center" Margin="8,0,4,0" FontSize="11" />
+                                            <TextBlock Grid.Column="4" MaxWidth="200" TextTrimming="CharacterEllipsis" ToolTip="{Binding FormulaStatusText}" Text="{Binding FormulaStatusText}" Foreground="{DynamicResource StudioAccentText}" VerticalAlignment="Center" Margin="8,0,4,0" FontSize="11" />
                                         </Grid>
                                     </Border>
                                     <controls:WorksheetControl Grid.Row="1" x:Name="SheetViewportControl" Worksheet="{Binding ActiveWorksheet}" />
@@ -214,7 +213,7 @@
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
                                     <!-- Graph Interaction Toolbar -->
-                                    <Border Grid.Row="0" Background="{DynamicResource StudioRaised}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" Padding="8,6" CornerRadius="14">
+                                    <Border Grid.Row="0" Visibility="{Binding HasActiveGraph, Converter={StaticResource BoolToVisibilityConverter}}" Background="{DynamicResource StudioRaised}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" Padding="8,6" CornerRadius="14">
                                         <WrapPanel>
                                             <Button Command="{Binding SelectToolCommand}" ToolTip="Select Tool (Ctrl+1)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Pointer" />
                                             <Button Command="{Binding ZoomToolCommand}" ToolTip="Zoom Rectangle (Ctrl+2)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Zoom" />
@@ -232,7 +231,16 @@
                                             <Button Command="{Binding OpenMultiPanelLayoutCommand}" ToolTip="Arrange Multi-Panel Figure Layout (Ctrl+Shift+M)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Multi-Panel..." />
                                         </WrapPanel>
                                     </Border>
-                                    <controls:PlotView Grid.Row="1" x:Name="GraphPlotView"
+                                    <StackPanel Grid.Row="1" x:Name="FigureEmptyState" VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="360" Margin="28">
+                                        <StackPanel.Style><Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers><DataTrigger Binding="{Binding HasActiveGraph}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                                        </Style></StackPanel.Style>
+                                        <TextBlock Text="Bring your data into view" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                        <TextBlock Text="Choose your columns and a plot type. You can refine every detail afterward." TextWrapping="Wrap" Foreground="{DynamicResource StudioMuted}" Margin="0,12,0,18" LineHeight="22" />
+                                        <Button Content="Create a figure…" Command="{Binding OpenPlotSetupCommand}" Style="{StaticResource PrimaryAction}" HorizontalAlignment="Left" />
+                                    </StackPanel>
+                                    <controls:PlotView Grid.Row="1" x:Name="GraphPlotView" Visibility="{Binding HasActiveGraph, Converter={StaticResource BoolToVisibilityConverter}}"
                                                        InteractionController="{Binding ActiveGraphInteraction}"
                                                        Scene="{Binding ActiveGraphScene}">
                                         <controls:PlotView.InputBindings>

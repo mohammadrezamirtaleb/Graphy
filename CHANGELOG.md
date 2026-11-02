@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Changed
+- Refined compact Start, top-aligned pane navigation, explorer labels, figure empty state and contextual analysis setup; worksheet display reduces floating-point noise while retaining full-precision editing and copy.
 - Applied the requested Graphy orange (#FB8500) with light gray (#F8F9FA) and dark gray (#495057) themes; theme switching now updates existing controls and newly opened dialogs.
 - Added an evidence-based OriginPro comparison and acceptance gates for analysis branches, evidence maps, figure preflight and uncertainty workflows.
 - Applied the shared rounded, stroke-free palette to analysis, tour, plot setup, element properties and multi-panel dialogs.
@@ -14,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
 
 ### Fixed
+- Source column changes preserve analysis parameters; Smart Formula selectors stay independent and starter X/Y column roles are explicit.
 - Worksheet drawing and cell editors now follow the active Graphy palette instead of the legacy navy/mint colors.
 - Refined the inspector empty state: clear selection guidance replaces inactive controls, with a separate title, wrapping style actions, labeled filter and two-column property table when selected.
 - Migration registration rejects non-advancing versions; migration execution rejects downgrades and target overshoots instead of hanging or returning the wrong schema.

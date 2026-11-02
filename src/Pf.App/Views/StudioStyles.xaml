@@ -124,7 +124,7 @@
                 </ToggleButton>
                 <ContentPresenter x:Name="SelectionContent" IsHitTestVisible="False" Margin="8,5,28,5" VerticalAlignment="Center"
                                   Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" />
-                <TextBox x:Name="PART_EditableTextBox" Visibility="Collapsed" Margin="2,2,28,2" Background="Transparent" BorderThickness="0"
+                <TextBox x:Name="PART_EditableTextBox" Padding="6,2" VerticalContentAlignment="Center" Visibility="Collapsed" Margin="2,2,28,2" Background="Transparent" BorderThickness="0"
                          IsReadOnly="{TemplateBinding IsReadOnly}" Foreground="{TemplateBinding Foreground}" />
                 <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
                     <Border Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" CornerRadius="14"
@@ -288,7 +288,7 @@
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ad:LayoutAnchorablePaneControl">
             <Border Background="{DynamicResource StudioPanel}" CornerRadius="14" Padding="8" Margin="4">
                 <DockPanel>
-                    <ItemsPresenter DockPanel.Dock="Bottom" Margin="0,8,0,0" />
+                    <ItemsPresenter DockPanel.Dock="Top" Margin="0,0,0,8" />
                     <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
                 </DockPanel>
             </Border>

@@ -27,3 +27,11 @@ two-column Property/Value table. Clearing selection restores the guidance view.
 
 The worksheet and its cell editor follow the selected theme. The palette updates
 without recreating the worksheet or changing its data and selection.
+
+Start keeps import, open and sample actions visible in a compact workspace. Pane
+labels appear at the top, and explorer object types are available as tooltips.
+The empty figure workspace provides **Create a figure…** instead of inactive tools.
+Worksheet floating-point values display up to eight significant digits for
+readability; editing and copying retain the original full-precision values.
+Analysis Studio reveals fields relevant to the selected operation and preserves
+parameters when source columns change. Saved results appear after the first save.

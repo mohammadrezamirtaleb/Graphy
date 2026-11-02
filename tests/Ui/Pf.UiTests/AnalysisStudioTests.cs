@@ -12,6 +12,30 @@ namespace Pf.UiTests;
 public sealed class AnalysisStudioTests
 {
     [Fact]
+    public void AnalysisConfiguration_ShowsRelevantFieldsAndPreservesParameterOnSourceChange()
+    {
+        RunOnSta(() =>
+        {
+            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            session.AddNativeColumn(sheet, "X", new[] { 1.0, 2, 3 });
+            var y = session.AddNativeColumn(sheet, "Y", new[] { 4.0, 5, 6 });
+            using var dialog = new AnalysisDialog(session, sheet);
+            var operations = Assert.IsType<ComboBox>(dialog.FindName("OperationPicker"));
+            var parameterPanel = Assert.IsType<StackPanel>(dialog.FindName("ParameterPanel"));
+            Assert.Equal(Visibility.Collapsed, parameterPanel.Visibility);
+            Assert.Equal(Visibility.Collapsed, Assert.IsType<ComboBox>(dialog.FindName("XPicker")).Visibility);
+            Assert.Equal(Visibility.Visible, Assert.IsType<Border>(dialog.FindName("ResultEmptyState")).Visibility);
+            Assert.Equal(Visibility.Collapsed, Assert.IsType<DataGrid>(dialog.FindName("MetricGrid")).Visibility);
+            operations.SelectedIndex = (int)AnalysisOperation.MovingAverage;
+            Assert.Equal(Visibility.Visible, parameterPanel.Visibility);
+            var parameter = Assert.IsType<TextBox>(dialog.FindName("ParameterBox"));
+            parameter.Text = "7";
+            Assert.IsType<ComboBox>(dialog.FindName("YPicker")).SelectedItem = y;
+            Assert.Equal("7", parameter.Text);
+        });
+    }
+
+    [Fact]
     public void SourcePickers_KeepIndependentSelections()
     {
         RunOnSta(() =>
@@ -130,7 +154,13 @@ public sealed class AnalysisStudioTests
                 sheet.AddColumn(new TextColumn("Output", ["", ""]));
                 var smart = new SmartFormulaDialog(session, sheet);
                 Assert.Equal("trim()", Assert.IsType<TextBox>(smart.FindName("RuleBox")).Text);
-                Assert.Equal(2, Assert.IsType<ComboBox>(smart.FindName("SourcePicker")).Items.Count);
+                var source = Assert.IsType<ComboBox>(smart.FindName("SourcePicker"));
+                var target = Assert.IsType<ComboBox>(smart.FindName("TargetPicker"));
+                Assert.Equal(2, source.Items.Count);
+                Assert.NotSame(source.SelectedItem, target.SelectedItem);
+                target.SelectedIndex = 0;
+                target.SelectedIndex = 1;
+                Assert.Equal(0, source.SelectedIndex);
             }
             catch (Exception error) when (error is not OutOfMemoryException) { failure = error; }
         });

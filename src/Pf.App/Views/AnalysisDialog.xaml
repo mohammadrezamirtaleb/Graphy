@@ -6,7 +6,7 @@
     <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="StudioStyles.xaml" /></ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
     <Grid Margin="24">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <StackPanel Margin="0,0,0,20"><TextBlock Text="ANALYSIS STUDIO" Foreground="{DynamicResource StudioAccentText}" FontSize="10" FontWeight="SemiBold" /><TextBlock Text="Turn observations into evidence." FontSize="25" FontWeight="SemiBold" Margin="0,7,0,6" /><TextBlock Text="Preview first. Keep source data intact. Every saved result has a traceable input snapshot." Foreground="{DynamicResource StudioMuted}" /></StackPanel>
+        <StackPanel Margin="0,0,0,20"><TextBlock Text="ANALYSIS STUDIO" Foreground="{DynamicResource StudioAccentText}" FontSize="10" FontWeight="SemiBold" /><TextBlock Text="Preview, then save your analysis." FontSize="25" FontWeight="SemiBold" Margin="0,7,0,6" /><TextBlock Text="Preview first. Keep source data intact. Every saved result has a traceable input snapshot." Foreground="{DynamicResource StudioMuted}" /></StackPanel>
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions><ColumnDefinition Width="280" /><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <Border Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" CornerRadius="14" Padding="16">
@@ -17,27 +17,39 @@
                     <ComboBox x:Name="OperationPicker" DisplayMemberPath="Name" SelectionChanged="OnConfigurationChanged" AutomationProperties.Name="Analysis operation" Padding="6" />
                     <TextBlock Text="Y / primary sample" Foreground="{DynamicResource StudioMuted}" Margin="0,16,0,6" />
                     <ComboBox x:Name="YPicker" IsSynchronizedWithCurrentItem="False" DisplayMemberPath="Name" SelectionChanged="OnConfigurationChanged" AutomationProperties.Name="Primary sample column" Padding="6" />
-                    <TextBlock Text="X / comparison sample" Foreground="{DynamicResource StudioMuted}" Margin="0,16,0,6" />
+                    <TextBlock x:Name="XLabel" Text="X / comparison sample" Foreground="{DynamicResource StudioMuted}" Margin="0,16,0,6" />
                     <ComboBox x:Name="XPicker" IsSynchronizedWithCurrentItem="False" DisplayMemberPath="Name" SelectionChanged="OnConfigurationChanged" AutomationProperties.Name="X or comparison column" Padding="6" />
+                    <StackPanel x:Name="ParameterPanel">
                     <TextBlock x:Name="ParameterLabel" Text="Parameter" Foreground="{DynamicResource StudioMuted}" Margin="0,16,0,6" />
                     <TextBox x:Name="ParameterBox" Text="5" TextChanged="OnParameterChanged" AutomationProperties.Name="Analysis parameter" />
-                    <TextBlock Text="Smoothing uses an odd window. Histogram: 0 = auto. One-sample t: enter the null mean. Other analyses ignore this field."
+                    <TextBlock x:Name="ParameterHelp" Text=""
                                TextWrapping="Wrap" Foreground="{DynamicResource StudioMuted}" FontSize="11" Margin="0,10,0,16" />
-                    <Button x:Name="PreviewButton" Content="Calculate preview" Click="OnPreview" Style="{StaticResource PrimaryAction}" />
-                    <Button x:Name="CancelButton" Content="Cancel calculation" Click="OnCancelCalculation" IsEnabled="False" />
+                    </StackPanel>
+                    <Button x:Name="PreviewButton" Margin="3,14,3,3" Content="Calculate preview" Click="OnPreview" Style="{StaticResource PrimaryAction}" />
+                    <Button x:Name="CancelButton" Visibility="Collapsed" Content="Cancel calculation" Click="OnCancelCalculation" IsEnabled="False" />
                     <TextBlock Text="Save your project to retain results and provenance. Export a standalone report for sharing." TextWrapping="Wrap" Foreground="{DynamicResource StudioMuted}" FontSize="11" Margin="0,12,0,0" />
                 </StackPanel>
                 </ScrollViewer>
             </Border>
             <Grid Grid.Column="2">
                 <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="2*" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <TextBlock x:Name="ResultTitle" Text="Your results will appear here" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
-                <DataGrid Grid.Row="1" x:Name="MetricGrid" HeadersVisibility="Column" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioText}" RowBackground="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioBorder}" GridLinesVisibility="None">
+                <TextBlock x:Name="ResultTitle" Text="Preview" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
+                <Border x:Name="ResultEmptyState" Grid.Row="1" Grid.RowSpan="2" Background="{DynamicResource StudioPanel}" CornerRadius="14" Padding="28">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Start with a preview" FontSize="20" FontWeight="SemiBold" />
+                        <TextBlock Text="Choose an analysis and its source columns, then calculate. Your source data stays intact."
+                                   TextWrapping="Wrap" Foreground="{DynamicResource StudioMuted}" Margin="0,12,0,0" LineHeight="22" />
+                    </StackPanel>
+                </Border>
+                <DataGrid Visibility="Collapsed" Grid.Row="1" x:Name="MetricGrid" HeadersVisibility="Column" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioText}" RowBackground="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioBorder}" GridLinesVisibility="None">
                     <DataGrid.Columns><DataGridTextColumn Header="Metric" Binding="{Binding Name}" Width="*" /><DataGridTextColumn Header="Value" Binding="{Binding Value, StringFormat=G10}" Width="140" /><DataGridTextColumn Header="Unit" Binding="{Binding Unit}" Width="100" /></DataGrid.Columns>
                 </DataGrid>
-                <TextBox Grid.Row="2" x:Name="NotesBox" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Margin="0,10,0,10" AutomationProperties.Name="Analysis assumptions and provenance" />
-                <ComboBox Grid.Row="3" x:Name="HistoryPicker" DisplayMemberPath="DisplayLabel" SelectionChanged="OnHistoryChanged" AutomationProperties.Name="Saved session results" Padding="6" />
-                <WrapPanel Grid.Row="4" Margin="0,8,0,0">
+                <TextBox Grid.Row="2" x:Name="NotesBox" Visibility="Collapsed" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Margin="0,10,0,10" AutomationProperties.Name="Analysis assumptions and provenance" />
+                <StackPanel x:Name="HistoryArea" Grid.Row="3" Margin="0,12,0,0">
+                <TextBlock Text="Saved results" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,6" />
+                <ComboBox x:Name="HistoryPicker" DisplayMemberPath="DisplayLabel" SelectionChanged="OnHistoryChanged" AutomationProperties.Name="Saved session results" Padding="6" />
+                </StackPanel>
+                <WrapPanel x:Name="ResultActions" Visibility="Collapsed" Grid.Row="4" Margin="0,8,0,0">
                     <Button x:Name="RecalculateButton" Content="Recalculate" Click="OnRecalculate" IsEnabled="False" />
                     <Button x:Name="LockButton" Content="Lock result" Click="OnLock" IsEnabled="False" />
                     <Button x:Name="PublishButton" Content="Output to worksheet" Click="OnPublish" IsEnabled="False" />

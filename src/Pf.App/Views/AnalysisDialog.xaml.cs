@@ -38,6 +38,10 @@ public sealed partial class AnalysisDialog : Window, IDisposable
         HistoryPicker.ItemsSource = session.Analyses.ToArray();
         _ready = true;
         UpdateParameterLabel();
+        PreviewButton.IsEnabled = YPicker.SelectedItem != null;
+        if (!PreviewButton.IsEnabled) StatusLabel.Text = "Add a numeric column to your worksheet to begin.";
+        HistoryPicker.IsEnabled = session.Analyses.Count > 0;
+        HistoryArea.Visibility = session.Analyses.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static string Label(AnalysisOperation operation) => operation switch
@@ -57,7 +61,8 @@ public sealed partial class AnalysisDialog : Window, IDisposable
     {
         if (!_ready) return;
         _prepared = null; _applied = null; ApplyButton.IsEnabled = false;
-        UpdateParameterLabel();
+        if (ReferenceEquals(sender, OperationPicker)) UpdateParameterLabel();
+        ClearPreview();
         StatusLabel.Text = "Configuration changed. Calculate a new preview.";
         EnableResultActions();
     }
@@ -71,6 +76,17 @@ public sealed partial class AnalysisDialog : Window, IDisposable
             AnalysisOperation.MovingAverage or AnalysisOperation.MedianFilter => "Window width (positive odd integer)", _ => "Parameter (not used)"
         };
         ParameterBox.IsEnabled = choice.Operation is AnalysisOperation.OneSampleT or AnalysisOperation.Histogram or AnalysisOperation.MovingAverage or AnalysisOperation.MedianFilter;
+        ParameterPanel.Visibility = ParameterBox.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
+        bool usesX = choice.Operation is not (AnalysisOperation.Summary or AnalysisOperation.Histogram or
+            AnalysisOperation.OneSampleT or AnalysisOperation.Normality or AnalysisOperation.NormalDistributionFit or
+            AnalysisOperation.ExponentialDistributionFit);
+        XLabel.Visibility = XPicker.Visibility = usesX ? Visibility.Visible : Visibility.Collapsed;
+        ParameterHelp.Text = choice.Operation switch
+        {
+            AnalysisOperation.Histogram => "Use 0 to choose the bin count automatically.",
+            AnalysisOperation.OneSampleT => "Enter the population mean you want to test against.",
+            _ => "Choose a positive odd number of rows, such as 5."
+        };
         ParameterBox.Text = choice.Operation switch
         {
             AnalysisOperation.OneSampleT or AnalysisOperation.Histogram => "0",
@@ -83,6 +99,7 @@ public sealed partial class AnalysisDialog : Window, IDisposable
     {
         if (!_ready) return;
         _prepared = null; _applied = null; ApplyButton.IsEnabled = false;
+        ClearPreview();
         StatusLabel.Text = "Configuration changed. Calculate a new preview.";
         EnableResultActions();
     }
@@ -102,7 +119,7 @@ public sealed partial class AnalysisDialog : Window, IDisposable
                 throw new InvalidOperationException("Select a numeric Y column.");
             if (!double.TryParse(ParameterBox.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double parameter))
                 throw new InvalidOperationException("Enter a number using a decimal point.");
-            var x = XPicker.SelectedItem as ColumnBase;
+            var x = XPicker.Visibility == Visibility.Visible ? XPicker.SelectedItem as ColumnBase : null;
             var entry = recalculate ? _applied ?? throw new InvalidOperationException("Select a saved result.") : null;
             var recipe = entry?.Snapshot;
             SetBusy(true); StatusLabel.Text = "Calculating… You can cancel this operation.";
@@ -131,13 +148,26 @@ public sealed partial class AnalysisDialog : Window, IDisposable
             Operation: AnalysisOperation.OneSampleT or AnalysisOperation.Histogram or
                 AnalysisOperation.MovingAverage or AnalysisOperation.MedianFilter
         };
+        PreviewButton.IsEnabled = !busy && YPicker.SelectedItem != null;
+        HistoryPicker.IsEnabled = !busy && _session.Analyses.Count > 0;
         CancelButton.IsEnabled = busy;
+        CancelButton.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
         ApplyButton.IsEnabled = !busy && _prepared != null;
         EnableResultActions();
     }
 
+    private void ClearPreview()
+    {
+        HistoryPicker.SelectedItem = null;
+        MetricGrid.Visibility = NotesBox.Visibility = Visibility.Collapsed;
+        ResultEmptyState.Visibility = Visibility.Visible;
+        ResultTitle.Text = "Preview";
+    }
+
     private void ShowReport(AnalysisReport report)
     {
+        ResultEmptyState.Visibility = Visibility.Collapsed;
+        MetricGrid.Visibility = NotesBox.Visibility = Visibility.Visible;
         ResultTitle.Text = report.Title; MetricGrid.ItemsSource = report.Metrics;
         NotesBox.Text = string.Join(Environment.NewLine + Environment.NewLine, report.Notes);
     }
@@ -148,6 +178,7 @@ public sealed partial class AnalysisDialog : Window, IDisposable
         try
         {
             _applied = _session.AddAnalysis(_prepared); _prepared = null;
+            HistoryArea.Visibility = Visibility.Visible;
             HistoryPicker.ItemsSource = _session.Analyses.ToArray(); HistoryPicker.SelectedItem = _applied;
             ApplyButton.IsEnabled = false; StatusLabel.Text = "Result recorded. Save your project to keep it, or export a standalone report.";
             EnableResultActions();
@@ -169,6 +200,7 @@ public sealed partial class AnalysisDialog : Window, IDisposable
         ExportButton.IsEnabled = LockButton.IsEnabled = !_busy && _applied != null;
         PublishButton.IsEnabled = !_busy && _applied != null && !_applied.Snapshot.Report.Output.IsEmpty;
         RecalculateButton.IsEnabled = !_busy && _applied != null && !_applied.IsLocked;
+        ResultActions.Visibility = _applied != null ? Visibility.Visible : Visibility.Collapsed;
         LockButton.Content = _applied?.IsLocked == true ? "Unlock result" : "Lock result";
     }
 

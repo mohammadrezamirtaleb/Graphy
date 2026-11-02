@@ -206,6 +206,20 @@ public class WorksheetControl : FrameworkElement
         _hScrollBar.Maximum = Math.Max(0, totalContentWidth - viewportWidth);
     }
 
+    internal static string FormatDisplayValue(ColumnBase column, int row)
+    {
+        if ((uint)row >= (uint)column.RowCount) return string.Empty;
+        double? number = column switch
+        {
+            NativeColumn<double> values => values[row],
+            FormulaColumn<double> values => values[row],
+            MirrorColumn<double> values => values[row],
+            MemoryMappedColumn<double> values => values[row],
+            _ => null
+        };
+        return number.HasValue ? number.Value.ToString("G8", CultureInfo.InvariantCulture) : column.GetFormattedValue(row);
+    }
+
     protected override void OnRender(DrawingContext drawingContext)
     {
         base.OnRender(drawingContext);
@@ -261,7 +275,7 @@ public class WorksheetControl : FrameworkElement
 
                 // Cell value
                 var col = sheet.Columns[c];
-                string val = col.GetFormattedValue(r);
+                string val = FormatDisplayValue(col, r);
                 if (!string.IsNullOrEmpty(val))
                 {
                     bool isMasked = col.Mask.IsMasked(r);

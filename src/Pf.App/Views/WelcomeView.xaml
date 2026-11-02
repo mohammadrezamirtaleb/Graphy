@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="{DynamicResource StudioBase}" AutomationProperties.Name="Start your next discovery">
     <ScrollViewer Background="{DynamicResource StudioBase}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid Margin="36,36" MaxWidth="800" HorizontalAlignment="Stretch">
+        <Grid Margin="24,24" MaxWidth="800" HorizontalAlignment="Stretch">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -16,13 +16,13 @@
                 <TextBlock Text="GRAPHY / YOUR RESEARCH, IN FOCUS" Foreground="{DynamicResource StudioAccentText}"
                            FontSize="10" FontWeight="SemiBold" />
                 <TextBlock Text="Make the data&#x0a;make sense." Foreground="{DynamicResource StudioText}"
-                           FontSize="36" FontWeight="SemiBold" LineHeight="44" Margin="0,12,0,10" />
-                <TextBlock Text="A calm space for complex questions. Explore, analyze, and shape your next discovery."
+                           FontSize="28" FontWeight="SemiBold" LineHeight="34" Margin="0,8,0,8" />
+                <TextBlock Text="Import a dataset, explore a sample, or reopen your research."
                            Foreground="{DynamicResource StudioMuted}" FontSize="13" TextWrapping="Wrap" />
-                <WrapPanel Margin="-3,20,0,22">
+                <WrapPanel Margin="-3,14,0,16">
                     <Button Command="{Binding ImportCsvCommand}" Content="Import your data  ↗"
-                            Style="{DynamicResource PrimaryAction}" Padding="18,11" />
-                    <Button Command="{Binding OpenProjectCommand}" Content="Open project" Padding="18,11" />
+                            Style="{DynamicResource PrimaryAction}" Padding="16,9" />
+                    <Button Command="{Binding OpenProjectCommand}" Content="Open project" Padding="16,9" />
                 </WrapPanel>
               </StackPanel>
                     <Viewbox Grid.Column="1" MaxHeight="170" VerticalAlignment="Center" Stretch="Uniform" AutomationProperties.Name="Illustrative signal curves">
@@ -39,23 +39,22 @@
             </Grid>
             <Grid Grid.Row="2" Margin="0,0,0,10">
                 <TextBlock Text="Explore a sample" Foreground="{DynamicResource StudioText}" FontSize="16" FontWeight="SemiBold" />
-                <TextBlock Text="REAL DATA. READY TO EXPLORE." Foreground="{DynamicResource StudioMuted}"
-                           FontSize="9" HorizontalAlignment="Right" VerticalAlignment="Center" />
+
             </Grid>
             <StackPanel Grid.Row="3">
               <UniformGrid Columns="3" Margin="-3,0">
-                <Button Command="{Binding LoadSpectroscopySampleCommand}" AutomationProperties.Name="Open spectroscopy sample" HorizontalContentAlignment="Stretch" Padding="18,20" Margin="3">
+                <Button Command="{Binding LoadSpectroscopySampleCommand}" AutomationProperties.Name="Open spectroscopy sample" HorizontalContentAlignment="Stretch" Padding="14,12" Margin="3">
                     <StackPanel><TextBlock Text="∿" FontSize="24" Foreground="{DynamicResource StudioAccent}" /><TextBlock Text="Spectroscopy" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Gaussian peaks" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
                 </Button>
-                <Button Command="{Binding LoadSensorKineticsSampleCommand}" AutomationProperties.Name="Open sensor kinetics sample" HorizontalContentAlignment="Stretch" Padding="18,20" Margin="3">
+                <Button Command="{Binding LoadSensorKineticsSampleCommand}" AutomationProperties.Name="Open sensor kinetics sample" HorizontalContentAlignment="Stretch" Padding="14,12" Margin="3">
                     <StackPanel><TextBlock Text="⌁" FontSize="24" Foreground="{DynamicResource StudioMuted}" /><TextBlock Text="Sensor kinetics" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Time series" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
                 </Button>
-                <Button Command="{Binding LoadDoseResponseSampleCommand}" AutomationProperties.Name="Open dose response sample" HorizontalContentAlignment="Stretch" Padding="18,20" Margin="3">
+                <Button Command="{Binding LoadDoseResponseSampleCommand}" AutomationProperties.Name="Open dose response sample" HorizontalContentAlignment="Stretch" Padding="14,12" Margin="3">
                     <StackPanel><TextBlock Text="⤴" FontSize="24" Foreground="{DynamicResource StudioAccent}" /><TextBlock Text="Dose–response" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Biology assay" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
                 </Button>
               </UniformGrid>
                 <TextBlock Text="Find any action with Ctrl+K   ·   Get a quick tour with F1"
-                           Foreground="{DynamicResource StudioMuted}" FontSize="11" Margin="0,18,0,0" TextWrapping="Wrap" />
+                           Foreground="{DynamicResource StudioMuted}" FontSize="11" Margin="0,12,0,0" TextWrapping="Wrap" />
             </StackPanel>
         </Grid>
     </ScrollViewer>

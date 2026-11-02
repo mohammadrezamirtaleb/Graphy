@@ -7,8 +7,8 @@
         <StackPanel><TextBlock Text="SMART FORMULA" Foreground="{DynamicResource StudioAccentText}" FontSize="10" /><TextBlock Text="Teach a pattern. Keep it live." FontSize="25" FontWeight="SemiBold" Margin="0,8,0,10" /></StackPanel>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
-                <TextBlock Text="Source text column" Foreground="{DynamicResource StudioMuted}" /><ComboBox x:Name="SourcePicker" DisplayMemberPath="Name" SelectionChanged="OnSourceChanged" Margin="0,6,0,12" Padding="6" />
-                <TextBlock Text="Destination text column (values will be replaced; Undo is available)" Foreground="{DynamicResource StudioMuted}" /><ComboBox x:Name="TargetPicker" DisplayMemberPath="Name" Margin="0,6,0,16" Padding="6" />
+                <TextBlock Text="Source text column" Foreground="{DynamicResource StudioMuted}" /><ComboBox x:Name="SourcePicker" IsSynchronizedWithCurrentItem="False" DisplayMemberPath="Name" SelectionChanged="OnSourceChanged" Margin="0,6,0,12" Padding="6" />
+                <TextBlock Text="Destination text column (values will be replaced; Undo is available)" Foreground="{DynamicResource StudioMuted}" /><ComboBox x:Name="TargetPicker" IsSynchronizedWithCurrentItem="False" DisplayMemberPath="Name" Margin="0,6,0,16" Padding="6" />
                 <TextBlock Text="Show two examples" FontSize="16" FontWeight="SemiBold" />
                 <TextBlock x:Name="SourceExample1" TextWrapping="Wrap" Margin="0,10,0,5" Foreground="{DynamicResource StudioMuted}" /><TextBox x:Name="Example1" AutomationProperties.Name="First expected output" />
                 <TextBlock x:Name="SourceExample2" TextWrapping="Wrap" Margin="0,10,0,5" Foreground="{DynamicResource StudioMuted}" /><TextBox x:Name="Example2" AutomationProperties.Name="Second expected output" />

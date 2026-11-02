@@ -41,6 +41,26 @@ public sealed class WorksheetControlTests
     }
 
     [Fact]
+    public void WorksheetDisplay_ShortensFloatingPointNoiseWithoutChangingEditOrCopyPrecision()
+    {
+        RunOnSta(() =>
+        {
+            var column = new NativeColumn<double>("Signal", [0.1 + 0.2]);
+            string fullPrecision = column.GetFormattedValue(0);
+            Assert.Equal("0.3", WorksheetControl.FormatDisplayValue(column, 0));
+            Assert.NotEqual("0.3", fullPrecision);
+            Assert.Equal(fullPrecision, column.GetFormattedValue(0));
+            Assert.Equal(string.Empty, WorksheetControl.FormatDisplayValue(column, 1));
+            var sheet = new Worksheet("Data"); sheet.AddColumn(column);
+            var control = new WorksheetControl { Worksheet = sheet, Width = 320, Height = 240 };
+            control.Measure(new Size(320, 240)); control.Arrange(new Rect(0, 0, 320, 240));
+            control.BeginEdit(0, 0);
+            var editor = Assert.IsType<System.Windows.Controls.TextBox>(VisualTreeHelper.GetChild(control, 2));
+            Assert.Equal(fullPrecision, editor.Text);
+        });
+    }
+
+    [Fact]
     public void WorksheetSurface_FollowsPaletteChangesWithoutRecreatingTheControl()
     {
         RunOnSta(() =>

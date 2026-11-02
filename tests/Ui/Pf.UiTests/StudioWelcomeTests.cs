@@ -12,9 +12,9 @@ namespace Pf.UiTests;
 public sealed class StudioWelcomeTests
 {
     [Theory]
-    [InlineData(460)]
-    [InlineData(720)]
-    public void Welcome_ProvidesWorkingEntryPointsWithoutHorizontalOverflow(double width)
+    [InlineData(460, 560)]
+    [InlineData(720, 430)]
+    public void Welcome_ProvidesWorkingEntryPointsWithoutHorizontalOverflow(double width, double height)
     {
         Exception? failure = null;
         var thread = new Thread(() =>
@@ -28,8 +28,8 @@ public sealed class StudioWelcomeTests
                 {
                     Source = new Uri("/Pf.App;component/Views/StudioStyles.xaml", UriKind.Relative)
                 });
-                welcome.Measure(new Size(width, 560));
-                welcome.Arrange(new Rect(0, 0, width, 560));
+                welcome.Measure(new Size(width, height));
+                welcome.Arrange(new Rect(0, 0, width, height));
                 welcome.UpdateLayout();
 
                 var background = Assert.IsType<SolidColorBrush>(welcome.Background);
@@ -37,6 +37,7 @@ public sealed class StudioWelcomeTests
 
                 var scroll = Assert.IsType<ScrollViewer>(welcome.Content);
                 Assert.True(scroll.ExtentWidth <= scroll.ViewportWidth + 1);
+                if (width >= 720) Assert.True(scroll.ExtentHeight <= scroll.ViewportHeight + 1);
                 var buttons = FindButtons(welcome).ToArray();
                 Assert.Equal(5, buttons.Length);
                 foreach (var button in buttons)
