@@ -35,3 +35,8 @@ Worksheet floating-point values display up to eight significant digits for
 readability; editing and copying retain the original full-precision values.
 Analysis Studio reveals fields relevant to the selected operation and preserves
 parameters when source columns change. Saved results appear after the first save.
+
+Double-click **Run Graphy.bat** in the repository folder to launch the Release
+build from any working directory. If no build exists, the launcher builds it
+first using the .NET 10 SDK (user-local installation preferred, then PATH).
+Existing builds start immediately; rebuild after source changes to update them.

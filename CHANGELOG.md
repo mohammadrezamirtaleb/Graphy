@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Added Run Graphy.bat to launch the Release application, building it on first use with actionable failure messages.
+
 ### Changed
 - Refined compact Start, top-aligned pane navigation, explorer labels, figure empty state and contextual analysis setup; worksheet display reduces floating-point noise while retaining full-precision editing and copy.
 - Applied the requested Graphy orange (#FB8500) with light gray (#F8F9FA) and dark gray (#495057) themes; theme switching now updates existing controls and newly opened dialogs.
