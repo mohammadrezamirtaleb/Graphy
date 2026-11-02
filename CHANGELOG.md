@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Changed
+- Added an evidence-based OriginPro comparison and acceptance gates for analysis branches, evidence maps, figure preflight and uncertainty workflows.
 - Applied the shared rounded, stroke-free palette to analysis, tour, plot setup, element properties and multi-panel dialogs.
 - Renamed the desktop product to Graphy while preserving existing API, settings and project compatibility.
 - Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
