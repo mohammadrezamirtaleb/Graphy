@@ -12,18 +12,18 @@ namespace Pf.App.Controls;
 
 public class WorksheetControl : FrameworkElement
 {
-    private static readonly SolidColorBrush BackgroundBrush = CreateFrozenBrush(Color.FromRgb(13, 20, 34));
-    private static readonly SolidColorBrush HeaderBackgroundBrush = CreateFrozenBrush(Color.FromRgb(27, 41, 64));
-    private static readonly SolidColorBrush HeaderSelectedBrush = CreateFrozenBrush(Color.FromRgb(40, 90, 102));
-    private static readonly SolidColorBrush GridLineBrush = CreateFrozenBrush(Color.FromRgb(36, 51, 72));
-    private static readonly SolidColorBrush SelectionBrush = CreateFrozenBrush(Color.FromArgb(55, 94, 224, 192));
-    private static readonly SolidColorBrush TextBrush = CreateFrozenBrush(Color.FromRgb(232, 238, 247));
-    private static readonly SolidColorBrush HeaderTextBrush = CreateFrozenBrush(Color.FromRgb(207, 220, 238));
-    private static readonly SolidColorBrush HeaderLabelBrush = CreateFrozenBrush(Color.FromRgb(169, 186, 208));
-    private static readonly SolidColorBrush MaskedTextBrush = CreateFrozenBrush(Color.FromRgb(220, 100, 100));
+    private SolidColorBrush BackgroundBrush = CreateFrozenBrush(Color.FromRgb(13, 20, 34));
+    private SolidColorBrush HeaderBackgroundBrush = CreateFrozenBrush(Color.FromRgb(27, 41, 64));
+    private SolidColorBrush HeaderSelectedBrush = CreateFrozenBrush(Color.FromRgb(40, 90, 102));
+    private SolidColorBrush GridLineBrush = CreateFrozenBrush(Color.FromRgb(36, 51, 72));
+    private SolidColorBrush SelectionBrush = CreateFrozenBrush(Color.FromArgb(55, 94, 224, 192));
+    private SolidColorBrush TextBrush = CreateFrozenBrush(Color.FromRgb(232, 238, 247));
+    private SolidColorBrush HeaderTextBrush = CreateFrozenBrush(Color.FromRgb(207, 220, 238));
+    private SolidColorBrush HeaderLabelBrush = CreateFrozenBrush(Color.FromRgb(169, 186, 208));
+    private SolidColorBrush MaskedTextBrush = CreateFrozenBrush(Color.FromRgb(220, 100, 100));
 
-    private static readonly Pen GridPen = CreateFrozenPen(GridLineBrush, 1.0);
-    private static readonly Pen ActiveCellPen = CreateFrozenPen(CreateFrozenBrush(Color.FromRgb(94, 224, 192)), 2.0);
+    private Pen GridPen = CreateFrozenPen(CreateFrozenBrush(Color.FromRgb(36, 51, 72)), 0.5);
+    private Pen ActiveCellPen = CreateFrozenPen(CreateFrozenBrush(Color.FromRgb(94, 224, 192)), 2.0);
 
     private static readonly Typeface CellTypeface = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Normal, FontStretches.Normal);
     private static readonly Typeface HeaderTypeface = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
@@ -57,8 +57,30 @@ public class WorksheetControl : FrameworkElement
     public double ScrollX => _hScrollBar.Value;
     public double ScrollY => _vScrollBar.Value;
 
+    // A dynamic resource invalidates custom drawing when the application palette changes.
+    internal static readonly DependencyProperty SurfaceBrushProperty = DependencyProperty.Register(
+        "SurfaceBrush", typeof(Brush), typeof(WorksheetControl),
+        new FrameworkPropertyMetadata(Brushes.White, FrameworkPropertyMetadataOptions.AffectsRender));
+
+    private void UpdatePalette()
+    {
+        SolidColorBrush Resolve(string key, SolidColorBrush fallback) => TryFindResource(key) as SolidColorBrush ?? fallback;
+        BackgroundBrush = Resolve("StudioPanel", BackgroundBrush);
+        HeaderBackgroundBrush = Resolve("StudioRaised", HeaderBackgroundBrush);
+        HeaderSelectedBrush = Resolve("StudioSelection", HeaderSelectedBrush);
+        SelectionBrush = Resolve("StudioSelection", SelectionBrush);
+        TextBrush = Resolve("StudioText", TextBrush);
+        HeaderTextBrush = TextBrush;
+        HeaderLabelBrush = Resolve("StudioMuted", HeaderLabelBrush);
+        var grid = Resolve("StudioBorder", GridLineBrush);
+        if (!ReferenceEquals(grid, GridLineBrush)) { GridLineBrush = grid; GridPen = CreateFrozenPen(grid, 0.5); }
+        var accent = Resolve("StudioAccent", (SolidColorBrush)ActiveCellPen.Brush);
+        if (!ReferenceEquals(accent, ActiveCellPen.Brush)) ActiveCellPen = CreateFrozenPen(accent, 2);
+    }
+
     public WorksheetControl()
     {
+        SetResourceReference(SurfaceBrushProperty, "StudioPanel");
         Focusable = true;
         ClipToBounds = true;
 
@@ -84,11 +106,14 @@ public class WorksheetControl : FrameworkElement
             Background = new SolidColorBrush(Color.FromRgb(27, 41, 64)),
             Foreground = new SolidColorBrush(Color.FromRgb(255, 255, 255)),
             BorderBrush = new SolidColorBrush(Color.FromRgb(94, 224, 192)),
-            BorderThickness = new Thickness(1.5),
+            BorderThickness = new Thickness(0),
             Padding = new Thickness(2, 1, 2, 1),
             FontFamily = new FontFamily("Segoe UI"),
             FontSize = 12.0
         };
+        _editorTextBox.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "StudioRaised");
+        _editorTextBox.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "StudioText");
+        _editorTextBox.SetResourceReference(System.Windows.Controls.Control.BorderBrushProperty, "StudioAccent");
         _editorTextBox.KeyDown += OnEditorKeyDown;
         _editorTextBox.LostFocus += (_, _) => CommitEdit();
 
@@ -190,6 +215,7 @@ public class WorksheetControl : FrameworkElement
         double height = ActualHeight;
         if (width <= 0 || height <= 0) return;
 
+        UpdatePalette();
         // 1. Draw entire background
         drawingContext.DrawRectangle(BackgroundBrush, null, new Rect(0, 0, width, height));
 

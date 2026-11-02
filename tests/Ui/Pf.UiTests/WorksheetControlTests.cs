@@ -5,6 +5,9 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Input;
 using Pf.App.Controls;
+using Pf.App.Views;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Pf.Data;
 using Xunit;
 
@@ -35,6 +38,33 @@ public sealed class WorksheetControlTests
         {
             throw new AggregateException(threadEx);
         }
+    }
+
+    [Fact]
+    public void WorksheetSurface_FollowsPaletteChangesWithoutRecreatingTheControl()
+    {
+        RunOnSta(() =>
+        {
+            var control = new WorksheetControl { Width = 320, Height = 240 };
+            control.Resources.MergedDictionaries.Add(new ResourceDictionary
+            { Source = new Uri("/Pf.App;component/Views/StudioStyles.xaml", UriKind.Relative) });
+            ReadOnlySpan<bool> modes = [false, true, false];
+            foreach (bool dark in modes)
+            {
+                StudioTheme.Apply(control.Resources, dark);
+                control.Measure(new Size(320, 240));
+                control.Arrange(new Rect(0, 0, 320, 240));
+                control.UpdateLayout();
+                var image = new RenderTargetBitmap(320, 240, 96, 96, PixelFormats.Pbgra32);
+                image.Render(control);
+                byte[] pixel = new byte[4];
+                image.CopyPixels(new Int32Rect(100, 100, 1, 1), pixel, 4, 0);
+                var expected = ((SolidColorBrush)control.FindResource("StudioPanel")).Color;
+                Assert.Equal(expected.R, pixel[2]);
+                Assert.Equal(expected.G, pixel[1]);
+                Assert.Equal(expected.B, pixel[0]);
+            }
+        });
     }
 
     [Fact]

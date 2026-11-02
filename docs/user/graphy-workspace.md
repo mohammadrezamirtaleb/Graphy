@@ -24,3 +24,6 @@ contrast-adjusted orange while primary action fills retain exactly `#FB8500`.
 The inspector shows selection guidance until an object is selected. Its title and
 style actions occupy separate rows; use **Filter properties…** to search the
 two-column Property/Value table. Clearing selection restores the guidance view.
+
+The worksheet and its cell editor follow the selected theme. The palette updates
+without recreating the worksheet or changing its data and selection.
