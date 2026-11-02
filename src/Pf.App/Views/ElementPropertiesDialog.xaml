@@ -6,7 +6,8 @@
         mc:Ignorable="d"
         Title="Graph &amp; Element Customization" Height="580" Width="720"
         WindowStartupLocation="CenterOwner"
-        Background="#1E1E1E" Foreground="#FFFFFF">
+        Background="{DynamicResource StudioBase}" Foreground="{DynamicResource StudioText}">
+    <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="StudioStyles.xaml" /></ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
 
     <Grid Margin="16">
         <Grid.RowDefinitions>
@@ -16,7 +17,7 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Border Grid.Row="0" Margin="0,0,0,12" Padding="0,0,0,10" BorderBrush="#333333" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Margin="0,0,0,12" Padding="0,0,0,10" BorderBrush="#333333" BorderThickness="0" CornerRadius="14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -24,22 +25,22 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Graph &amp; Plot Inspector" FontSize="18" FontWeight="SemiBold" Foreground="#FFFFFF" />
-                    <TextBlock Text="Publication-grade styling, formatting, and element configuration." FontSize="12" Foreground="#AAAAAA" Margin="0,2,0,0" />
+                    <TextBlock Text="Graph &amp; Plot Inspector" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" />
+                    <TextBlock Text="Publication-grade styling, formatting, and element configuration." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="0,2,0,0" />
                 </StackPanel>
-                <Button Grid.Column="1" Click="OnCopyStyle_Click" ToolTip="Copy Style (Format Painter)" Margin="0,0,6,0" Padding="8,4" Background="#2D2D30" BorderBrush="#3E3E42" Foreground="#FFFFFF">Copy Style</Button>
-                <Button Grid.Column="2" Click="OnPasteStyle_Click" ToolTip="Apply Copied Style" Padding="8,4" Background="#2D2D30" BorderBrush="#3E3E42" Foreground="#FFFFFF">Paste Style</Button>
+                <Button Grid.Column="1" Click="OnCopyStyle_Click" ToolTip="Copy Style (Format Painter)" Margin="0,0,6,0" Padding="8,4" Background="{DynamicResource StudioRaised}" BorderBrush="#3E3E42" Foreground="{DynamicResource StudioText}">Copy Style</Button>
+                <Button Grid.Column="2" Click="OnPasteStyle_Click" ToolTip="Apply Copied Style" Padding="8,4" Background="{DynamicResource StudioRaised}" BorderBrush="#3E3E42" Foreground="{DynamicResource StudioText}">Paste Style</Button>
             </Grid>
         </Border>
 
         <!-- Tabs -->
-        <TabControl Grid.Row="1" Background="#252526" BorderBrush="#3E3E42">
+        <TabControl Grid.Row="1" Background="{DynamicResource StudioPanel}" BorderBrush="#3E3E42">
             <!-- 1. Graph / Canvas -->
             <TabItem Header="Graph &amp; Title">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
                     <StackPanel>
                         <TextBlock Text="Graph Title:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                        <TextBox x:Name="TitleTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+                        <TextBox x:Name="TitleTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
@@ -49,19 +50,19 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Title Font Size (pt):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                                <TextBox x:Name="TitleFontSizeTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" />
+                                <TextBox x:Name="TitleFontSizeTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Title Color (Hex):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                                <TextBox x:Name="TitleColorTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" />
+                                <TextBox x:Name="TitleColorTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" />
                             </StackPanel>
                         </Grid>
 
                         <TextBlock Text="Canvas Background Color (Hex):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                        <TextBox x:Name="BackgroundColorTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+                        <TextBox x:Name="BackgroundColorTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
                         <TextBlock Text="Plot Area Border Width:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                        <TextBox x:Name="BorderWidthTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+                        <TextBox x:Name="BorderWidthTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
                         <CheckBox x:Name="AutoAxisTitlesCheckBox" Content="Auto-populate axis titles from column names &amp; units" Foreground="#CCCCCC" Margin="0,4,0,0" />
                     </StackPanel>
@@ -73,17 +74,17 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
                     <StackPanel>
                         <TextBlock Text="Bottom Axis Title:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                        <TextBox x:Name="BottomAxisTitleTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+                        <TextBox x:Name="BottomAxisTitleTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
                         <TextBlock Text="Left Axis Title:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                        <TextBox x:Name="LeftAxisTitleTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+                        <TextBox x:Name="LeftAxisTitleTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Grid Lines:" FontWeight="SemiBold" Foreground="#007ACC" Margin="0,8,0,8" />
+                        <TextBlock Text="Grid Lines:" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" Margin="0,8,0,8" />
                         <CheckBox x:Name="ShowMajorGridCheckBox" Content="Show Major Grid Lines" Foreground="#CCCCCC" Margin="0,0,0,6" />
                         <CheckBox x:Name="ShowMinorGridCheckBox" Content="Show Minor Grid Lines" Foreground="#CCCCCC" Margin="0,0,0,12" />
 
                         <TextBlock Text="Tick Direction:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                        <ComboBox x:Name="TickDirectionComboBox" Background="#2D2D30" Foreground="#FFFFFF" Padding="6,4" Margin="0,0,0,12" />
+                        <ComboBox x:Name="TickDirectionComboBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" Padding="6,4" Margin="0,0,0,12" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -93,16 +94,16 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
                     <StackPanel>
                         <TextBlock Text="Select Series:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                        <ComboBox x:Name="SeriesComboBox" SelectionChanged="OnSeriesSelectionChanged" Background="#2D2D30" Foreground="#FFFFFF" Padding="6,4" Margin="0,0,0,12" />
+                        <ComboBox x:Name="SeriesComboBox" SelectionChanged="OnSeriesSelectionChanged" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" Padding="6,4" Margin="0,0,0,12" />
 
                         <TextBlock Text="Curve / Line Color (Hex):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                        <TextBox x:Name="SeriesColorTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+                        <TextBox x:Name="SeriesColorTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
                         <TextBlock Text="Stroke Width (pt):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                        <TextBox x:Name="SeriesStrokeWidthTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+                        <TextBox x:Name="SeriesStrokeWidthTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
                         <TextBlock Text="Symbol Size (for scatter &amp; symbol plots):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                        <TextBox x:Name="SymbolSizeTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+                        <TextBox x:Name="SymbolSizeTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -114,10 +115,10 @@
                         <CheckBox x:Name="LegendVisibleCheckBox" Content="Display Legend" Foreground="#CCCCCC" Margin="0,0,0,12" />
 
                         <TextBlock Text="Legend Placement:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                        <ComboBox x:Name="LegendPlacementComboBox" Background="#2D2D30" Foreground="#FFFFFF" Padding="6,4" Margin="0,0,0,12" />
+                        <ComboBox x:Name="LegendPlacementComboBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" Padding="6,4" Margin="0,0,0,12" />
 
                         <TextBlock Text="Font Size (pt):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
-                        <TextBox x:Name="LegendFontSizeTextBox" Background="#2D2D30" Foreground="#FFFFFF" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
+                        <TextBox x:Name="LegendFontSizeTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -125,9 +126,9 @@
 
         <!-- Footer -->
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <Button Content="Apply" Click="OnApply_Click" Margin="0,0,8,0" Padding="14,6" Background="#2D2D30" BorderBrush="#3E3E42" Foreground="#FFFFFF" />
-            <Button Content="OK" Click="OnOk_Click" Margin="0,0,8,0" Padding="18,6" Background="#007ACC" Foreground="#FFFFFF" FontWeight="SemiBold" BorderThickness="0" />
-            <Button Content="Cancel" Click="OnCancel_Click" Padding="14,6" Background="#2D2D30" BorderBrush="#3E3E42" Foreground="#FFFFFF" />
+            <Button Content="Apply" Click="OnApply_Click" Margin="0,0,8,0" Padding="14,6" Background="{DynamicResource StudioRaised}" BorderBrush="#3E3E42" Foreground="{DynamicResource StudioText}" />
+            <Button Content="OK" Click="OnOk_Click" Margin="0,0,8,0" Padding="18,6" Background="{DynamicResource StudioAccent}" Foreground="{DynamicResource StudioAccentInk}" FontWeight="SemiBold" BorderThickness="0" />
+            <Button Content="Cancel" Click="OnCancel_Click" Padding="14,6" Background="{DynamicResource StudioRaised}" BorderBrush="#3E3E42" Foreground="{DynamicResource StudioText}" />
         </StackPanel>
     </Grid>
 </Window>

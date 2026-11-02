@@ -5,7 +5,8 @@
         Width="460" Height="480"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="#F9F9FB">
+        Background="{DynamicResource StudioBase}">
+    <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="StudioStyles.xaml" /></ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -15,17 +16,17 @@
 
         <!-- Header -->
         <StackPanel Grid.Row="0" Margin="0,0,0,16">
-            <TextBlock Text="Arrange Multi-Panel Figure" FontSize="16" FontWeight="SemiBold" Foreground="#1E293B"/>
-            <TextBlock Text="Configure multi-panel grids, stacked shared-X panels, and publication auto-lettering." FontSize="12" Foreground="#64748B" Margin="0,4,0,0"/>
+            <TextBlock Text="Arrange Multi-Panel Figure" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}"/>
+            <TextBlock Text="Configure multi-panel grids, stacked shared-X panels, and publication auto-lettering." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="0,4,0,0"/>
         </StackPanel>
 
         <!-- Settings Groups -->
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <!-- Grid Dimensions -->
-                <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                <Border Background="{DynamicResource StudioPanel}" BorderBrush="#E2E8F0" BorderThickness="0" CornerRadius="14" Padding="16" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="Grid Dimensions" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,10"/>
+                        <TextBlock Text="Grid Dimensions" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" Margin="0,0,0,10"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -46,9 +47,9 @@
                 </Border>
 
                 <!-- Spacing & Gaps -->
-                <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                <Border Background="{DynamicResource StudioPanel}" BorderBrush="#E2E8F0" BorderThickness="0" CornerRadius="14" Padding="16" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="Gaps &amp; Margins (%)" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,10"/>
+                        <TextBlock Text="Gaps &amp; Margins (%)" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" Margin="0,0,0,10"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -68,9 +69,9 @@
                 </Border>
 
                 <!-- Lettering -->
-                <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16">
+                <Border Background="{DynamicResource StudioPanel}" BorderBrush="#E2E8F0" BorderThickness="0" CornerRadius="14" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="Auto-Lettering (Nature / Science / IEEE)" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,10"/>
+                        <TextBlock Text="Auto-Lettering (Nature / Science / IEEE)" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" Margin="0,0,0,10"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -104,7 +105,7 @@
         <!-- Actions -->
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
             <Button Content="Apply" Width="85" Height="30" Margin="0,0,8,0" Click="OnApplyClick"/>
-            <Button Content="OK" Width="85" Height="30" Margin="0,0,8,0" Background="#2563EB" Foreground="White" Click="OnOkClick"/>
+            <Button Content="OK" Width="85" Height="30" Margin="0,0,8,0" Background="#2563EB" Foreground="{DynamicResource StudioPanel}" Click="OnOkClick"/>
             <Button Content="Cancel" Width="85" Height="30" Click="OnCancelClick"/>
         </StackPanel>
     </Grid>

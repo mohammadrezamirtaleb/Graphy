@@ -4,9 +4,10 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="Plotforge - Quickstart Tour &amp; Samples" Height="620" Width="820"
+        Title="Graphy - Quickstart Tour &amp; Samples" Height="620" Width="820"
         WindowStartupLocation="CenterOwner"
-        Background="#1E1E1E" Foreground="#FFFFFF">
+        Background="{DynamicResource StudioBase}" Foreground="{DynamicResource StudioText}">
+    <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="StudioStyles.xaml" /></ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
 
     <Grid Margin="20">
         <Grid.RowDefinitions>
@@ -17,27 +18,27 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Border Grid.Row="0" Margin="0,0,0,16" Padding="0,0,0,12" BorderBrush="#333333" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Margin="0,0,0,16" Padding="0,0,0,12" BorderBrush="#333333" BorderThickness="0" CornerRadius="14">
             <StackPanel>
-                <TextBlock Text="Welcome to Plotforge" FontSize="22" FontWeight="Bold" Foreground="#007ACC" />
-                <TextBlock Text="Next-generation native Windows scientific graphing and data analysis." FontSize="13" Foreground="#AAAAAA" Margin="0,4,0,0" />
+                <TextBlock Text="Welcome to Graphy" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource StudioAccent}" />
+                <TextBlock Text="Next-generation native Windows scientific graphing and data analysis." FontSize="13" Foreground="{DynamicResource StudioMuted}" Margin="0,4,0,0" />
             </StackPanel>
         </Border>
 
         <!-- Tabbed Feature Highlights -->
-        <TabControl Grid.Row="1" Background="#252526" BorderBrush="#3E3E42">
+        <TabControl Grid.Row="1" Background="{DynamicResource StudioPanel}" BorderBrush="#3E3E42">
             <TabItem Header="1. Worksheets &amp; Data">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="High-Performance Virtualized Grid" FontSize="16" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,0,8" />
+                        <TextBlock Text="High-Performance Virtualized Grid" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" Margin="0,0,0,8" />
                         <TextBlock Text="Worksheets are backed by contiguous native buffers capable of scrolling through 5,000,000+ rows at a solid 60 FPS without memory bloat." FontSize="13" Foreground="#CCCCCC" TextWrapping="Wrap" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Supported Data Operations:" FontWeight="Medium" Foreground="#007ACC" Margin="0,0,0,4" />
-                        <TextBlock Text="• Smart CSV/TXT wizard with automatic European comma and delimiter detection." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• Zero-dependency Excel (.xlsx) importer with formula-to-column translation." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• Live file watcher for real-time streaming and acquisition reload." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• Column designations: X, Y, Z, XError, YError, Label, Group, Disregard." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• In-place formula evaluation, series filling, multi-key sorting, and masking." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
+                        <TextBlock Text="Supported Data Operations:" FontWeight="Medium" Foreground="{DynamicResource StudioAccent}" Margin="0,0,0,4" />
+                        <TextBlock Text="• Smart CSV/TXT wizard with automatic European comma and delimiter detection." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• Zero-dependency Excel (.xlsx) importer with formula-to-column translation." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• Live file watcher for real-time streaming and acquisition reload." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• Column designations: X, Y, Z, XError, YError, Label, Group, Disregard." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• In-place formula evaluation, series filling, multi-key sorting, and masking." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -45,14 +46,14 @@
             <TabItem Header="2. Smart Plotting">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="Instant Graph Generation" FontSize="16" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,0,8" />
+                        <TextBlock Text="Instant Graph Generation" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" Margin="0,0,0,8" />
                         <TextBlock Text="No complex setup required. Select your data columns and let Smart Plot infer the optimal graph type based on monotonic order, cardinality, and data types." FontSize="13" Foreground="#CCCCCC" TextWrapping="Wrap" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Interactive Plot Features:" FontWeight="Medium" Foreground="#007ACC" Margin="0,0,0,4" />
-                        <TextBlock Text="• Drag and drop columns directly from the Project Explorer onto any plot canvas." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• Live-linked data series: editing a worksheet cell updates 100k-point graphs in under 25 ms." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• M4 decimation pipeline guarantees 60 FPS rendering on millions of data points." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• Graph types: Line, Scatter, Line+Symbol, Grouped Column/Bar, Stacked Bar." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
+                        <TextBlock Text="Interactive Plot Features:" FontWeight="Medium" Foreground="{DynamicResource StudioAccent}" Margin="0,0,0,4" />
+                        <TextBlock Text="• Drag and drop columns directly from the Project Explorer onto any plot canvas." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• Live-linked data series: editing a worksheet cell updates 100k-point graphs in under 25 ms." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• M4 decimation pipeline guarantees 60 FPS rendering on millions of data points." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• Graph types: Line, Scatter, Line+Symbol, Grouped Column/Bar, Stacked Bar." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -60,15 +61,15 @@
             <TabItem Header="3. Exploration &amp; Repeat">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="Seamless Canvas Interaction &amp; Command Stream" FontSize="16" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,0,8" />
+                        <TextBlock Text="Seamless Canvas Interaction &amp; Command Stream" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" Margin="0,0,0,8" />
                         <TextBlock Text="Every interaction is backed by the undoable command stream and cryptographic audit log." FontSize="13" Foreground="#CCCCCC" TextWrapping="Wrap" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Key Interaction Tools:" FontWeight="Medium" Foreground="#007ACC" Margin="0,0,0,4" />
-                        <TextBlock Text="• Rubber-band rectangular zoom (Ctrl+2) and focus-preserving mouse wheel zoom." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• Smooth 2D panning (Ctrl+3) and axis-constrained zoom." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• Point-snapping Data Reader probe (Ctrl+4) with crosshairs and callout badge." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• Continuous Screen Reader (Ctrl+5) and Data Selector (Ctrl+6)." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• Repeat Last Action (Ctrl+Backspace): effortlessly replay operations across new columns." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
+                        <TextBlock Text="Key Interaction Tools:" FontWeight="Medium" Foreground="{DynamicResource StudioAccent}" Margin="0,0,0,4" />
+                        <TextBlock Text="• Rubber-band rectangular zoom (Ctrl+2) and focus-preserving mouse wheel zoom." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• Smooth 2D panning (Ctrl+3) and axis-constrained zoom." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• Point-snapping Data Reader probe (Ctrl+4) with crosshairs and callout badge." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• Continuous Screen Reader (Ctrl+5) and Data Selector (Ctrl+6)." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• Repeat Last Action (Ctrl+Backspace): effortlessly replay operations across new columns." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -76,23 +77,23 @@
             <TabItem Header="4. Publication &amp; Office">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="Word, PowerPoint &amp; LaTeX Integration" FontSize="16" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,0,8" />
+                        <TextBlock Text="Word, PowerPoint &amp; LaTeX Integration" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" Margin="0,0,0,8" />
                         <TextBlock Text="One-click publication export designed specifically for scientific papers, theses, and executive presentations." FontSize="13" Foreground="#CCCCCC" TextWrapping="Wrap" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Export Capabilities:" FontWeight="Medium" Foreground="#007ACC" Margin="0,0,0,4" />
-                        <TextBlock Text="• Copy to Clipboard (Ctrl+Shift+C): simultaneously publishes EMF+, SVG, and high-DPI PNG." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• Direct paste into Word / PowerPoint keeps vector fonts and line paths fully editable!" FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• Export Figure (Ctrl+E): crisp Vector PDF, standalone SVG, or 300+ DPI PNG." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
-                        <TextBlock Text="• Tight layout engine guarantees axis titles, tick marks, and legends are never clipped." FontSize="12" Foreground="#AAAAAA" Margin="10,2,0,2" />
+                        <TextBlock Text="Export Capabilities:" FontWeight="Medium" Foreground="{DynamicResource StudioAccent}" Margin="0,0,0,4" />
+                        <TextBlock Text="• Copy to Clipboard (Ctrl+Shift+C): simultaneously publishes EMF+, SVG, and high-DPI PNG." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• Direct paste into Word / PowerPoint keeps vector fonts and line paths fully editable!" FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• Export Figure (Ctrl+E): crisp Vector PDF, standalone SVG, or 300+ DPI PNG." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
+                        <TextBlock Text="• Tight layout engine guarantees axis titles, tick marks, and legends are never clipped." FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="10,2,0,2" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
         </TabControl>
 
         <!-- Quickstart Sample Cards -->
-        <Border Grid.Row="2" Margin="0,12,0,12" Padding="12" Background="#252526" BorderBrush="#333333" BorderThickness="1" CornerRadius="4">
+        <Border Grid.Row="2" Margin="0,12,0,12" Padding="12" Background="{DynamicResource StudioPanel}" BorderBrush="#333333" BorderThickness="0" CornerRadius="14">
             <StackPanel>
-                <TextBlock Text="Quickstart: Load a Sample Project" FontWeight="SemiBold" Foreground="#FFFFFF" Margin="0,0,0,8" />
+                <TextBlock Text="Quickstart: Load a Sample Project" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" Margin="0,0,0,8" />
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -100,24 +101,24 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <Button Grid.Column="0" Margin="0,0,6,0" Padding="8" Background="#2D2D30" BorderBrush="#3E3E42" Click="OnLoadSpectroscopy_Click">
+                    <Button Grid.Column="0" Margin="0,0,6,0" Padding="8" Background="{DynamicResource StudioRaised}" BorderBrush="#3E3E42" Click="OnLoadSpectroscopy_Click">
                         <StackPanel>
-                            <TextBlock Text="🔬 Spectroscopy" FontWeight="SemiBold" Foreground="#007ACC" />
-                            <TextBlock Text="Gaussian multi-peak absorption spectra (UV-Vis)" FontSize="11" Foreground="#AAAAAA" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <TextBlock Text="🔬 Spectroscopy" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" />
+                            <TextBlock Text="Gaussian multi-peak absorption spectra (UV-Vis)" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" Margin="0,4,0,0" />
                         </StackPanel>
                     </Button>
 
-                    <Button Grid.Column="1" Margin="3,0,3,0" Padding="8" Background="#2D2D30" BorderBrush="#3E3E42" Click="OnLoadSensorKinetics_Click">
+                    <Button Grid.Column="1" Margin="3,0,3,0" Padding="8" Background="{DynamicResource StudioRaised}" BorderBrush="#3E3E42" Click="OnLoadSensorKinetics_Click">
                         <StackPanel>
-                            <TextBlock Text="⚡ Sensor Kinetics" FontWeight="SemiBold" Foreground="#007ACC" />
-                            <TextBlock Text="Multi-channel voltage and temperature transients" FontSize="11" Foreground="#AAAAAA" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <TextBlock Text="⚡ Sensor Kinetics" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" />
+                            <TextBlock Text="Multi-channel voltage and temperature transients" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" Margin="0,4,0,0" />
                         </StackPanel>
                     </Button>
 
-                    <Button Grid.Column="2" Margin="6,0,0,0" Padding="8" Background="#2D2D30" BorderBrush="#3E3E42" Click="OnLoadDoseResponse_Click">
+                    <Button Grid.Column="2" Margin="6,0,0,0" Padding="8" Background="{DynamicResource StudioRaised}" BorderBrush="#3E3E42" Click="OnLoadDoseResponse_Click">
                         <StackPanel>
-                            <TextBlock Text="🧪 Dose-Response" FontWeight="SemiBold" Foreground="#007ACC" />
-                            <TextBlock Text="Pharmacology 4PL sigmoidal inhibition assay" FontSize="11" Foreground="#AAAAAA" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <TextBlock Text="🧪 Dose-Response" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" />
+                            <TextBlock Text="Pharmacology 4PL sigmoidal inhibition assay" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" Margin="0,4,0,0" />
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -135,7 +136,7 @@
                       IsChecked="True" Foreground="#CCCCCC" VerticalAlignment="Center" />
 
             <Button Grid.Column="1" Content="Close &amp; Continue" Click="OnClose_Click"
-                    Padding="16,6" Background="#007ACC" Foreground="#FFFFFF" FontWeight="SemiBold" BorderThickness="0" />
+                    Padding="16,6" Background="{DynamicResource StudioAccent}" Foreground="{DynamicResource StudioAccentInk}" FontWeight="SemiBold" BorderThickness="0" />
         </Grid>
     </Grid>
 </Window>
