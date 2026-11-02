@@ -23,9 +23,16 @@ public partial class MainWindow : Window
 
         var vm = new MainViewModel();
         DataContext = vm;
+        Views.StudioTheme.SetMode(vm.IsDarkTheme);
+        Views.StudioTheme.Apply(Resources, vm.IsDarkTheme);
         vm.RequestResetLayout += (s, e) => ResetToDefaultLayout();
         vm.PropertyChanged += (s, e) =>
         {
+            if (e.PropertyName == nameof(MainViewModel.IsDarkTheme))
+            {
+                Views.StudioTheme.SetMode(vm.IsDarkTheme);
+                Views.StudioTheme.Apply(Resources, vm.IsDarkTheme);
+            }
             if (e.PropertyName == nameof(MainViewModel.ActiveWorksheet) && vm.ActiveWorksheet != null)
                 SelectWorkspace("Doc_ActiveWorksheet");
             else if (e.PropertyName == nameof(MainViewModel.ActiveGraph) && vm.ActiveGraph != null)

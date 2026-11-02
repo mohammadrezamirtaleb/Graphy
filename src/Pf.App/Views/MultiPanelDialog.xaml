@@ -34,11 +34,11 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Rows:" FontSize="12" Foreground="#475569" Margin="0,0,0,4"/>
+                                <TextBlock Text="Rows:" FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4"/>
                                 <TextBox x:Name="TxtRows" Text="2" Height="28" VerticalContentAlignment="Center" Padding="4,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Columns:" FontSize="12" Foreground="#475569" Margin="0,0,0,4"/>
+                                <TextBlock Text="Columns:" FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4"/>
                                 <TextBox x:Name="TxtCols" Text="2" Height="28" VerticalContentAlignment="Center" Padding="4,0"/>
                             </StackPanel>
                         </Grid>
@@ -57,11 +57,11 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Horizontal Gap (%):" FontSize="12" Foreground="#475569" Margin="0,0,0,4"/>
+                                <TextBlock Text="Horizontal Gap (%):" FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4"/>
                                 <TextBox x:Name="TxtHGap" Text="6" Height="28" VerticalContentAlignment="Center" Padding="4,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Vertical Gap (%):" FontSize="12" Foreground="#475569" Margin="0,0,0,4"/>
+                                <TextBlock Text="Vertical Gap (%):" FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4"/>
                                 <TextBox x:Name="TxtVGap" Text="6" Height="28" VerticalContentAlignment="Center" Padding="4,0"/>
                             </StackPanel>
                         </Grid>
@@ -79,7 +79,7 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Format:" FontSize="12" Foreground="#475569" Margin="0,0,0,4"/>
+                                <TextBlock Text="Format:" FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4"/>
                                 <ComboBox x:Name="CmbLettering" Height="28" SelectedIndex="1">
                                     <ComboBoxItem Content="None"/>
                                     <ComboBoxItem Content="(a), (b), (c)..."/>
@@ -89,7 +89,7 @@
                                 </ComboBox>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Placement:" FontSize="12" Foreground="#475569" Margin="0,0,0,4"/>
+                                <TextBlock Text="Placement:" FontSize="12" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4"/>
                                 <ComboBox x:Name="CmbPlacement" Height="28" SelectedIndex="0">
                                     <ComboBoxItem Content="Inside Top-Left"/>
                                     <ComboBoxItem Content="Outside Top-Left"/>

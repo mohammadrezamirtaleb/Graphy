@@ -13,7 +13,7 @@
             <Grid>
               <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
               <StackPanel Margin="0,0,12,0">
-                <TextBlock Text="GRAPHY / YOUR RESEARCH, IN FOCUS" Foreground="{DynamicResource StudioAccent}"
+                <TextBlock Text="GRAPHY / YOUR RESEARCH, IN FOCUS" Foreground="{DynamicResource StudioAccentText}"
                            FontSize="10" FontWeight="SemiBold" />
                 <TextBlock Text="Make the data&#x0a;make sense." Foreground="{DynamicResource StudioText}"
                            FontSize="36" FontWeight="SemiBold" LineHeight="44" Margin="0,12,0,10" />
@@ -27,13 +27,13 @@
               </StackPanel>
                     <Viewbox Grid.Column="1" MaxHeight="170" VerticalAlignment="Center" Stretch="Uniform" AutomationProperties.Name="Illustrative signal curves">
                         <Canvas Width="280" Height="140" ClipToBounds="True">
-                            <Path Data="M 15,15 V 120 H 270 M 15,85 H 270 M 15,50 H 270" Stroke="#2B3D56" StrokeThickness="1" />
+                            <Path Data="M 15,15 V 120 H 270 M 15,85 H 270 M 15,50 H 270" Stroke="{DynamicResource StudioBorder}" StrokeThickness="1" />
                             <Path Data="M 15,111 C 45,110 60,107 80,95 S 103,15 125,26 S 143,111 166,104 S 186,60 205,68 S 234,111 270,107"
-                                  Stroke="#BEABFF" StrokeThickness="2.5" />
+                                  Stroke="{DynamicResource StudioAccent}" StrokeThickness="2.5" />
                             <Path Data="M 15,116 C 56,114 76,112 93,108 S 113,56 134,65 S 155,115 180,111 S 205,83 226,88 S 247,115 270,113"
-                                  Stroke="#80D8C5" StrokeThickness="2" />
-                            <Ellipse Canvas.Left="122" Canvas.Top="23" Width="7" Height="7" Fill="#BEABFF" />
-                            <TextBlock Canvas.Left="18" Canvas.Top="126" Text="SIGNAL / ILLUSTRATION" FontSize="8" Foreground="#A9BAD0" />
+                                  Stroke="{DynamicResource StudioMuted}" StrokeThickness="2" />
+                            <Ellipse Canvas.Left="122" Canvas.Top="23" Width="7" Height="7" Fill="{DynamicResource StudioAccent}" />
+                            <TextBlock Canvas.Left="18" Canvas.Top="126" Text="SIGNAL / ILLUSTRATION" FontSize="8" Foreground="{DynamicResource StudioMuted}" />
                         </Canvas>
                     </Viewbox>
             </Grid>
@@ -45,13 +45,13 @@
             <StackPanel Grid.Row="3">
               <UniformGrid Columns="3" Margin="-3,0">
                 <Button Command="{Binding LoadSpectroscopySampleCommand}" AutomationProperties.Name="Open spectroscopy sample" HorizontalContentAlignment="Stretch" Padding="18,20" Margin="3">
-                    <StackPanel><TextBlock Text="∿" FontSize="24" Foreground="#BEABFF" /><TextBlock Text="Spectroscopy" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Gaussian peaks" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
+                    <StackPanel><TextBlock Text="∿" FontSize="24" Foreground="{DynamicResource StudioAccent}" /><TextBlock Text="Spectroscopy" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Gaussian peaks" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
                 </Button>
                 <Button Command="{Binding LoadSensorKineticsSampleCommand}" AutomationProperties.Name="Open sensor kinetics sample" HorizontalContentAlignment="Stretch" Padding="18,20" Margin="3">
-                    <StackPanel><TextBlock Text="⌁" FontSize="24" Foreground="#80D8C5" /><TextBlock Text="Sensor kinetics" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Time series" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
+                    <StackPanel><TextBlock Text="⌁" FontSize="24" Foreground="{DynamicResource StudioMuted}" /><TextBlock Text="Sensor kinetics" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Time series" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
                 </Button>
                 <Button Command="{Binding LoadDoseResponseSampleCommand}" AutomationProperties.Name="Open dose response sample" HorizontalContentAlignment="Stretch" Padding="18,20" Margin="3">
-                    <StackPanel><TextBlock Text="⤴" FontSize="24" Foreground="#F2BF78" /><TextBlock Text="Dose–response" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Biology assay" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
+                    <StackPanel><TextBlock Text="⤴" FontSize="24" Foreground="{DynamicResource StudioAccent}" /><TextBlock Text="Dose–response" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Biology assay" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
                 </Button>
               </UniformGrid>
                 <TextBlock Text="Find any action with Ctrl+K   ·   Get a quick tour with F1"

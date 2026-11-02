@@ -5,8 +5,10 @@ Status: accepted. Date: 2026-11-01.
 The visible product name is Graphy. Preserve existing Pf.* assemblies, API names,
 project formats, settings and recovery paths for compatibility.
 
-Use charcoal surfaces, lavender primary actions, warm white text and a 4/8 px
-spacing rhythm. Panels and controls use 10–14 px radii, with no decorative stroke.
+Use the user-specified orange `#FB8500`, light gray `#F8F9FA` and dark gray
+`#495057` palette with a 4/8 px spacing rhythm. Secondary surfaces use matching
+gray shades; text accents adjust orange luminance for readability. Theme tokens
+resolve dynamically, including dialogs opened after the persisted mode is loaded. Panels and controls use 10–14 px radii, with no decorative stroke.
 Hierarchy comes from spacing and surface color. Keyboard focus uses a surface
 change or opacity, retaining keyboard navigation and editable control parts.
 

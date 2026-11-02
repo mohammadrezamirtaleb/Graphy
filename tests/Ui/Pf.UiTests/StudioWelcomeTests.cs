@@ -33,7 +33,7 @@ public sealed class StudioWelcomeTests
                 welcome.UpdateLayout();
 
                 var background = Assert.IsType<SolidColorBrush>(welcome.Background);
-                Assert.Equal(Color.FromRgb(17, 18, 22), background.Color);
+                Assert.Equal(Color.FromRgb(73, 80, 87), background.Color);
 
                 var scroll = Assert.IsType<ScrollViewer>(welcome.Content);
                 Assert.True(scroll.ExtentWidth <= scroll.ViewportWidth + 1);

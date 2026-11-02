@@ -39,7 +39,7 @@
             <TabItem Header="Graph &amp; Title">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="Graph Title:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Graph Title:" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <TextBox x:Name="TitleTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
                         <Grid Margin="0,0,0,12">
@@ -49,22 +49,22 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Title Font Size (pt):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                                <TextBlock Text="Title Font Size (pt):" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                                 <TextBox x:Name="TitleFontSizeTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" />
                             </StackPanel>
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="Title Color (Hex):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                                <TextBlock Text="Title Color (Hex):" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                                 <TextBox x:Name="TitleColorTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" />
                             </StackPanel>
                         </Grid>
 
-                        <TextBlock Text="Canvas Background Color (Hex):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Canvas Background Color (Hex):" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <TextBox x:Name="BackgroundColorTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Plot Area Border Width:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Plot Area Border Width:" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <TextBox x:Name="BorderWidthTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
-                        <CheckBox x:Name="AutoAxisTitlesCheckBox" Content="Auto-populate axis titles from column names &amp; units" Foreground="#CCCCCC" Margin="0,4,0,0" />
+                        <CheckBox x:Name="AutoAxisTitlesCheckBox" Content="Auto-populate axis titles from column names &amp; units" Foreground="{DynamicResource StudioMuted}" Margin="0,4,0,0" />
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -73,17 +73,17 @@
             <TabItem Header="Axes &amp; Grids">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="Bottom Axis Title:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Bottom Axis Title:" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <TextBox x:Name="BottomAxisTitleTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Left Axis Title:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Left Axis Title:" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <TextBox x:Name="LeftAxisTitleTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Grid Lines:" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" Margin="0,8,0,8" />
-                        <CheckBox x:Name="ShowMajorGridCheckBox" Content="Show Major Grid Lines" Foreground="#CCCCCC" Margin="0,0,0,6" />
-                        <CheckBox x:Name="ShowMinorGridCheckBox" Content="Show Minor Grid Lines" Foreground="#CCCCCC" Margin="0,0,0,12" />
+                        <TextBlock Text="Grid Lines:" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccentText}" Margin="0,8,0,8" />
+                        <CheckBox x:Name="ShowMajorGridCheckBox" Content="Show Major Grid Lines" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,6" />
+                        <CheckBox x:Name="ShowMinorGridCheckBox" Content="Show Minor Grid Lines" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Tick Direction:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Tick Direction:" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <ComboBox x:Name="TickDirectionComboBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" Padding="6,4" Margin="0,0,0,12" />
                     </StackPanel>
                 </ScrollViewer>
@@ -93,16 +93,16 @@
             <TabItem Header="Series Styling">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
                     <StackPanel>
-                        <TextBlock Text="Select Series:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Select Series:" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <ComboBox x:Name="SeriesComboBox" SelectionChanged="OnSeriesSelectionChanged" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" Padding="6,4" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Curve / Line Color (Hex):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Curve / Line Color (Hex):" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <TextBox x:Name="SeriesColorTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Stroke Width (pt):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Stroke Width (pt):" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <TextBox x:Name="SeriesStrokeWidthTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Symbol Size (for scatter &amp; symbol plots):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Symbol Size (for scatter &amp; symbol plots):" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <TextBox x:Name="SymbolSizeTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
                     </StackPanel>
                 </ScrollViewer>
@@ -112,12 +112,12 @@
             <TabItem Header="Legend">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="16">
                     <StackPanel>
-                        <CheckBox x:Name="LegendVisibleCheckBox" Content="Display Legend" Foreground="#CCCCCC" Margin="0,0,0,12" />
+                        <CheckBox x:Name="LegendVisibleCheckBox" Content="Display Legend" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Legend Placement:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Legend Placement:" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <ComboBox x:Name="LegendPlacementComboBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" Padding="6,4" Margin="0,0,0,12" />
 
-                        <TextBlock Text="Font Size (pt):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Font Size (pt):" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <TextBox x:Name="LegendFontSizeTextBox" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="#3E3E42" Padding="6,4" Margin="0,0,0,12" />
                     </StackPanel>
                 </ScrollViewer>

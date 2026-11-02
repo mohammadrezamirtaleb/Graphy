@@ -6,7 +6,7 @@
     <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="StudioStyles.xaml" /></ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
     <Grid Margin="24">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <StackPanel Margin="0,0,0,20"><TextBlock Text="ANALYSIS STUDIO" Foreground="{DynamicResource StudioAccent}" FontSize="10" FontWeight="SemiBold" /><TextBlock Text="Turn observations into evidence." FontSize="25" FontWeight="SemiBold" Margin="0,7,0,6" /><TextBlock Text="Preview first. Keep source data intact. Every saved result has a traceable input snapshot." Foreground="{DynamicResource StudioMuted}" /></StackPanel>
+        <StackPanel Margin="0,0,0,20"><TextBlock Text="ANALYSIS STUDIO" Foreground="{DynamicResource StudioAccentText}" FontSize="10" FontWeight="SemiBold" /><TextBlock Text="Turn observations into evidence." FontSize="25" FontWeight="SemiBold" Margin="0,7,0,6" /><TextBlock Text="Preview first. Keep source data intact. Every saved result has a traceable input snapshot." Foreground="{DynamicResource StudioMuted}" /></StackPanel>
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions><ColumnDefinition Width="280" /><ColumnDefinition Width="20" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
             <Border Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" CornerRadius="14" Padding="16">

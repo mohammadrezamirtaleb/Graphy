@@ -707,10 +707,13 @@ public class MainViewModel : INotifyPropertyChanged
         Log.AddInfo("Window layout reset to default.");
     }
 
+    public bool IsDarkTheme => Settings.Theme != "Light";
+
     public void ToggleTheme()
     {
         Settings.Theme = Settings.Theme == "Dark" ? "Light" : "Dark";
         Settings.Save();
+        OnPropertyChanged(nameof(IsDarkTheme));
         StatusText = $"Theme switched to {Settings.Theme}.";
         Log.AddInfo($"Theme switched to {Settings.Theme}.");
     }

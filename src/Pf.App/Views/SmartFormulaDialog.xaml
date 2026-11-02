@@ -4,7 +4,7 @@
     <Window.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="StudioStyles.xaml" /></ResourceDictionary.MergedDictionaries></ResourceDictionary></Window.Resources>
     <Grid Margin="24">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <StackPanel><TextBlock Text="SMART FORMULA" Foreground="{DynamicResource StudioAccent}" FontSize="10" /><TextBlock Text="Teach a pattern. Keep it live." FontSize="25" FontWeight="SemiBold" Margin="0,8,0,10" /></StackPanel>
+        <StackPanel><TextBlock Text="SMART FORMULA" Foreground="{DynamicResource StudioAccentText}" FontSize="10" /><TextBlock Text="Teach a pattern. Keep it live." FontSize="25" FontWeight="SemiBold" Margin="0,8,0,10" /></StackPanel>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <TextBlock Text="Source text column" Foreground="{DynamicResource StudioMuted}" /><ComboBox x:Name="SourcePicker" DisplayMemberPath="Name" SelectionChanged="OnSourceChanged" Margin="0,6,0,12" Padding="6" />

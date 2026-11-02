@@ -40,17 +40,17 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <!-- Sheet Selector -->
-                        <TextBlock Text="Source Worksheet:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Source Worksheet:" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <ComboBox ItemsSource="{Binding Worksheets}" SelectedItem="{Binding SelectedWorksheet}" DisplayMemberPath="Name"
                                   Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" Padding="6,4" Margin="0,0,0,12" />
 
                         <!-- X Domain Column -->
-                        <TextBlock Text="X Domain Column:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="X Domain Column:" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <ComboBox ItemsSource="{Binding AvailableColumns}" SelectedItem="{Binding SelectedXColumn}" DisplayMemberPath="Name"
                                   Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" Padding="6,4" Margin="0,0,0,12" />
 
                         <!-- Y Response Columns -->
-                        <TextBlock Text="Y Response Column(s):" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Y Response Column(s):" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <Border Background="{DynamicResource StudioBase}" BorderBrush="#3E3E42" BorderThickness="0" MaxHeight="160" Margin="0,0,0,12" CornerRadius="14">
                             <ListBox ItemsSource="{Binding AvailableColumns}" Background="Transparent" BorderThickness="0">
                                 <ListBox.ItemTemplate>
@@ -65,7 +65,7 @@
                         </Border>
 
                         <!-- Plot Kind Override -->
-                        <TextBlock Text="Plot Kind:" FontWeight="Medium" Foreground="#CCCCCC" Margin="0,0,0,4" />
+                        <TextBlock Text="Plot Kind:" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
                         <ComboBox SelectedValue="{Binding SelectedPlotType}"
                                   Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" Padding="6,4" Margin="0,0,0,8">
                             <ComboBoxItem Content="Line" Tag="{x:Static plot:SuggestedPlotType.Line}" IsSelected="True" />
@@ -86,7 +86,7 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="Smart Plot Recommendations" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource StudioAccent}" Margin="0,0,0,8" />
+                    <TextBlock Grid.Row="0" Text="Smart Plot Recommendations" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource StudioAccentText}" Margin="0,0,0,8" />
 
                     <ListBox Grid.Row="1" ItemsSource="{Binding Suggestions}" SelectedItem="{Binding SelectedSuggestion}"
                              Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
@@ -109,10 +109,10 @@
                                             <TextBlock Text="{Binding Confidence, StringFormat='{}{0:P0} match'}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource StudioText}" />
                                         </Border>
 
-                                        <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Description}" FontSize="11" Foreground="#CCCCCC" Margin="0,4,0,2" />
+                                        <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Text="{Binding Description}" FontSize="11" Foreground="{DynamicResource StudioMuted}" Margin="0,4,0,2" />
 
                                         <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,4,0,0">
-                                            <TextBlock Text="Why: " FontWeight="Bold" FontSize="11" Foreground="#85B7EB" />
+                                            <TextBlock Text="Why: " FontWeight="Bold" FontSize="11" Foreground="{DynamicResource StudioAccentText}" />
                                             <TextBlock Text="{Binding Reason}" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" />
                                         </StackPanel>
                                     </Grid>

@@ -131,13 +131,13 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Background="{DynamicResource StudioAccent}" CornerRadius="14" Width="38" Height="38" Margin="0,0,12,0">
-                        <Path Data="M 7,27 L 14,18 L 21,22 L 30,9" Stroke="#092C29" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        <Path Data="M 7,27 L 14,18 L 21,22 L 30,9" Stroke="{DynamicResource StudioAccentInk}" StrokeThickness="2.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                     </Border>
                     <StackPanel><TextBlock Text="Graphy" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource StudioText}" /><TextBlock Text="RESEARCH STUDIO" FontSize="9" Foreground="{DynamicResource StudioMuted}" /></StackPanel>
                 </StackPanel>
                 <Button Grid.Column="1" Command="{Binding OpenPaletteCommand}" Style="{StaticResource QuietAction}" HorizontalAlignment="Center"
                         ToolTip="Search every command (Ctrl+K)" Padding="18,9" MinWidth="210" AutomationProperties.Name="Search commands">
-                    <TextBlock><Run Text="⌕   Search commands" Foreground="{DynamicResource StudioMuted}" /><Run Text="     Ctrl K" Foreground="{DynamicResource StudioAccent}" /></TextBlock>
+                    <TextBlock><Run Text="⌕   Search commands" Foreground="{DynamicResource StudioMuted}" /><Run Text="     Ctrl K" Foreground="{DynamicResource StudioAccentText}" /></TextBlock>
                 </Button>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding OpenProjectCommand}" Content="Open" Style="{StaticResource QuietAction}" ToolTip="Open project (Ctrl+O)" />
@@ -164,7 +164,7 @@
                                         <TreeView.ItemTemplate>
                                             <HierarchicalDataTemplate DataType="{x:Type vm:ProjectNodeViewModel}" ItemsSource="{Binding Children}">
                                                 <StackPanel Orientation="Horizontal" Margin="2">
-                                                    <TextBlock Text="◇" FontSize="16" Foreground="{DynamicResource StudioAccent}" Margin="0,0,8,0" />
+                                                    <TextBlock Text="◇" FontSize="16" Foreground="{DynamicResource StudioAccentText}" Margin="0,0,8,0" />
                                                     <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="{DynamicResource StudioText}" />
                                                     <TextBlock Text="  ·  " Foreground="{DynamicResource StudioMuted}" />
                                                     <TextBlock Text="{Binding NodeType}" Foreground="{DynamicResource StudioMuted}" FontSize="11" />
@@ -197,11 +197,11 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="Set values" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" Margin="4,0,8,0" />
+                                            <TextBlock Grid.Column="0" Text="Set values" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccentText}" Margin="4,0,8,0" />
                                             <TextBlock Grid.Column="1" Text="ƒ(x)" VerticalAlignment="Center" FontStyle="Italic" FontWeight="Bold" Foreground="{DynamicResource StudioMuted}" Margin="0,0,8,0" />
                                             <ComboBox IsEditable="True" IsTextSearchEnabled="True" ItemsSource="{Binding FormulaSuggestions}" AutomationProperties.Name="Column formula" Grid.Column="2" x:Name="FormulaTextBox" Text="{Binding CurrentFormulaText, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Padding="6,4" ToolTip="Formula expression (e.g. A*2 + 1, sin(A), A^2 - B)" />
                                             <Button Grid.Column="3" Content="Apply" Command="{Binding ApplyFormulaCommand}" Margin="6,0,0,0" Padding="12,4" FontWeight="SemiBold" Style="{DynamicResource PrimaryAction}" />
-                                            <TextBlock Grid.Column="4" Text="{Binding FormulaStatusText}" Foreground="{DynamicResource StudioAccent}" VerticalAlignment="Center" Margin="8,0,4,0" FontSize="11" />
+                                            <TextBlock Grid.Column="4" Text="{Binding FormulaStatusText}" Foreground="{DynamicResource StudioAccentText}" VerticalAlignment="Center" Margin="8,0,4,0" FontSize="11" />
                                         </Grid>
                                     </Border>
                                     <controls:WorksheetControl Grid.Row="1" x:Name="SheetViewportControl" Worksheet="{Binding ActiveWorksheet}" />
@@ -268,7 +268,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{Binding Properties.TargetObjectName}" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccent}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="0" Text="{Binding Properties.TargetObjectName}" FontWeight="SemiBold" Foreground="{DynamicResource StudioAccentText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                             <Button Grid.Column="1" Command="{Binding Properties.CopyFormatCommand}" ToolTip="Copy Style (Format Painter)" Margin="4,0,2,0" Padding="6,2" FontSize="11">Copy</Button>
                                             <Button Grid.Column="2" Command="{Binding Properties.PasteFormatCommand}" ToolTip="Apply Copied Style" Margin="2,0,2,0" Padding="6,2" FontSize="11">Paste</Button>
                                             <Button Grid.Column="3" Command="{Binding OpenElementPropertiesCommand}" ToolTip="Open Full Element Customization Dialog (Ctrl+G)" Margin="2,0,0,0" Padding="6,2" FontSize="11">Edit…</Button>
@@ -277,7 +277,7 @@
 
                                     <!-- Search Filter -->
                                     <Border Grid.Row="1" Background="{DynamicResource StudioBase}" Padding="10,8" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" CornerRadius="14">
-                                        <TextBox AutomationProperties.Name="Filter inspector properties" ToolTip="Filter properties by name" Text="{Binding Properties.SearchFilter, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource StudioRaised}" Foreground="#FFFFFF" BorderBrush="{DynamicResource StudioBorder}" Padding="4,2" FontSize="11" />
+                                        <TextBox AutomationProperties.Name="Filter inspector properties" ToolTip="Filter properties by name" Text="{Binding Properties.SearchFilter, UpdateSourceTrigger=PropertyChanged}" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderBrush="{DynamicResource StudioBorder}" Padding="4,2" FontSize="11" />
                                     </Border>
 
                                     <!-- Properties DataGrid -->
@@ -324,9 +324,9 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text=" > " Foreground="{DynamicResource StudioAccent}" FontWeight="Bold" VerticalAlignment="Center" Margin="4,0" />
+                                    <TextBlock Grid.Column="0" Text=" > " Foreground="{DynamicResource StudioAccentText}" FontWeight="Bold" VerticalAlignment="Center" Margin="4,0" />
                                     <TextBox Grid.Column="1" Text="{Binding Console.InputCommand, UpdateSourceTrigger=PropertyChanged}"
-                                             Background="{DynamicResource StudioPanel}" Foreground="#FFFFFF" FontFamily="Consolas, monospace"
+                                             Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioText}" FontFamily="Consolas, monospace"
                                              BorderThickness="0" Padding="4" KeyDown="OnConsoleTextBox_KeyDown" />
                                 </Grid>
                             </Grid>
@@ -343,7 +343,7 @@
             </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="{Binding StatusCoordinatesText}" FontWeight="Medium" Margin="0,0,16,0" Foreground="#FFFFFF" />
+                    <TextBlock Text="{Binding StatusCoordinatesText}" FontWeight="Medium" Margin="0,0,16,0" Foreground="{DynamicResource StudioText}" />
                     <TextBlock Text="GRAPHY  /  RESEARCH STUDIO" FontSize="10" Foreground="{DynamicResource StudioMuted}" Margin="0,0,8,0" />
                 </StackPanel>
             </StatusBarItem>
@@ -377,7 +377,7 @@
                                      AutomationProperties.Name="Search commands"
                                      ToolTip="Search by action, tool, or keyword"
                                      Text="{Binding Palette.SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                     Background="Transparent" Foreground="#FFFFFF" BorderThickness="0" FontSize="15"
+                                     Background="Transparent" Foreground="{DynamicResource StudioText}" BorderThickness="0" FontSize="15"
                                      PreviewKeyDown="OnPaletteSearchBox_PreviewKeyDown" />
                         </Grid>
                     </Border>
@@ -401,7 +401,7 @@
                                     </Border>
                                     <TextBlock Grid.Column="1" Text="{Binding Title}" FontWeight="Medium" Foreground="{DynamicResource StudioText}" VerticalAlignment="Center" />
                                     <Border Grid.Column="2" Background="{DynamicResource StudioBase}" CornerRadius="14" Padding="6,2" Margin="4,0">
-                                        <TextBlock Text="{Binding Shortcut}" FontSize="11" Foreground="{DynamicResource StudioAccent}" />
+                                        <TextBlock Text="{Binding Shortcut}" FontSize="11" Foreground="{DynamicResource StudioAccentText}" />
                                     </Border>
                                 </Grid>
                             </DataTemplate>

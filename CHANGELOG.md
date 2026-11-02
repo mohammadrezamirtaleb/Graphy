@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Changed
+- Applied the requested Graphy orange (#FB8500) with light gray (#F8F9FA) and dark gray (#495057) themes; theme switching now updates existing controls and newly opened dialogs.
 - Added an evidence-based OriginPro comparison and acceptance gates for analysis branches, evidence maps, figure preflight and uncertainty workflows.
 - Applied the shared rounded, stroke-free palette to analysis, tour, plot setup, element properties and multi-panel dialogs.
 - Renamed the desktop product to Graphy while preserving existing API, settings and project compatibility.

@@ -2,27 +2,32 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:ad="clr-namespace:AvalonDock.Controls;assembly=AvalonDock">
     <!-- Quiet surfaces keep the scientific figure, rather than the chrome, in focus. -->
-    <SolidColorBrush x:Key="StudioBase" Color="#111216" />
-    <SolidColorBrush x:Key="StudioPanel" Color="#1A1C23" />
-    <SolidColorBrush x:Key="StudioRaised" Color="#252832" />
-    <SolidColorBrush x:Key="StudioBorder" Color="#343844" />
-    <SolidColorBrush x:Key="StudioText" Color="#F3F2F7" />
-    <SolidColorBrush x:Key="StudioMuted" Color="#AEB0BE" />
-    <SolidColorBrush x:Key="StudioAccent" Color="#BEABFF" />
-    <SolidColorBrush x:Key="StudioAccentInk" Color="#241B40" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#252832" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightBrushKey}" Color="#25364E" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkBrushKey}" Color="#343844" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#F3F2F7" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#1A1C23" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#F3F2F7" />
-    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#49405F" />
+    <SolidColorBrush x:Key="StudioBase" Color="#495057" />
+    <SolidColorBrush x:Key="StudioPanel" Color="#41484F" />
+    <SolidColorBrush x:Key="StudioRaised" Color="#596169" />
+    <SolidColorBrush x:Key="StudioBorder" Color="#747C84" />
+    <SolidColorBrush x:Key="StudioText" Color="#F8F9FA" />
+    <SolidColorBrush x:Key="StudioMuted" Color="#DEE2E6" />
+    <SolidColorBrush x:Key="StudioAccent" Color="#FB8500" />
+    <SolidColorBrush x:Key="StudioAccentInk" Color="#212529" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="#596169" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlLightBrushKey}" Color="#596169" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlDarkBrushKey}" Color="#747C84" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#F8F9FA" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#41484F" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#F8F9FA" />
+    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#6B543C" />
     <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#FFFFFF" />
 
+    <SolidColorBrush x:Key="StudioSelection" Color="#6B543C" />
+    <SolidColorBrush x:Key="StudioFocus" Color="#655440" />
+    <SolidColorBrush x:Key="StudioThumb" Color="#ADB5BD" />
+    <SolidColorBrush x:Key="StudioAccentText" Color="#FFB45C" />
+
     <Style TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource StudioRaised}" />
-        <Setter Property="Foreground" Value="{StaticResource StudioText}" />
-        <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}" />
+        <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource StudioBorder}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="12,8" />
         <Setter Property="Margin" Value="3" />
@@ -41,11 +46,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource StudioAccent}" />
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource StudioAccent}" />
                             <Setter TargetName="Chrome" Property="Opacity" Value="0.88" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{StaticResource StudioAccent}" />
+                            <Setter TargetName="Chrome" Property="BorderBrush" Value="{DynamicResource StudioAccent}" />
                             <Setter TargetName="Chrome" Property="Opacity" Value="0.78" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
@@ -60,9 +65,9 @@
         </Setter>
     </Style>
     <Style x:Key="PrimaryAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-        <Setter Property="Background" Value="{StaticResource StudioAccent}" />
-        <Setter Property="Foreground" Value="{StaticResource StudioAccentInk}" />
-        <Setter Property="BorderBrush" Value="{StaticResource StudioAccent}" />
+        <Setter Property="Background" Value="{DynamicResource StudioAccent}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioAccentInk}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource StudioAccent}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
     <Style x:Key="QuietAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -70,40 +75,40 @@
         <Setter Property="BorderThickness" Value="0" />
     </Style>
     <Style TargetType="TextBox">
-        <Setter Property="Background" Value="{StaticResource StudioRaised}" />
-        <Setter Property="Foreground" Value="{StaticResource StudioText}" />
-        <Setter Property="CaretBrush" Value="{StaticResource StudioAccent}" />
+        <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource StudioAccent}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="10,8" />
-        <Setter Property="SelectionBrush" Value="#49405F" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource StudioSelection}" />
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
             <Border x:Name="InputSurface" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
                 <ScrollViewer x:Name="PART_ContentHost" />
             </Border>
             <ControlTemplate.Triggers>
-                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="InputSurface" Property="Background" Value="#363040" /></Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="InputSurface" Property="Background" Value="{DynamicResource StudioFocus}" /></Trigger>
                 <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="ComboBoxItem">
-        <Setter Property="Background" Value="{StaticResource StudioPanel}" />
-        <Setter Property="Foreground" Value="{StaticResource StudioText}" />
+        <Setter Property="Background" Value="{DynamicResource StudioPanel}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
         <Setter Property="Padding" Value="8,7" />
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ComboBoxItem">
             <Border x:Name="ItemChrome" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="14">
                 <ContentPresenter />
             </Border>
             <ControlTemplate.Triggers>
-                <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="#49405F" /></Trigger>
-                <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="#49405F" /></Trigger>
+                <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="{DynamicResource StudioSelection}" /></Trigger>
+                <Trigger Property="IsSelected" Value="True"><Setter TargetName="ItemChrome" Property="Background" Value="{DynamicResource StudioSelection}" /></Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="ComboBox">
-        <Setter Property="Background" Value="{StaticResource StudioRaised}" />
-        <Setter Property="Foreground" Value="{StaticResource StudioText}" />
-        <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}" />
+        <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource StudioBorder}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="8,7" />
         <Setter Property="MinHeight" Value="32" />
@@ -114,7 +119,7 @@
                 <ToggleButton x:Name="DropDownToggle" Focusable="False" ClickMode="Press"
                               IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                     <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
-                        <Border Background="Transparent" CornerRadius="14"><TextBlock Text="⌄" Foreground="{StaticResource StudioMuted}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" /></Border>
+                        <Border Background="Transparent" CornerRadius="14"><TextBlock Text="⌄" Foreground="{DynamicResource StudioMuted}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" /></Border>
                     </ControlTemplate></ToggleButton.Template>
                 </ToggleButton>
                 <ContentPresenter x:Name="SelectionContent" IsHitTestVisible="False" Margin="8,5,28,5" VerticalAlignment="Center"
@@ -122,7 +127,7 @@
                 <TextBox x:Name="PART_EditableTextBox" Visibility="Collapsed" Margin="2,2,28,2" Background="Transparent" BorderThickness="0"
                          IsReadOnly="{TemplateBinding IsReadOnly}" Foreground="{TemplateBinding Foreground}" />
                 <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False" IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
-                    <Border Background="{StaticResource StudioPanel}" BorderBrush="{StaticResource StudioBorder}" BorderThickness="0" CornerRadius="14"
+                    <Border Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" CornerRadius="14"
                             MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
                         <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" /></ScrollViewer>
                     </Border>
@@ -133,36 +138,36 @@
                     <Setter TargetName="SelectionContent" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
                 </Trigger>
-                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="ComboChrome" Property="Background" Value="#49405F" /></Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="ComboChrome" Property="Background" Value="{DynamicResource StudioSelection}" /></Trigger>
                 <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45" /></Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="ToolTip">
-        <Setter Property="Background" Value="{StaticResource StudioRaised}" />
-        <Setter Property="Foreground" Value="{StaticResource StudioText}" />
-        <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}" />
+        <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource StudioBorder}" />
         <Setter Property="Padding" Value="10,7" />
     </Style>
     <Style TargetType="DataGrid">
-        <Setter Property="Background" Value="{StaticResource StudioPanel}" />
-        <Setter Property="Foreground" Value="{StaticResource StudioText}" />
-        <Setter Property="RowBackground" Value="{StaticResource StudioPanel}" />
+        <Setter Property="Background" Value="{DynamicResource StudioPanel}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+        <Setter Property="RowBackground" Value="{DynamicResource StudioPanel}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="GridLinesVisibility" Value="None" />
         <Setter Property="HeadersVisibility" Value="Column" />
         <Setter Property="RowHeight" Value="32" />
     </Style>
     <Style TargetType="DataGridColumnHeader">
-        <Setter Property="Background" Value="{StaticResource StudioRaised}" />
-        <Setter Property="Foreground" Value="{StaticResource StudioMuted}" />
+        <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioMuted}" />
         <Setter Property="Padding" Value="10,8" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource StudioBorder}" />
     </Style>
     <Style TargetType="GridViewColumnHeader">
-        <Setter Property="Background" Value="{StaticResource StudioRaised}" />
-        <Setter Property="Foreground" Value="{StaticResource StudioMuted}" />
+        <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioMuted}" />
         <Setter Property="Padding" Value="10,8" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="GridViewColumnHeader">
@@ -184,7 +189,7 @@
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     </Style>
     <Style TargetType="ListViewItem">
-        <Setter Property="Foreground" Value="{StaticResource StudioText}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="Template">
             <Setter.Value>
@@ -194,15 +199,15 @@
                                               Columns="{Binding View.Columns, RelativeSource={RelativeSource AncestorType=ListView}}" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="RowChrome" Property="Background" Value="#49405F" /></Trigger>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="RowChrome" Property="Background" Value="{StaticResource StudioRaised}" /></Trigger>
+                        <Trigger Property="IsSelected" Value="True"><Setter TargetName="RowChrome" Property="Background" Value="{DynamicResource StudioSelection}" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="RowChrome" Property="Background" Value="{DynamicResource StudioRaised}" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
     <Style TargetType="ScrollBar">
-        <Setter Property="Background" Value="{StaticResource StudioBase}" />
+        <Setter Property="Background" Value="{DynamicResource StudioBase}" />
         <Setter Property="Width" Value="12" />
         <Setter Property="Template">
             <Setter.Value>
@@ -210,7 +215,7 @@
                     <Border Background="{TemplateBinding Background}" Padding="3" CornerRadius="14">
                         <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True">
                             <Track.DecreaseRepeatButton><RepeatButton x:Name="DecreasePage" Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False" /></Track.DecreaseRepeatButton>
-                            <Track.Thumb><Thumb x:Name="ScrollThumb" MinHeight="24" MinWidth="6"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#555365" CornerRadius="14" /></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+                            <Track.Thumb><Thumb x:Name="ScrollThumb" MinHeight="24" MinWidth="6"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="{DynamicResource StudioThumb}" CornerRadius="14" /></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
                             <Track.IncreaseRepeatButton><RepeatButton x:Name="IncreasePage" Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False" /></Track.IncreaseRepeatButton>
                         </Track>
                     </Border>
@@ -229,15 +234,15 @@
         </Setter>
     </Style>
     <Style TargetType="TabItem">
-        <Setter Property="Foreground" Value="{StaticResource StudioMuted}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioMuted}" />
         <Setter Property="Padding" Value="14,8" />
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
             <Border x:Name="TabSurface" Background="Transparent" CornerRadius="10" Padding="{TemplateBinding Padding}" Margin="2">
                 <ContentPresenter ContentSource="Header" />
             </Border>
             <ControlTemplate.Triggers>
-                <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabSurface" Property="Background" Value="{StaticResource StudioRaised}" /><Setter Property="Foreground" Value="{StaticResource StudioText}" /></Trigger>
-                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="TabSurface" Property="Background" Value="#49405F" /></Trigger>
+                <Trigger Property="IsSelected" Value="True"><Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource StudioRaised}" /><Setter Property="Foreground" Value="{DynamicResource StudioText}" /></Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="TabSurface" Property="Background" Value="{DynamicResource StudioSelection}" /></Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -249,7 +254,7 @@
         <Setter Property="ItemTemplate"><Setter.Value><DataTemplate>
             <ad:LayoutDocumentTabItem Model="{Binding}">
                 <ad:LayoutDocumentTabItem.Template><ControlTemplate TargetType="ad:LayoutDocumentTabItem">
-                    <TextBlock Text="{Binding Model.Title, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{StaticResource StudioText}" />
+                    <TextBlock Text="{Binding Model.Title, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{DynamicResource StudioText}" />
                 </ControlTemplate></ad:LayoutDocumentTabItem.Template>
             </ad:LayoutDocumentTabItem>
         </DataTemplate></Setter.Value></Setter>
@@ -257,7 +262,7 @@
 
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ad:LayoutDocumentPaneControl">
-            <Border Background="{StaticResource StudioPanel}" CornerRadius="14" Padding="8" Margin="4">
+            <Border Background="{DynamicResource StudioPanel}" CornerRadius="14" Padding="8" Margin="4">
                 <DockPanel>
                     <ItemsPresenter DockPanel.Dock="Top" Margin="0,0,0,8" KeyboardNavigation.TabIndex="1" />
                     <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
@@ -273,7 +278,7 @@
         <Setter Property="ItemTemplate"><Setter.Value><DataTemplate>
             <ad:LayoutAnchorableTabItem Model="{Binding}">
                 <ad:LayoutAnchorableTabItem.Template><ControlTemplate TargetType="ad:LayoutAnchorableTabItem">
-                    <TextBlock Text="{Binding Model.Title, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{StaticResource StudioText}" />
+                    <TextBlock Text="{Binding Model.Title, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{DynamicResource StudioText}" />
                 </ControlTemplate></ad:LayoutAnchorableTabItem.Template>
             </ad:LayoutAnchorableTabItem>
         </DataTemplate></Setter.Value></Setter>
@@ -281,7 +286,7 @@
 
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ad:LayoutAnchorablePaneControl">
-            <Border Background="{StaticResource StudioPanel}" CornerRadius="14" Padding="8" Margin="4">
+            <Border Background="{DynamicResource StudioPanel}" CornerRadius="14" Padding="8" Margin="4">
                 <DockPanel>
                     <ItemsPresenter DockPanel.Dock="Bottom" Margin="0,8,0,0" />
                     <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
@@ -290,15 +295,15 @@
         </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="ad:LayoutDocumentTabItem">
-        <Setter Property="Foreground" Value="{StaticResource StudioText}" />
-        <Setter Property="Background" Value="{StaticResource StudioRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+        <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
     </Style>
     <Style TargetType="ad:AnchorablePaneTitle">
-        <Setter Property="Background" Value="{StaticResource StudioPanel}" />
-        <Setter Property="Foreground" Value="{StaticResource StudioMuted}" />
+        <Setter Property="Background" Value="{DynamicResource StudioPanel}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioMuted}" />
     </Style>
     <Style TargetType="ad:LayoutAnchorableTabItem">
-        <Setter Property="Foreground" Value="{StaticResource StudioText}" />
-        <Setter Property="Background" Value="{StaticResource StudioRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+        <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
     </Style>
 </ResourceDictionary>

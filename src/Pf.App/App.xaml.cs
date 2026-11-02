@@ -8,5 +8,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
         CrashReporter.Initialize();
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+            new RoutedEventHandler((sender, _) => Views.StudioTheme.Apply(((Window)sender).Resources, Views.StudioTheme.IsDark)));
     }
 }
