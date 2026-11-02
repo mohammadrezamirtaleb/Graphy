@@ -34,11 +34,16 @@ public class MigrationRegistry
     public void Register(IMigration migration)
     {
         ArgumentNullException.ThrowIfNull(migration);
+        if (migration.FromVersion < 0 || migration.ToVersion <= migration.FromVersion)
+            throw new ArgumentException("Migrations must advance to a greater nonnegative schema version.", nameof(migration));
         _migrations[migration.FromVersion] = migration;
     }
 
     public string MigrateToLatest(string projectJson, int fromVersion, int targetVersion)
     {
+        ArgumentNullException.ThrowIfNull(projectJson);
+        ArgumentOutOfRangeException.ThrowIfNegative(fromVersion);
+        ArgumentOutOfRangeException.ThrowIfLessThan(targetVersion, fromVersion);
         string currentJson = projectJson;
         int currentVer = fromVersion;
 
@@ -48,6 +53,8 @@ public class MigrationRegistry
             {
                 throw new InvalidOperationException($"No migration registered to upgrade from schema version {currentVer}.");
             }
+            if (migration.ToVersion <= currentVer || migration.ToVersion > targetVersion)
+                throw new InvalidOperationException("Migration must advance without exceeding the requested schema version.");
             currentJson = migration.Migrate(currentJson);
             currentVer = migration.ToVersion;
         }

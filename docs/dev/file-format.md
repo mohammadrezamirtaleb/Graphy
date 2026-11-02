@@ -72,3 +72,7 @@ Analysis recipes/results are stored in the versioned project setting
 `Plotforge.Analyses.v1`. Smart Formula source GUIDs and expressions use column
 user-parameter keys `Plotforge.SmartSource.v1` and `Plotforge.SmartRule.v1`.
 The API validates identities and cycles before attaching restored text dependencies.
+
+Migration registrations must advance from a nonnegative version to a strictly
+higher version. Migration requests reject downgrades and chains that overshoot
+the requested target; a migration may not loop at the same version.

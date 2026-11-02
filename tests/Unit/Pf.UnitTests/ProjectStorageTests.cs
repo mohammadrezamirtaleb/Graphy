@@ -131,6 +131,33 @@ public class ProjectStorageTests
         }
     }
 
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(2, 1)]
+    [InlineData(-1, 0)]
+    public void MigrationRegistry_RejectsNonAdvancingOrNegativeRegistrations(int from, int to)
+    {
+        var registry = new MigrationRegistry();
+        Assert.Throws<ArgumentException>(() => registry.Register(new TestMigration(from, to)));
+    }
+
+    [Fact]
+    public void MigrationRegistry_RejectsDowngradeAndOvershoot()
+    {
+        var registry = new MigrationRegistry();
+        Assert.Throws<ArgumentOutOfRangeException>(() => registry.MigrateToLatest("{}", 2, 1));
+        registry.Register(new TestMigration(0, 2));
+        Assert.Throws<InvalidOperationException>(() => registry.MigrateToLatest("{}", 0, 1));
+        Assert.Equal("{}", registry.MigrateToLatest("{}", 0, 2));
+    }
+
+    private sealed class TestMigration(int from, int to) : IMigration
+    {
+        public int FromVersion => from;
+        public int ToVersion => to;
+        public string Migrate(string projectJson) => projectJson;
+    }
+
     private sealed class SampleMigrationV0ToV1 : IMigration
     {
         public int FromVersion => 0;

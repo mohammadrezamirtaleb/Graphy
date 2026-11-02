@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Fixed
+- Migration registration rejects non-advancing versions; migration execution rejects downgrades and target overshoots instead of hanging or returning the wrong schema.
 - Analysis Studio keeps X/Y selections independent, resets operation-specific defaults, and invalidates result actions after parameter edits.
 - Studio dropdowns now display readable selected values and editable text on dark surfaces; analysis configuration scrolls in shorter windows.
 
