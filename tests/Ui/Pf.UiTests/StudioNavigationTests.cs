@@ -20,6 +20,24 @@ namespace Pf.UiTests;
 public sealed class StudioNavigationTests
 {
     [Fact]
+    public void DataMenu_MatchesReferenceAndDistinguishesImportsFromConnections()
+    {
+        var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));
+        var menu = Assert.Single(shell.Descendants(), element => (string?)element.Attribute("Header") == "_Data");
+        var entries = menu.Elements().Where(element => element.Name.LocalName == "MenuItem").ToArray();
+        string[] expected = ["Connect to File", "Connect to Cloud…", "Connect to Web…", "Connect to Database",
+            "Connect Multiple Files…", "Clone Import…", "Re-Import Directly", "Re-Import…", "Import All Connected Data",
+            "Import From File", "Connector - Excel (File)", "Connector - Text/CSV (File)", "No recent data sources"];
+        Assert.Equal(expected, entries.Select(entry => (string?)entry.Attribute("Header")));
+        foreach (var entry in entries.Where(entry => (string?)entry.Attribute("IsEnabled") == "False"))
+            Assert.False(string.IsNullOrWhiteSpace((string?)entry.Attribute("ToolTip")));
+        var imports = Assert.Single(entries, entry => (string?)entry.Attribute("Header") == "Import From File");
+        string[] importCommands = ["{Binding ImportCsvCommand}", "{Binding ImportExcelCommand}"];
+        Assert.Equal(importCommands, imports.Elements().Select(entry => (string?)entry.Attribute("Command")));
+        Assert.DoesNotContain(menu.Descendants(), entry => ((string?)entry.Attribute("Header"))?.Contains(@"D:\", StringComparison.Ordinal) == true);
+    }
+
+    [Fact]
     public void EditMenu_MatchesRequestedGroupsAndExplainsUnavailableActions()
     {
         var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));

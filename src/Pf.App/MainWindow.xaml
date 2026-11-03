@@ -160,6 +160,35 @@
                 <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="_Reset Window Layout" Command="{Binding ResetLayoutCommand}" />
             </MenuItem>
+            <MenuItem x:Name="DataMenu" Header="_Data">
+                <MenuItem Header="Connect to File" IsEnabled="False" ToolTip="Live file connectors are not exposed in the desktop UI yet. Use Import From File for a snapshot.">
+                    <MenuItem Header="Text/CSV…" IsEnabled="False" />
+                    <MenuItem Header="Excel…" IsEnabled="False" />
+                </MenuItem>
+                <MenuItem Header="Connect to Cloud…" IsEnabled="False" ToolTip="Cloud data connections are not available yet." />
+                <MenuItem Header="Connect to Web…" IsEnabled="False" ToolTip="Web data connections are not available yet." />
+                <MenuItem Header="Connect to Database" IsEnabled="False" ToolTip="Database connection management is not available yet.">
+                    <MenuItem Header="Database Connection…" IsEnabled="False" />
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Connect Multiple Files…" IsEnabled="False" ToolTip="Multi-file live connections are not available yet. Text/CSV import supports selecting multiple files.">
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Clone Import…" IsEnabled="False" ToolTip="Cloning an import connection is not available yet." />
+                <MenuItem Header="Re-Import Directly" IsEnabled="False" ToolTip="This action requires a managed data connection, which the desktop UI does not yet create." />
+                <MenuItem Header="Re-Import…" IsEnabled="False" ToolTip="The connected-source re-import dialog is not available yet." />
+                <MenuItem Header="Import All Connected Data" IsEnabled="False" ToolTip="No desktop-managed data connections are available to refresh." />
+                <Separator />
+                <MenuItem Header="Import From File">
+                    <MenuItem Header="Text/CSV…" Command="{Binding ImportCsvCommand}" InputGestureText="Ctrl+I" ToolTip="Import CSV, TXT, TSV or DAT files. Multiple selection is supported." />
+                    <MenuItem Header="Excel Workbook…" Command="{Binding ImportExcelCommand}" ToolTip="Import worksheets from an XLSX workbook." />
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Connector - Excel (File)" IsEnabled="False" ToolTip="A persistent Excel connector is not available yet. Use Import From File for an XLSX snapshot." />
+                <MenuItem Header="Connector - Text/CSV (File)" IsEnabled="False" ToolTip="A persistent text/CSV connector is not available yet. Use Import From File for a data snapshot." />
+                <Separator />
+                <MenuItem Header="No recent data sources" IsEnabled="False" ToolTip="Data-source history is not tracked yet. Project-file history is available under File." />
+            </MenuItem>
             <MenuItem Header="_Plot">
                 <MenuItem Header="_Graph Customization &amp; Inspector..." Command="{Binding OpenElementPropertiesCommand}" InputGestureText="Ctrl+G" />
                 <MenuItem Header="_Arrange Multi-Panel Figure..." Command="{Binding OpenMultiPanelLayoutCommand}" InputGestureText="Ctrl+Shift+M" />

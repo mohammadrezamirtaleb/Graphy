@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added Run Graphy.bat to launch the Release application, building it on first use with actionable failure messages.
 
 ### Changed
+- Added the requested Data menu grouping, wired existing text/CSV and XLSX imports, and explicitly marked unavailable connector/re-import workflows and source history.
 - Reorganized Edit to match the requested menu, with history-aware Undo, routed clipboard/selection commands, Project Browser focus and explicit unavailable-action tooltips.
 - Reorganized File to match the requested desktop menu; wired samples, safe view closing, recent-project commands and project properties, with explicit disabled states for unsupported workflows.
 - Refined compact Start, top-aligned pane navigation, explorer labels, figure empty state and contextual analysis setup; worksheet display reduces floating-point noise while retaining full-precision editing and copy.
