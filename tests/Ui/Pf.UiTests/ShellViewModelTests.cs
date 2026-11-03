@@ -13,6 +13,27 @@ namespace Pf.UiTests;
 public class ShellViewModelTests
 {
     [Fact]
+    public void WorksheetSelection_UpdatesOnlyForTheActiveSheetAndSubscribesOnce()
+    {
+        var vm = new MainViewModel();
+        var original = Assert.IsType<Worksheet>(vm.ActiveWorksheet);
+        vm.OpenDocument(original); vm.OpenDocument(original);
+        int updates = 0;
+        vm.PropertyChanged += (_, change) => { if (change.PropertyName == nameof(vm.StatusText)) updates++; };
+        original.Selection.SetRange(CellRange.FromSingleCell(0, 0));
+        Assert.Equal(1, updates);
+        var other = new Worksheet("Other"); other.AddColumn(new NativeColumn<double>("Y", [42.0]));
+        vm.OpenDocument(other);
+        updates = 0;
+        vm.StatusText = "Current sheet"; updates = 0;
+        original.Selection.SetRange(CellRange.FromSingleCell(1, 0));
+        Assert.Equal(0, updates);
+        Assert.Equal("Current sheet", vm.StatusText);
+        other.Selection.SetRange(CellRange.FromSingleCell(0, 0));
+        Assert.Equal(1, updates);
+    }
+
+    [Fact]
     public void AppSettings_RecentFiles_MaintainsOrderAndDeduplicates()
     {
         var settings = new AppSettings();

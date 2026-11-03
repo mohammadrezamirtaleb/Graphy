@@ -40,3 +40,6 @@ Double-click **Run Graphy.bat** in the repository folder to launch the Release
 build from any working directory. If no build exists, the launcher builds it
 first using the .NET 10 SDK (user-local installation preferred, then PATH).
 Existing builds start immediately; rebuild after source changes to update them.
+
+Selection statistics in the status bar always describe the active worksheet.
+Reopening a sheet does not duplicate updates; inactive sheets do not change them.

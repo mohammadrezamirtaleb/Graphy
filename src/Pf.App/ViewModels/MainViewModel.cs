@@ -103,7 +103,9 @@ public class MainViewModel : INotifyPropertyChanged
         {
             if (_activeWorksheet != value)
             {
+                if (_activeWorksheet != null) _activeWorksheet.Selection.SelectionChanged -= OnWorksheetSelectionChanged;
                 _activeWorksheet = value;
+                if (_activeWorksheet != null) _activeWorksheet.Selection.SelectionChanged += OnWorksheetSelectionChanged;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(FormulaSuggestions));
                 UpdateFormulaPreview();
@@ -718,15 +720,17 @@ public class MainViewModel : INotifyPropertyChanged
         Log.AddInfo($"Theme switched to {Settings.Theme}.");
     }
 
+    private void OnWorksheetSelectionChanged(object? sender, EventArgs e)
+    {
+        if (_activeWorksheet == null) return;
+        var stats = WorksheetStatistics.ComputeStats(_activeWorksheet, _activeWorksheet.Selection);
+        StatusText = stats.ToStatusString();
+    }
+
     public void OpenDocument(Worksheet sheet)
     {
         ArgumentNullException.ThrowIfNull(sheet);
         ActiveWorksheet = sheet;
-        sheet.Selection.SelectionChanged += (_, _) =>
-        {
-            var stats = WorksheetStatistics.ComputeStats(sheet, sheet.Selection);
-            StatusText = stats.ToStatusString();
-        };
 
         foreach (var doc in Documents)
         {
