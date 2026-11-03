@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Close, OnCloseWorkspace, CanCloseWorkspace));
 
         var vm = new MainViewModel();
         DataContext = vm;
@@ -236,6 +237,25 @@ public partial class MainWindow : Window
                 }
             }
         }
+    }
+
+    private void CanCloseWorkspace(object sender, CanExecuteRoutedEventArgs e)
+    {
+        string? id = DockManager.Layout.Descendents().OfType<LayoutDocument>().FirstOrDefault(document => document.IsSelected)?.ContentId;
+        e.CanExecute = (id == "Doc_ActiveWorksheet" && ViewModel.ActiveWorksheet != null) ||
+            (id == "Doc_ActiveGraph" && ViewModel.ActiveGraph != null);
+        e.Handled = true;
+    }
+
+    private void OnCloseWorkspace(object sender, ExecutedRoutedEventArgs e)
+    {
+        string? id = DockManager.Layout.Descendents().OfType<LayoutDocument>().FirstOrDefault(document => document.IsSelected)?.ContentId;
+        if (id == "Doc_ActiveWorksheet") ViewModel.ActiveWorksheet = null;
+        else if (id == "Doc_ActiveGraph") ViewModel.ActiveGraph = null;
+        ViewModel.Properties.InspectObject(null);
+        SelectWorkspace("Doc_Start");
+        ViewModel.StatusText = "View closed. Its data remains in the project explorer.";
+        e.Handled = true;
     }
 
     private void OnFileExit_Click(object sender, RoutedEventArgs e)

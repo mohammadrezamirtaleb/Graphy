@@ -26,6 +26,8 @@
         <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding OpenProjectCommand}" />
         <KeyBinding Key="I" Modifiers="Ctrl" Command="{Binding ImportCsvCommand}" />
         <KeyBinding Key="S" Modifiers="Ctrl" Command="{Binding SaveProjectCommand}" />
+        <KeyBinding Key="S" Modifiers="Ctrl+Shift" Command="{Binding SaveProjectAsCommand}" />
+        <KeyBinding Key="W" Modifiers="Ctrl" Command="ApplicationCommands.Close" />
         <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding UndoCommand}" />
         <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding RedoCommand}" />
         <KeyBinding Key="Back" Modifiers="Ctrl" Command="{Binding RepeatLastActionCommand}" />
@@ -73,17 +75,59 @@
 
         <!-- 1. Menu Bar -->
         <Menu Grid.Row="0" Margin="0,0,0,2">
-            <MenuItem Header="_File">
-                <MenuItem Header="_New Project" Command="{Binding NewProjectCommand}" InputGestureText="Ctrl+N" />
-                <MenuItem Header="_Open Project..." Command="{Binding OpenProjectCommand}" InputGestureText="Ctrl+O" />
-                <MenuItem Header="_Import CSV/TXT Data..." Command="{Binding ImportCsvCommand}" InputGestureText="Ctrl+I" />
-                <MenuItem Header="Import _Excel Workbook..." Command="{Binding ImportExcelCommand}" />
-                <Separator Background="{DynamicResource StudioBorder}" />
+            <MenuItem x:Name="FileMenu" Header="_File">
+                <MenuItem Header="_New">
+                    <MenuItem Header="_Project" Command="{Binding NewProjectCommand}" InputGestureText="Ctrl+N" />
+                    <MenuItem Header="_Graph from Data…" Command="{Binding OpenPlotSetupCommand}" />
+                    <Separator />
+                    <MenuItem Header="Workbook from _CSV/TXT…" Command="{Binding ImportCsvCommand}" InputGestureText="Ctrl+I" />
+                    <MenuItem Header="Workbook from _Excel…" Command="{Binding ImportExcelCommand}" />
+                </MenuItem>
+                <MenuItem Header="Sample Projects…">
+                    <MenuItem Header="Spectroscopy" Command="{Binding LoadSpectroscopySampleCommand}" />
+                    <MenuItem Header="Sensor Kinetics" Command="{Binding LoadSensorKineticsSampleCommand}" />
+                    <MenuItem Header="Dose–Response" Command="{Binding LoadDoseResponseSampleCommand}" />
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="_Open…" Command="{Binding OpenProjectCommand}" InputGestureText="Ctrl+O" />
+                <MenuItem Header="Open From Cloud…" IsEnabled="False" ToolTip="Cloud project storage is not available yet." ToolTipService.ShowOnDisabled="True" />
+                <MenuItem Header="Append…" IsEnabled="False" ToolTip="Merging another project is not available yet. Import CSV or Excel from New instead." ToolTipService.ShowOnDisabled="True" />
+                <MenuItem Header="_Close" Command="ApplicationCommands.Close" InputGestureText="Ctrl+W" ToolTip="Close the active data or figure view; retain its data in the project." />
+                <Separator />
                 <MenuItem Header="_Save Project" Command="{Binding SaveProjectCommand}" InputGestureText="Ctrl+S" />
-                <MenuItem Header="Save Project _As..." Command="{Binding SaveProjectAsCommand}" />
-                <Separator Background="{DynamicResource StudioBorder}" />
-                <MenuItem Header="Recent Projects" ItemsSource="{Binding RecentFiles}" />
-                <Separator Background="{DynamicResource StudioBorder}" />
+                <MenuItem Header="Save Project _As…" Command="{Binding SaveProjectAsCommand}" InputGestureText="Ctrl+Shift+S" />
+                <MenuItem Header="Save Project to Cloud…" IsEnabled="False" ToolTip="Cloud project storage is not available yet." ToolTipService.ShowOnDisabled="True" />
+                <Separator />
+                <MenuItem Header="Save Window As…" IsEnabled="False" ToolTip="Standalone editable window files are not supported yet. Use Export for graph figures." ToolTipService.ShowOnDisabled="True" />
+                <MenuItem Header="Save Template As…" IsEnabled="False" ToolTip="Template file saving is not available in the desktop UI yet." ToolTipService.ShowOnDisabled="True" />
+                <Separator />
+                <MenuItem Header="Save Workbook As Analysis Template…" IsEnabled="False" ToolTip="Reusable workbook analysis-template files are not supported yet." ToolTipService.ShowOnDisabled="True" />
+                <MenuItem Header="Batch Processing…" IsEnabled="False" ToolTip="The desktop batch-processing workflow is not available yet." ToolTipService.ShowOnDisabled="True" />
+                <Separator />
+                <MenuItem Header="_Print…" IsEnabled="False" ToolTip="Printing is not available yet. Export to PDF for printing in a PDF viewer." ToolTipService.ShowOnDisabled="True" />
+                <MenuItem Header="Print Preview" IsEnabled="False" ToolTip="Print preview is not available yet." ToolTipService.ShowOnDisabled="True" />
+                <MenuItem Header="Page Setup…" IsEnabled="False" ToolTip="Printer page setup is not available yet." ToolTipService.ShowOnDisabled="True" />
+                <Separator />
+                <MenuItem Header="_Export">
+                    <MenuItem Header="Graph Figure…" Command="{Binding ExportGraphCommand}" InputGestureText="Ctrl+E" />
+                    <MenuItem Header="Copy Graph to Clipboard" Command="{Binding CopyGraphCommand}" InputGestureText="Ctrl+Shift+C" />
+                </MenuItem>
+                <MenuItem Header="Recent Exports" IsEnabled="False" ToolTip="Export-file history is not tracked yet." ToolTipService.ShowOnDisabled="True" />
+                <MenuItem Header="Recent Books" IsEnabled="False" ToolTip="Workbook-file history is not tracked yet." ToolTipService.ShowOnDisabled="True" />
+                <MenuItem Header="Recent Graphs" IsEnabled="False" ToolTip="Graph-file history is not tracked yet." ToolTipService.ShowOnDisabled="True" />
+                <MenuItem Header="Recent Projects" ItemsSource="{Binding RecentFiles}">
+                    <MenuItem.Style><Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}"><Style.Triggers>
+                        <DataTrigger Binding="{Binding RecentFiles.Count}" Value="0"><Setter Property="IsEnabled" Value="False" /></DataTrigger>
+                    </Style.Triggers></Style></MenuItem.Style>
+                    <MenuItem.ItemContainerStyle><Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                        <Setter Property="Header" Value="{Binding}" />
+                        <Setter Property="Command" Value="{Binding DataContext.OpenRecentProjectCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+                        <Setter Property="CommandParameter" Value="{Binding}" />
+                    </Style></MenuItem.ItemContainerStyle>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Properties…" Command="{Binding ShowProjectPropertiesCommand}" ToolTip="Show project properties in the Inspector." />
+                <Separator />
                 <MenuItem Header="E_xit" Click="OnFileExit_Click" />
             </MenuItem>
             <MenuItem Header="_Edit">

@@ -239,6 +239,10 @@ public class MainViewModel : INotifyPropertyChanged
 
     public WpfCommand NewProjectCommand { get; }
     public WpfCommand OpenProjectCommand { get; }
+    /// <summary>Opens an existing project selected from file history.</summary>
+    public WpfCommand OpenRecentProjectCommand { get; }
+    /// <summary>Shows the current project's editable properties in the Inspector.</summary>
+    public WpfCommand ShowProjectPropertiesCommand { get; }
     public WpfCommand ImportCsvCommand { get; }
     public WpfCommand ImportExcelCommand { get; }
     public WpfCommand SaveProjectCommand { get; }
@@ -335,10 +339,14 @@ public class MainViewModel : INotifyPropertyChanged
             {
                 OpenDocument(sheet);
             }
+            else if (e.Node?.Model is GraphModel graph) ActiveGraph = graph;
         };
 
         NewProjectCommand = new RelayCommand(NewProject);
         OpenProjectCommand = new RelayCommand(OpenProject);
+        OpenRecentProjectCommand = new RelayCommand(path => { if (path is string file) OpenProjectFile(file); },
+            path => path is string file && (File.Exists(file) || Directory.Exists(file)));
+        ShowProjectPropertiesCommand = new RelayCommand(() => Properties.InspectObject(CurrentProject));
         ImportCsvCommand = new RelayCommand(ImportCsv);
         ImportExcelCommand = new RelayCommand(ImportExcel);
         SaveProjectCommand = new RelayCommand(SaveProject);

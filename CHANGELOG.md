@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added Run Graphy.bat to launch the Release application, building it on first use with actionable failure messages.
 
 ### Changed
+- Reorganized File to match the requested desktop menu; wired samples, safe view closing, recent-project commands and project properties, with explicit disabled states for unsupported workflows.
 - Refined compact Start, top-aligned pane navigation, explorer labels, figure empty state and contextual analysis setup; worksheet display reduces floating-point noise while retaining full-precision editing and copy.
 - Applied the requested Graphy orange (#FB8500) with light gray (#F8F9FA) and dark gray (#495057) themes; theme switching now updates existing controls and newly opened dialogs.
 - Added an evidence-based OriginPro comparison and acceptance gates for analysis branches, evidence maps, figure preflight and uncertainty workflows.

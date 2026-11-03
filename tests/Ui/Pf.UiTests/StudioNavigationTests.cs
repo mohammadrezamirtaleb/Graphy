@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 using Pf.App.Views;
 using System.Windows.Controls;
@@ -18,6 +19,55 @@ namespace Pf.UiTests;
 
 public sealed class StudioNavigationTests
 {
+    [Fact]
+    public void FileMenu_MatchesRequestedGroupsAndExplainsUnavailableActions()
+    {
+        var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));
+        var menu = Assert.Single(shell.Descendants(), element => (string?)element.Attribute("Header") == "_File");
+        var entries = menu.Elements().Where(element => element.Name.LocalName == "MenuItem").ToArray();
+        string[] expected = ["New", "Sample Projects…", "Open…", "Open From Cloud…", "Append…", "Close",
+            "Save Project", "Save Project As…", "Save Project to Cloud…", "Save Window As…", "Save Template As…",
+            "Save Workbook As Analysis Template…", "Batch Processing…", "Print…", "Print Preview", "Page Setup…",
+            "Export", "Recent Exports", "Recent Books", "Recent Graphs", "Recent Projects", "Properties…", "Exit"];
+        Assert.Equal(expected, entries.Select(entry => ((string?)entry.Attribute("Header") ?? string.Empty).Replace("_", string.Empty, StringComparison.Ordinal)));
+        foreach (var entry in entries.Where(entry => (string?)entry.Attribute("IsEnabled") == "False"))
+            Assert.False(string.IsNullOrWhiteSpace((string?)entry.Attribute("ToolTip")));
+        var recent = Assert.Single(entries, entry => (string?)entry.Attribute("Header") == "Recent Projects");
+        Assert.Contains(recent.Descendants(), element => ((string?)element.Attribute("Value"))?.Contains("OpenRecentProjectCommand", StringComparison.Ordinal) == true);
+    }
+
+    [Fact]
+    public void FileClose_DismissesWorkspaceWithoutDeletingProjectData()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var window = new MainWindow();
+                var dock = Assert.IsType<DockingManager>(window.FindName("DockManager"));
+                var sheet = Assert.IsType<Pf.Data.Worksheet>(window.ViewModel.ActiveWorksheet);
+                var parent = sheet.Parent;
+                Assert.Single(dock.Layout.Descendents().OfType<LayoutDocument>(), document => document.ContentId == "Doc_ActiveWorksheet").IsSelected = true;
+                Assert.True(ApplicationCommands.Close.CanExecute(null, window));
+                ApplicationCommands.Close.Execute(null, window);
+                Assert.Null(window.ViewModel.ActiveWorksheet);
+                Assert.Same(parent, sheet.Parent);
+                Assert.Equal(2, sheet.ColumnCount);
+                Assert.True(Assert.Single(dock.Layout.Descendents().OfType<LayoutDocument>(), document => document.ContentId == "Doc_Start").IsSelected);
+                window.ViewModel.OpenDocument(sheet);
+                Assert.Same(sheet, window.ViewModel.ActiveWorksheet);
+                window.ViewModel.ShowProjectPropertiesCommand.Execute(null);
+                Assert.Same(window.ViewModel.CurrentProject, window.ViewModel.Properties.CurrentTarget);
+                Assert.False(window.ViewModel.OpenRecentProjectCommand.CanExecute("missing-project.pfp"));
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { failure = error; }
+        });
+        thread.SetApartmentState(ApartmentState.STA); thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(20)));
+        if (failure != null) throw new AggregateException(failure);
+    }
+
     [Theory]
     [InlineData(800)]
     [InlineData(1500)]
