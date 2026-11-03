@@ -18,6 +18,40 @@ namespace Pf.UiTests;
 
 public sealed class StudioNavigationTests
 {
+    [Theory]
+    [InlineData(800)]
+    [InlineData(1500)]
+    public void ActivityLog_MessageColumnFillsWidthWithoutDecorativeHeaderBlocks(double width)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var window = new MainWindow();
+                window.ViewModel.Log.AddInfo(new string('x', 500));
+                var log = Assert.IsType<DataGrid>(window.FindName("ActivityLog"));
+                Assert.IsAssignableFrom<Panel>(log.Parent).Children.Remove(log);
+                var host = new Border { Child = log, Width = width, Height = 160, Resources = window.Resources, DataContext = window.ViewModel };
+                host.Measure(new Size(width, 160)); host.Arrange(new Rect(0, 0, width, 160)); host.UpdateLayout();
+                System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+                host.UpdateLayout();
+                Assert.Equal(3, log.Columns.Count);
+                Assert.True(log.Columns[2].Width.IsStar);
+                Assert.True(log.Columns[2].ActualWidth > width - 240, string.Create(CultureInfo.InvariantCulture, $"Message width {log.Columns[2].ActualWidth}; table width {log.ActualWidth}"));
+                Assert.True(log.Columns.Sum(column => column.ActualWidth) <= width + 1);
+                Assert.True(log.IsReadOnly);
+                Assert.Equal(ScrollBarVisibility.Disabled, ScrollViewer.GetHorizontalScrollBarVisibility(log));
+                Assert.Contains(log.ColumnHeaderStyle.Setters.OfType<Setter>(), setter =>
+                    setter.Property == Control.BackgroundProperty && setter.Value is SolidColorBrush brush && brush.Color.A == 0);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { failure = error; }
+        });
+        thread.SetApartmentState(ApartmentState.STA); thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(20)));
+        if (failure != null) throw new AggregateException(failure);
+    }
+
     [Fact]
     public void Shell_UsesGraphyBrandAndRoundedSurfacesWithoutOutlines()
     {

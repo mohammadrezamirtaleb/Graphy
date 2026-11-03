@@ -323,15 +323,33 @@
                     <layout:LayoutAnchorablePane DockHeight="135">
                         <layout:LayoutAnchorable Title="Activity" ContentId="LogPanel" CanClose="False" CanHide="True">
                             <Grid Background="{DynamicResource StudioPanel}">
-                                <ListView ItemsSource="{Binding Log.Entries}" Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioText}" BorderThickness="0">
-                                    <ListView.View>
-                                        <GridView>
-                                            <GridViewColumn Header="Time (UTC)" DisplayMemberBinding="{Binding Timestamp}" Width="95" />
-                                            <GridViewColumn Header="Level" DisplayMemberBinding="{Binding Level}" Width="65" />
-                                            <GridViewColumn Header="Message" DisplayMemberBinding="{Binding Message}" Width="600" />
-                                        </GridView>
-                                    </ListView.View>
-                                </ListView>
+                                <DataGrid x:Name="ActivityLog" ItemsSource="{Binding Log.Entries}" AutoGenerateColumns="False"
+                                          IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False"
+                                          HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" SelectionUnit="FullRow"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Activity log">
+                                    <DataGrid.ColumnHeaderStyle>
+                                        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="HorizontalContentAlignment" Value="Left" />
+                                            <Setter Property="Padding" Value="12,8" />
+                                        </Style>
+                                    </DataGrid.ColumnHeaderStyle>
+                                    <DataGrid.Resources>
+                                        <Style x:Key="LogCellText" TargetType="TextBlock">
+                                            <Setter Property="Margin" Value="12,6" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                        </Style>
+                                    </DataGrid.Resources>
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Time (UTC)" Binding="{Binding Timestamp}" Width="110" ElementStyle="{StaticResource LogCellText}" />
+                                        <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="80" ElementStyle="{StaticResource LogCellText}" />
+                                        <DataGridTemplateColumn Header="Message" Width="*" ClipboardContentBinding="{Binding Message}">
+                                            <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                                                <TextBlock Text="{Binding Message}" ToolTip="{Binding Message}" TextTrimming="CharacterEllipsis" Style="{StaticResource LogCellText}" />
+                                            </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
                             </Grid>
                         </layout:LayoutAnchorable>
                         <layout:LayoutAnchorable Title="Interactive Console" ContentId="ConsolePanel" CanClose="False" CanHide="True">

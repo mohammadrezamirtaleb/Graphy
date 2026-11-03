@@ -57,3 +57,6 @@ objects. A project containing unsupported objects is now rejected before writing
 instead of silently dropping them. The status bar explains the failure and an
 existing saved project remains intact. Use figure export for standalone graph
 output; this does not provide an editable graph-project round trip.
+
+The Activity log keeps time and level compact while the message column fills the
+pane. Hover a truncated message to read its full text, or copy the selected row.
