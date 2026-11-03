@@ -23,6 +23,8 @@ public partial class MainWindow : Window
 
         var vm = new MainViewModel();
         DataContext = vm;
+        SheetViewportControl.EditCell = vm.EditWorksheetCell;
+        vm.Commands.CommandExecuted += (_, _) => SheetViewportControl.InvalidateVisual();
         Views.StudioTheme.SetMode(vm.IsDarkTheme);
         Views.StudioTheme.Apply(Resources, vm.IsDarkTheme);
         vm.RequestResetLayout += (s, e) => ResetToDefaultLayout();

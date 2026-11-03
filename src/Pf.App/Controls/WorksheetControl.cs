@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -36,6 +37,12 @@ public class WorksheetControl : FrameworkElement
     private (int Row, int Col)? _selectionAnchor;
     private (int Row, int Col)? _editingCell;
     private bool _isDragging;
+
+    internal Action<NativeColumn<double>, int, double>? EditCell { get; set; }
+    internal static readonly DependencyProperty EditErrorProperty = DependencyProperty.Register(
+        "EditError", typeof(string), typeof(WorksheetControl), new PropertyMetadata(string.Empty));
+    /// <summary>Actionable feedback for an unsupported or invalid cell edit.</summary>
+    public string EditError { get => (string)GetValue(EditErrorProperty); private set => SetValue(EditErrorProperty, value); }
 
     public Pf.Core.CommandManager? CommandManager { get; set; }
 
@@ -114,6 +121,8 @@ public class WorksheetControl : FrameworkElement
         _editorTextBox.SetResourceReference(System.Windows.Controls.Control.BackgroundProperty, "StudioRaised");
         _editorTextBox.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "StudioText");
         _editorTextBox.SetResourceReference(System.Windows.Controls.Control.BorderBrushProperty, "StudioAccent");
+        AutomationProperties.SetName(_editorTextBox, "Worksheet cell value");
+        AutomationProperties.SetHelpText(_editorTextBox, "Use a decimal point. Enter commits; Escape cancels.");
         _editorTextBox.KeyDown += OnEditorKeyDown;
         _editorTextBox.LostFocus += (_, _) => CommitEdit();
 
@@ -126,6 +135,7 @@ public class WorksheetControl : FrameworkElement
     {
         if (d is WorksheetControl ctrl)
         {
+            ctrl.CancelEdit();
             if (e.OldValue is Worksheet oldSheet)
             {
                 oldSheet.Selection.SelectionChanged -= ctrl.OnSelectionChanged;
@@ -457,6 +467,7 @@ public class WorksheetControl : FrameworkElement
         if (_editingCell.HasValue)
         {
             CommitEdit();
+            if (_editingCell.HasValue) return;
         }
 
         bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
@@ -682,9 +693,15 @@ public class WorksheetControl : FrameworkElement
     public void BeginEdit(int row, int col)
     {
         if (Worksheet == null || row < 0 || col < 0 || col >= Worksheet.ColumnCount) return;
-
-        _editingCell = (row, col);
+        if (_editingCell.HasValue) { CommitEdit(); if (_editingCell.HasValue) return; }
         var column = Worksheet.Columns[col];
+        if (column is not NativeColumn<double> || row >= column.RowCount)
+        {
+            EditError = "Cell editing currently supports existing native numeric cells. Formula and mirror columns are read-only here.";
+            return;
+        }
+        EditError = string.Empty;
+        _editingCell = (row, col);
         _editorTextBox.Text = column.GetFormattedValue(row);
         _editorTextBox.Visibility = Visibility.Visible;
         InvalidateArrange();
@@ -695,39 +712,32 @@ public class WorksheetControl : FrameworkElement
     public void CommitEdit()
     {
         if (_editingCell == null || Worksheet == null) return;
-
         var (row, col) = _editingCell.Value;
-        _editingCell = null;
-        _editorTextBox.Visibility = Visibility.Collapsed;
-        InvalidateArrange();
-
         string text = _editorTextBox.Text.Trim();
-        var column = Worksheet.Columns[col];
-
-        if (column is NativeColumn<double> numCol && row < numCol.RowCount)
+        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedVal))
         {
-            if (double.TryParse(text, CultureInfo.InvariantCulture, out double parsedVal))
+            EditError = "Enter a number using a decimal point, such as 1.5. Your original value has not changed. Press Escape to cancel.";
+            return;
+        }
+        if (Worksheet.Columns[col] is NativeColumn<double> column && !column[row].Equals(parsedVal))
+        {
+            if (EditCell != null) EditCell(column, row, parsedVal);
+            else
             {
-                if (numCol[row] != parsedVal)
-                {
-                    var cmd = new SetCellValueCommand<double>(numCol, row, parsedVal);
-                    if (CommandManager != null)
-                    {
-                        CommandManager.Execute(cmd);
-                    }
-                    else
-                    {
-                        cmd.Do();
-                    }
-                }
+                var cmd = new SetCellValueCommand<double>(column, row, parsedVal);
+                if (CommandManager != null) CommandManager.Execute(cmd); else cmd.Do();
             }
         }
-
+        _editingCell = null;
+        EditError = string.Empty;
+        _editorTextBox.Visibility = Visibility.Collapsed;
+        InvalidateArrange();
         InvalidateVisual();
     }
 
     public void CancelEdit()
     {
+        EditError = string.Empty;
         _editingCell = null;
         _editorTextBox.Visibility = Visibility.Collapsed;
         InvalidateArrange();
@@ -739,6 +749,7 @@ public class WorksheetControl : FrameworkElement
         if (e.Key == Key.Enter)
         {
             CommitEdit();
+            if (_editingCell.HasValue) { e.Handled = true; return; }
             if (Worksheet != null && Worksheet.Selection.ActiveCell is { } active)
             {
                 int nextRow = Math.Min(Worksheet.RowCount - 1, active.Row + 1);

@@ -31,15 +31,20 @@ public class PropertyItemViewModel : INotifyPropertyChanged
         get => _value;
         set
         {
-            if (_value != value)
+            if (_value == value) return;
+            if (!IsReadOnly)
             {
-                _value = value;
-                OnPropertyChanged();
-                if (!IsReadOnly)
+                try
                 {
                     _onValueChanged?.Invoke(value);
+                    _value = value;
+                }
+                catch (Exception error) when (error is ArgumentException or FormatException or OverflowException or InvalidOperationException or TargetInvocationException)
+                {
+                    // The owning inspector supplies a visible message; retain the last accepted value.
                 }
             }
+            OnPropertyChanged();
         }
     }
 
@@ -103,6 +108,14 @@ public class PropertiesViewModel : INotifyPropertyChanged
         }
     }
 
+    private string _validationMessage = string.Empty;
+    /// <summary>Actionable feedback for the most recent rejected property edit.</summary>
+    public string ValidationMessage
+    {
+        get => _validationMessage;
+        private set { _validationMessage = value; OnPropertyChanged(); }
+    }
+
     public object? CurrentTarget => _currentTarget;
 
     /// <summary>Whether the inspector has an object to edit.</summary>
@@ -146,6 +159,7 @@ public class PropertiesViewModel : INotifyPropertyChanged
 
     public void InspectObject(object? obj)
     {
+        ValidationMessage = string.Empty;
         _currentTarget = obj;
         OnPropertyChanged(nameof(CurrentTarget));
         OnPropertyChanged(nameof(HasSelection));
@@ -317,23 +331,22 @@ public class PropertiesViewModel : INotifyPropertyChanged
         AllProperties.Add(new PropertyItemViewModel("Identity", "Id", "Id", po.Id.ToString(), typeof(Guid), isReadOnly: true));
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Property grid ignores parsing/conversion errors during text editing.")]
     private void AddProperty(string category, string name, string displayName, string value, Type propType, object target, string? actualPropName = null)
     {
         string propToSet = actualPropName ?? name;
         AllProperties.Add(new PropertyItemViewModel(category, name, displayName, value, propType, isReadOnly: false, newValue =>
         {
-            if (_commands != null)
+            try
             {
-                try
-                {
-                    var cmd = new SetObjectPropertyCommand(target, propToSet, newValue);
-                    _commands.Execute(cmd);
-                }
-                catch (Exception)
-                {
-                    // Ignore invalid format edits in property grid
-                }
+                if (_commands == null) throw new InvalidOperationException("Editing is unavailable without a command context.");
+                var cmd = new SetObjectPropertyCommand(target, propToSet, newValue);
+                _commands.Execute(cmd);
+                ValidationMessage = string.Empty;
+            }
+            catch (Exception error) when (error is ArgumentException or FormatException or OverflowException or InvalidOperationException or TargetInvocationException)
+            {
+                ValidationMessage = $"{displayName}: enter a valid {propType.Name} value. The previous value was kept.";
+                throw;
             }
         }));
     }

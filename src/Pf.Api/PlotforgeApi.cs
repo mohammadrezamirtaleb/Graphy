@@ -116,6 +116,8 @@ public sealed partial class PlotforgeSession
     public void SetCellValue<T>(NativeColumn<T> column, int row, T value) where T : struct, IEquatable<T>
     {
         ArgumentNullException.ThrowIfNull(column);
+        if (column.Parent is not Worksheet owner || !EnumerateWorksheets(Project.RootFolder).Contains(owner))
+            throw new ArgumentException("The edited column must belong to this project.", nameof(column));
         var cmd = new SetCellValueCommand<T>(column, row, value);
         Commands.Execute(cmd);
 

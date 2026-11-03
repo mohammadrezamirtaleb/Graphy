@@ -13,6 +13,45 @@ namespace Pf.UiTests;
 public class ShellViewModelTests
 {
     [Fact]
+    public void Inspector_RefreshesAcceptedValuesAfterUndoAndRedo()
+    {
+        var vm = new MainViewModel();
+        var column = Assert.IsType<NativeColumn<double>>(vm.ActiveWorksheet![0]);
+        vm.Properties.InspectObject(column);
+        var units = Assert.Single(vm.Properties.Properties, item => item.Name == "Units");
+        string original = column.Units;
+        units.Value = "ms";
+        vm.Undo();
+        Assert.Equal(original, Assert.Single(vm.Properties.Properties, item => item.Name == "Units").Value);
+        vm.Redo();
+        Assert.Equal("ms", Assert.Single(vm.Properties.Properties, item => item.Name == "Units").Value);
+    }
+
+    [Fact]
+    public void InspectorRejectedEdits_KeepAcceptedValuesAndExplainTheFailure()
+    {
+        var props = new PropertiesViewModel();
+        var commands = new CommandManager();
+        props.SetContext(commands, new Pf.Plot.FormatPainter());
+        var column = new NativeColumn<double>("Y", [1.0, 2]);
+        props.InspectObject(column);
+        var designation = Assert.Single(props.Properties, item => item.Name == "Designation");
+        designation.Value = "not-a-designation";
+        Assert.Equal("Y", designation.Value);
+        Assert.Equal(ColumnDesignation.Y, column.Designation);
+        Assert.NotEmpty(props.ValidationMessage);
+        Assert.False(commands.CanUndo);
+        var rowCount = Assert.Single(props.Properties, item => item.Name == "Row Count");
+        rowCount.Value = "999";
+        Assert.Equal("2", rowCount.Value);
+        designation.Value = "X";
+        Assert.Equal(ColumnDesignation.X, column.Designation);
+        Assert.Empty(props.ValidationMessage);
+        commands.Undo();
+        Assert.Equal(ColumnDesignation.Y, column.Designation);
+    }
+
+    [Fact]
     public void WorksheetSelection_UpdatesOnlyForTheActiveSheetAndSubscribesOnce()
     {
         var vm = new MainViewModel();

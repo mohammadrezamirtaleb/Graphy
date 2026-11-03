@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
 
 ### Fixed
+- Rejected worksheet and inspector edits now preserve accepted values and show correction guidance; Undo/Redo refreshes visible values and the first saved analysis immediately enables history.
 - Worksheet status statistics now subscribe once to the active sheet and ignore selection changes in previously opened sheets.
 - Source column changes preserve analysis parameters; Smart Formula selectors stay independent and starter X/Y column roles are explicit.
 - Worksheet drawing and cell editors now follow the active Graphy palette instead of the legacy navy/mint colors.

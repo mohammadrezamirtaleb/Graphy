@@ -43,3 +43,11 @@ Existing builds start immediately; rebuild after source changes to update them.
 
 Selection statistics in the status bar always describe the active worksheet.
 Reopening a sheet does not duplicate updates; inactive sheets do not change them.
+
+Invalid numeric cell input remains in the editor with correction guidance; use a
+period as the decimal separator or press Escape to cancel. This editor currently
+supports existing native double cells. Unsupported cells display a read-only
+explanation. Switching worksheets cancels a pending edit, and accepted desktop
+cell edits use the API's shared Undo/audit stream. Inspector errors retain the
+last accepted value, and Undo/Redo refreshes the inspector. After saving the first
+analysis result, its history selector becomes available immediately.

@@ -179,6 +179,7 @@ public sealed partial class AnalysisDialog : Window, IDisposable
         {
             _applied = _session.AddAnalysis(_prepared); _prepared = null;
             HistoryArea.Visibility = Visibility.Visible;
+            HistoryPicker.IsEnabled = true;
             HistoryPicker.ItemsSource = _session.Analyses.ToArray(); HistoryPicker.SelectedItem = _applied;
             ApplyButton.IsEnabled = false; StatusLabel.Text = "Result recorded. Save your project to keep it, or export a standalone report.";
             EnableResultActions();

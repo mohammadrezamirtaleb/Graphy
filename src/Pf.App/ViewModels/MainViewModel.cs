@@ -610,7 +610,8 @@ public class MainViewModel : INotifyPropertyChanged
         }
         catch (Exception ex)
         {
-            Log.AddError($"Failed to save project: {ex.Message}");
+            StatusText = $"Project not saved: {ex.Message}";
+            Log.AddError(StatusText);
         }
     }
 
@@ -633,11 +634,14 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    internal void EditWorksheetCell(NativeColumn<double> column, int row, double value) => AnalysisSession.SetCellValue(column, row, value);
+
     public void Undo()
     {
         if (Commands.CanUndo)
         {
             Commands.Undo();
+            Properties.InspectObject(Properties.CurrentTarget);
             StatusText = "Undo performed.";
             Log.AddInfo("Undo performed.");
         }
@@ -648,6 +652,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (Commands.CanRedo)
         {
             Commands.Redo();
+            Properties.InspectObject(Properties.CurrentTarget);
             StatusText = "Redo performed.";
             Log.AddInfo("Redo performed.");
         }

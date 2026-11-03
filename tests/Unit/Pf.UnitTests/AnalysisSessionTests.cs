@@ -9,6 +9,18 @@ namespace Pf.UnitTests;
 public sealed class AnalysisSessionTests
 {
     [Fact]
+    public void CellEditing_RejectsColumnsFromAnotherProjectWithoutMutations()
+    {
+        var session = PlotforgeSession.Create();
+        var other = PlotforgeSession.Create();
+        var sheet = other.CreateWorksheet();
+        var column = other.AddNativeColumn<double>(sheet, "Y", [1.0]);
+        Assert.Throws<ArgumentException>(() => session.SetCellValue(column, 0, 2.0));
+        Assert.Equal(1, column[0]);
+        Assert.False(session.Commands.CanUndo);
+    }
+
+    [Fact]
     public void ApplyingForeignProjectData_IsRejected()
     {
         var session = PlotforgeSession.Create(); var foreign = PlotforgeSession.Create();

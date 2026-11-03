@@ -1,5 +1,7 @@
 using System;
 using System.Threading;
+using System.Windows.Threading;
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using Pf.Api;
@@ -11,6 +13,31 @@ namespace Pf.UiTests;
 
 public sealed class AnalysisStudioTests
 {
+    [Fact]
+    public void SavingFirstPreview_ImmediatelyEnablesSavedResultHistory()
+    {
+        RunOnSta(() =>
+        {
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            session.AddNativeColumn<double>(sheet, "Y", [1, 2, 3]);
+            using var dialog = new AnalysisDialog(session, sheet);
+            var history = Assert.IsType<ComboBox>(dialog.FindName("HistoryPicker"));
+            var apply = Assert.IsType<Button>(dialog.FindName("ApplyButton"));
+            Assert.False(history.IsEnabled);
+            Assert.IsType<Button>(dialog.FindName("PreviewButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var frame = new DispatcherFrame(); var elapsed = Stopwatch.StartNew();
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(10) };
+            timer.Tick += (_, _) => { if (apply.IsEnabled || elapsed.Elapsed > TimeSpan.FromSeconds(10)) frame.Continue = false; };
+            timer.Start(); Dispatcher.PushFrame(frame); timer.Stop();
+            Assert.True(apply.IsEnabled, Assert.IsType<TextBlock>(dialog.FindName("StatusLabel")).Text);
+            apply.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert.Single(session.Analyses);
+            Assert.True(history.IsEnabled);
+            Assert.NotNull(history.SelectedItem);
+        });
+    }
+
     [Fact]
     public void AnalysisConfiguration_ShowsRelevantFieldsAndPreservesParameterOnSourceChange()
     {

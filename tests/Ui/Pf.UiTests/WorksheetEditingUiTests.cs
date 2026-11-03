@@ -3,6 +3,9 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Input;
 using Pf.App.Controls;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Pf.Api;
 using Pf.App.ViewModels;
 using Pf.Core;
 using Pf.Data;
@@ -36,6 +39,56 @@ public sealed class WorksheetEditingUiTests
         {
             throw new AggregateException(threadEx);
         }
+    }
+
+    [Theory]
+    [InlineData("not a number")]
+    [InlineData("1,5")]
+    public void InvalidNumericEdit_RemainsVisibleAndCannotSilentlyChangeData(string input)
+    {
+        RunOnSta(() =>
+        {
+            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            var column = session.AddNativeColumn<double>(sheet, "Y", [2.0]);
+            session.Commands.Clear();
+            var control = new WorksheetControl { Worksheet = sheet, Width = 320, Height = 240,
+                EditCell = (col, row, value) => session.SetCellValue(col, row, value) };
+            control.Measure(new Size(320, 240)); control.Arrange(new Rect(0, 0, 320, 240));
+            control.BeginEdit(0, 0);
+            var editor = Assert.IsType<TextBox>(VisualTreeHelper.GetChild(control, 2));
+            editor.Text = input; control.CommitEdit();
+            Assert.Equal(2, column[0]);
+            Assert.False(session.Commands.CanUndo);
+            Assert.Equal(Visibility.Visible, editor.Visibility);
+            Assert.NotEmpty(control.EditError);
+            editor.Text = "3.5"; control.CommitEdit();
+            Assert.Equal(3.5, column[0]);
+            Assert.Empty(control.EditError);
+            Assert.Equal(Visibility.Collapsed, editor.Visibility);
+            session.Commands.Undo(); Assert.Equal(2, column[0]);
+        });
+    }
+
+    [Fact]
+    public void ReadOnlyCellsAndWorksheetSwitch_CannotCommitIntoAnotherSheet()
+    {
+        RunOnSta(() =>
+        {
+            var sheet = new Worksheet("Original");
+            var source = new NativeColumn<double>("Y", [2.0]); sheet.AddColumn(source);
+            sheet.AddColumn(new MirrorColumn<double>("Mirror", source));
+            var other = new Worksheet("Other"); var otherColumn = new NativeColumn<double>("Y", [99.0]); other.AddColumn(otherColumn);
+            var control = new WorksheetControl { Worksheet = sheet };
+            var editor = Assert.IsType<TextBox>(VisualTreeHelper.GetChild(control, 2));
+            control.BeginEdit(0, 1);
+            Assert.Equal(Visibility.Collapsed, editor.Visibility);
+            Assert.NotEmpty(control.EditError);
+            control.BeginEdit(0, 0); editor.Text = "5";
+            control.Worksheet = other;
+            control.CommitEdit();
+            Assert.Equal(2, source[0]); Assert.Equal(99, otherColumn[0]);
+            Assert.Equal(Visibility.Collapsed, editor.Visibility);
+        });
     }
 
     [Fact]

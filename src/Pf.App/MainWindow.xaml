@@ -185,6 +185,7 @@
                                 <Grid>
                                     <Grid.RowDefinitions>
                                         <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
                                     <Border Grid.Row="0" Background="{DynamicResource StudioRaised}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" Padding="8,5" CornerRadius="14">
@@ -203,7 +204,12 @@
                                             <TextBlock Grid.Column="4" MaxWidth="200" TextTrimming="CharacterEllipsis" ToolTip="{Binding FormulaStatusText}" Text="{Binding FormulaStatusText}" Foreground="{DynamicResource StudioAccentText}" VerticalAlignment="Center" Margin="8,0,4,0" FontSize="11" />
                                         </Grid>
                                     </Border>
-                                    <controls:WorksheetControl Grid.Row="1" x:Name="SheetViewportControl" Worksheet="{Binding ActiveWorksheet}" />
+                                    <TextBlock Grid.Row="1" Text="{Binding EditError, ElementName=SheetViewportControl}" Foreground="{DynamicResource StudioAccentText}" TextWrapping="Wrap" Margin="8,6" AutomationProperties.Name="Worksheet edit feedback">
+                                        <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Visible" /><Style.Triggers>
+                                            <DataTrigger Binding="{Binding EditError, ElementName=SheetViewportControl}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        </Style.Triggers></Style></TextBlock.Style>
+                                    </TextBlock>
+                                    <controls:WorksheetControl Grid.Row="2" x:Name="SheetViewportControl" Worksheet="{Binding ActiveWorksheet}" />
                                 </Grid>
                             </layout:LayoutDocument>
                             <layout:LayoutDocument Title="Figure canvas" ContentId="Doc_ActiveGraph" CanClose="False">
@@ -266,6 +272,7 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
                                             <RowDefinition Height="*" />
                                         </Grid.RowDefinitions>
                                         <TextBlock Text="{Binding Properties.TargetObjectName}" FontSize="14" FontWeight="SemiBold"
@@ -285,7 +292,12 @@
                                                 </Style></TextBlock.Style>
                                             </TextBlock>
                                         </Grid>
-                                        <DataGrid Grid.Row="3" ItemsSource="{Binding Properties.Properties}" AutoGenerateColumns="False"
+                                        <TextBlock Grid.Row="3" Text="{Binding Properties.ValidationMessage}" TextWrapping="Wrap" Foreground="{DynamicResource StudioAccentText}" Margin="2,0,2,8" AutomationProperties.Name="Inspector edit feedback">
+                                            <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Visible" /><Style.Triggers>
+                                                <DataTrigger Binding="{Binding Properties.ValidationMessage}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                            </Style.Triggers></Style></TextBlock.Style>
+                                        </TextBlock>
+                                        <DataGrid Grid.Row="4" ItemsSource="{Binding Properties.Properties}" AutoGenerateColumns="False"
                                                   CanUserAddRows="False" CanUserDeleteRows="False" GridLinesVisibility="None" BorderThickness="0">
                                             <DataGrid.Columns>
                                                 <DataGridTextColumn Header="Property" Binding="{Binding DisplayName}" Width="*" IsReadOnly="True" />
