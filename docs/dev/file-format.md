@@ -76,3 +76,8 @@ The API validates identities and cycles before attaching restored text dependenc
 Migration registrations must advance from a nonnegative version to a strictly
 higher version. Migration requests reject downgrades and chains that overshoot
 the requested target; a migration may not loop at the same version.
+
+Before any archive/folder output is written, the complete folder hierarchy is
+validated. Unsupported project objects (including GraphModel) cause an explicit
+NotSupportedException. They are not silently omitted. This is a preservation guard,
+not graph serialization; no schema fields or schema version change is introduced.

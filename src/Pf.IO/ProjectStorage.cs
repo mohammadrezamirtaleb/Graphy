@@ -76,9 +76,11 @@ public static partial class ProjectStorage
         ArgumentNullException.ThrowIfNull(project);
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
+        // Validate the entire hierarchy before touching either archive or folder output.
+        var dto = BuildProjectDto(project);
         if (folderMode)
         {
-            SaveFolderMode(project, filePath);
+            SaveFolderMode(project, filePath, dto);
             return;
         }
 
@@ -106,7 +108,6 @@ public static partial class ProjectStorage
                 var projEntry = archive.CreateEntry("project.json", CompressionLevel.Optimal);
                 using (var ps = projEntry.Open())
                 {
-                    var dto = BuildProjectDto(project);
                     JsonSerializer.Serialize(ps, dto, JsonOptions);
                 }
 
@@ -217,7 +218,7 @@ public static partial class ProjectStorage
         }
     }
 
-    private static void SaveFolderMode(Project project, string folderPath)
+    private static void SaveFolderMode(Project project, string folderPath, ProjectDto dto)
     {
         Directory.CreateDirectory(folderPath);
         string manifestPath = Path.Combine(folderPath, "manifest.json");
@@ -234,7 +235,6 @@ public static partial class ProjectStorage
         };
 
         File.WriteAllText(manifestPath, JsonSerializer.Serialize(manifest, JsonOptions));
-        var dto = BuildProjectDto(project);
         File.WriteAllText(projectPath, JsonSerializer.Serialize(dto, JsonOptions));
 
         // Write data buffers
@@ -352,6 +352,10 @@ public static partial class ProjectStorage
                     wbDto.Sheets.Add(sheetDto);
                 }
                 dto.Workbooks.Add(wbDto);
+            }
+            else
+            {
+                throw new NotSupportedException($"Project saving cannot yet preserve '{item.Name}' ({item.GetType().Name}). Export this item separately; the project was not saved.");
             }
         }
 

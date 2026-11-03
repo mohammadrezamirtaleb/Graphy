@@ -51,3 +51,9 @@ explanation. Switching worksheets cancels a pending edit, and accepted desktop
 cell edits use the API's shared Undo/audit stream. Inspector errors retain the
 last accepted value, and Undo/Redo refreshes the inspector. After saving the first
 analysis result, its history selector becomes available immediately.
+
+**Project saving limitation:** the current project format does not serialize graph
+objects. A project containing unsupported objects is now rejected before writing
+instead of silently dropping them. The status bar explains the failure and an
+existing saved project remains intact. Use figure export for standalone graph
+output; this does not provide an editable graph-project round trip.

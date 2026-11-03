@@ -5,6 +5,7 @@ using System.Text;
 using Pf.Core;
 using Pf.Data;
 using Pf.IO;
+using Pf.Plot;
 using Xunit;
 
 namespace Pf.UnitTests;
@@ -26,6 +27,30 @@ public class ProjectStorageTests
         sheet.AddColumn(colY);
         folder.AddItem(wb);
         return project;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void UnsupportedGraphSave_IsRejectedBeforeExistingOutputIsChanged(bool folderMode)
+    {
+        var project = CreateTestProject();
+        string path = Path.Combine(Path.GetTempPath(), $"graph_guard_{Guid.NewGuid():N}.pfp");
+        try
+        {
+            ProjectStorage.Save(project, path, folderMode);
+            string beforeName = project.Name;
+            project.Name = "Changed";
+            project.RootFolder.AddItem(new GraphModel("Important figure"));
+            var error = Assert.Throws<NotSupportedException>(() => ProjectStorage.Save(project, path, folderMode));
+            Assert.Contains("Important figure", error.Message, StringComparison.Ordinal);
+            Assert.Equal(beforeName, ProjectStorage.Load(path).Name);
+        }
+        finally
+        {
+            if (folderMode && Directory.Exists(path)) Directory.Delete(path, true);
+            else if (File.Exists(path)) File.Delete(path);
+        }
     }
 
     [Fact]
