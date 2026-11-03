@@ -20,6 +20,21 @@ namespace Pf.UiTests;
 public sealed class StudioNavigationTests
 {
     [Fact]
+    public void EditMenu_MatchesRequestedGroupsAndExplainsUnavailableActions()
+    {
+        var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));
+        var menu = Assert.Single(shell.Descendants(), element => (string?)element.Attribute("Header") == "_Edit");
+        var entries = menu.Elements().Where(element => element.Name.LocalName == "MenuItem").ToArray();
+        string[] expected = ["{Binding UndoMenuHeader}", "Redo", "Cut", "Copy", "Paste", "Paste (Insert)",
+            "Paste Transpose", "Paste Link", "Paste Link Transpose", "Paste Special", "Select…", "Insert", "Delete",
+            "Clear", "Remove Links…", "Remove Operations for", "Project Browser…", "Find in Sheets…", "Replace…", "Go to…"];
+        Assert.Equal(expected, entries.Select(entry => ((string?)entry.Attribute("Header") ?? string.Empty).Replace("_", string.Empty, StringComparison.Ordinal)));
+        foreach (var entry in entries.Where(entry => (string?)entry.Attribute("IsEnabled") == "False"))
+            Assert.False(string.IsNullOrWhiteSpace((string?)entry.Attribute("ToolTip")));
+        Assert.NotEmpty(Assert.Single(entries, entry => (string?)entry.Attribute("Header") == "_Copy").Elements());
+    }
+
+    [Fact]
     public void FileMenu_MatchesRequestedGroupsAndExplainsUnavailableActions()
     {
         var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));

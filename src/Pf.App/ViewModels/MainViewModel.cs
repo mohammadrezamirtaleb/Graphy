@@ -209,6 +209,7 @@ public class MainViewModel : INotifyPropertyChanged
                 _currentProject = value;
                 _analysisSession = null;
                 Commands.Clear();
+                OnPropertyChanged(nameof(UndoMenuHeader));
                 CurrentFormulaText = string.Empty;
                 ActiveGraph = null;
                 ActiveWorksheet = FindFirstWorksheet(value.RootFolder);
@@ -247,6 +248,8 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand ImportExcelCommand { get; }
     public WpfCommand SaveProjectCommand { get; }
     public WpfCommand SaveProjectAsCommand { get; }
+    /// <summary>Contextual Edit-menu undo label.</summary>
+    public string UndoMenuHeader => Commands.CanUndo ? "_Undo" : "Cannot undo";
     public WpfCommand UndoCommand { get; }
     public WpfCommand RedoCommand { get; }
     public WpfCommand RepeatLastActionCommand { get; }
@@ -313,6 +316,7 @@ public class MainViewModel : INotifyPropertyChanged
     public MainViewModel()
     {
         Settings = AppSettings.Load();
+        Commands.CommandExecuted += (_, _) => OnPropertyChanged(nameof(UndoMenuHeader));
         foreach (var file in Settings.RecentFiles)
         {
             RecentFiles.Add(file);
@@ -641,6 +645,8 @@ public class MainViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(WindowTitle));
         }
     }
+
+    internal void PasteWorksheetCells(Worksheet sheet, int row, int column, string text) => AnalysisSession.PasteData(sheet, row, column, text);
 
     internal void EditWorksheetCell(NativeColumn<double> column, int row, double value) => AnalysisSession.SetCellValue(column, row, value);
 

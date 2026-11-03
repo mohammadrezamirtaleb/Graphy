@@ -41,6 +41,26 @@ public sealed class WorksheetControlTests
     }
 
     [Fact]
+    public void RoutedEditCommands_SelectWorksheetCellsAndRespectEditingState()
+    {
+        RunOnSta(() =>
+        {
+            var sheet = new Worksheet("Data");
+            sheet.AddColumn(new NativeColumn<double>("Y", [1, 2, 3]));
+            var control = new WorksheetControl { Worksheet = sheet };
+            Assert.False(ApplicationCommands.Copy.CanExecute(null, control));
+            Assert.True(ApplicationCommands.SelectAll.CanExecute(null, control));
+            ApplicationCommands.SelectAll.Execute(null, control);
+            Assert.True(sheet.Selection.Contains(2, 0));
+            Assert.True(ApplicationCommands.Copy.CanExecute(null, control));
+            control.BeginEdit(0, 0);
+            Assert.False(ApplicationCommands.Copy.CanExecute(null, control));
+            control.CancelEdit();
+            Assert.True(ApplicationCommands.Copy.CanExecute(null, control));
+        });
+    }
+
+    [Fact]
     public void WorksheetDisplay_ShortensFloatingPointNoiseWithoutChangingEditOrCopyPrecision()
     {
         RunOnSta(() =>

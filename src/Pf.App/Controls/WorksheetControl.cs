@@ -39,6 +39,7 @@ public class WorksheetControl : FrameworkElement
     private bool _isDragging;
 
     internal Action<NativeColumn<double>, int, double>? EditCell { get; set; }
+    internal Action<Worksheet, int, int, string>? PasteCells { get; set; }
     internal static readonly DependencyProperty EditErrorProperty = DependencyProperty.Register(
         "EditError", typeof(string), typeof(WorksheetControl), new PropertyMetadata(string.Empty));
     /// <summary>Actionable feedback for an unsupported or invalid cell edit.</summary>
@@ -90,6 +91,15 @@ public class WorksheetControl : FrameworkElement
         SetResourceReference(SurfaceBrushProperty, "StudioPanel");
         Focusable = true;
         ClipToBounds = true;
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Copy,
+            (_, e) => { CopySelectionToClipboard(); e.Handled = true; },
+            (_, e) => { e.CanExecute = !_editingCell.HasValue && Worksheet != null && !Worksheet.Selection.IsEmpty; e.Handled = true; }));
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Paste,
+            (_, e) => { PasteFromClipboard(); e.Handled = true; },
+            (_, e) => { e.CanExecute = !_editingCell.HasValue && Worksheet != null && HasClipboardText(); e.Handled = true; }));
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.SelectAll,
+            (_, e) => { SelectAllCells(); e.Handled = true; },
+            (_, e) => { e.CanExecute = !_editingCell.HasValue && Worksheet is { RowCount: > 0, ColumnCount: > 0 }; e.Handled = true; }));
 
         _visuals = new VisualCollection(this);
 
@@ -589,8 +599,7 @@ public class WorksheetControl : FrameworkElement
 
         if (e.Key == Key.A && Keyboard.Modifiers.HasFlag(ModifierKeys.Control))
         {
-            Worksheet.Selection.SetRange(new CellRange(0, 0, Math.Max(0, Worksheet.RowCount - 1), Math.Max(0, Worksheet.ColumnCount - 1)));
-            InvalidateVisual();
+            SelectAllCells();
             e.Handled = true;
             return;
         }
@@ -765,6 +774,19 @@ public class WorksheetControl : FrameworkElement
         }
     }
 
+    private static bool HasClipboardText()
+    {
+        try { return Clipboard.ContainsText(); }
+        catch (System.Runtime.InteropServices.ExternalException) { return false; }
+    }
+
+    private void SelectAllCells()
+    {
+        if (Worksheet is not { RowCount: > 0, ColumnCount: > 0 }) return;
+        Worksheet.Selection.SetRange(new CellRange(0, 0, Worksheet.RowCount - 1, Worksheet.ColumnCount - 1));
+        InvalidateVisual();
+    }
+
     public void CopySelectionToClipboard()
     {
         if (Worksheet == null || Worksheet.Selection.IsEmpty) return;
@@ -791,6 +813,12 @@ public class WorksheetControl : FrameworkElement
         int targetRow = Worksheet.Selection.ActiveCell?.Row ?? 0;
         int targetCol = Worksheet.Selection.ActiveCell?.Column ?? 0;
 
+        if (PasteCells != null)
+        {
+            PasteCells(Worksheet, targetRow, targetCol, tsv);
+            InvalidateVisual();
+            return;
+        }
         var cmd = new PasteClipboardCommand(Worksheet, targetRow, targetCol, tsv);
         if (CommandManager != null)
         {

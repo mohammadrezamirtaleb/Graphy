@@ -25,6 +25,9 @@ public partial class MainWindow : Window
         var vm = new MainViewModel();
         DataContext = vm;
         SheetViewportControl.EditCell = vm.EditWorksheetCell;
+        SheetViewportControl.PasteCells = vm.PasteWorksheetCells;
+        CommandBindings.Add(new CommandBinding(NavigationCommands.BrowseHome,
+            (_, e) => { ProjectTree.Focus(); e.Handled = true; }));
         vm.Commands.CommandExecuted += (_, _) => SheetViewportControl.InvalidateVisual();
         Views.StudioTheme.SetMode(vm.IsDarkTheme);
         Views.StudioTheme.Apply(Resources, vm.IsDarkTheme);

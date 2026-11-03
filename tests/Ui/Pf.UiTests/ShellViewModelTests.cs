@@ -13,6 +13,22 @@ namespace Pf.UiTests;
 public class ShellViewModelTests
 {
     [Fact]
+    public void EditUndoLabel_TracksUndoAndRedoAvailability()
+    {
+        var vm = new MainViewModel();
+        Assert.Equal("Cannot undo", vm.UndoMenuHeader);
+        var column = Assert.IsType<NativeColumn<double>>(vm.ActiveWorksheet![0]);
+        vm.EditWorksheetCell(column, 0, 5);
+        Assert.Equal("_Undo", vm.UndoMenuHeader);
+        Assert.True(vm.UndoCommand.CanExecute(null));
+        vm.UndoCommand.Execute(null);
+        Assert.Equal("Cannot undo", vm.UndoMenuHeader);
+        Assert.True(vm.RedoCommand.CanExecute(null));
+        vm.RedoCommand.Execute(null);
+        Assert.Equal("_Undo", vm.UndoMenuHeader);
+    }
+
+    [Fact]
     public void Inspector_RefreshesAcceptedValuesAfterUndoAndRedo()
     {
         var vm = new MainViewModel();

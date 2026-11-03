@@ -81,6 +81,9 @@
         <Setter Property="Height" Value="8" />
         <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Separator"><Border Background="Transparent" CornerRadius="4" /></ControlTemplate></Setter.Value></Setter>
     </Style>
+    <!-- WPF menus request this keyed separator style instead of the implicit one. -->
+    <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator" BasedOn="{StaticResource {x:Type Separator}}" />
+
     <Style TargetType="Button">
         <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
         <Setter Property="Foreground" Value="{DynamicResource StudioText}" />

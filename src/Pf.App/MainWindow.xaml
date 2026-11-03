@@ -32,6 +32,7 @@
         <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding RedoCommand}" />
         <KeyBinding Key="Back" Modifiers="Ctrl" Command="{Binding RepeatLastActionCommand}" />
         <KeyBinding Key="F1" Command="{Binding OpenTourCommand}" />
+        <KeyBinding Key="F3" Command="NavigationCommands.BrowseHome" />
         <KeyBinding Key="G" Modifiers="Ctrl" Command="{Binding OpenElementPropertiesCommand}" />
         <KeyBinding Key="M" Modifiers="Ctrl+Shift" Command="{Binding OpenMultiPanelLayoutCommand}" />
         <KeyBinding Key="P" Modifiers="Ctrl+Shift" Command="{Binding OpenPlotSetupCommand}" />
@@ -122,11 +123,35 @@
                 <Separator />
                 <MenuItem Header="E_xit" Click="OnFileExit_Click" />
             </MenuItem>
-            <MenuItem Header="_Edit">
-                <MenuItem Header="_Undo" Command="{Binding UndoCommand}" InputGestureText="Ctrl+Z" />
+            <MenuItem x:Name="EditMenu" Header="_Edit">
+                <MenuItem Header="{Binding UndoMenuHeader}" Command="{Binding UndoCommand}" InputGestureText="Ctrl+Z" />
                 <MenuItem Header="_Redo" Command="{Binding RedoCommand}" InputGestureText="Ctrl+Y" />
-                <Separator Background="{DynamicResource StudioBorder}" />
-                <MenuItem Header="Repeat _Last Action" Command="{Binding RepeatLastActionCommand}" InputGestureText="Ctrl+Backspace" />
+                <Separator />
+                <MenuItem Header="Cu_t" Command="ApplicationCommands.Cut" InputGestureText="Ctrl+X" ToolTip="Cut selected text in the focused editor." />
+                <MenuItem Header="_Copy">
+                    <MenuItem Header="Selected Cells or Text" Command="ApplicationCommands.Copy" InputGestureText="Ctrl+C" />
+                    <MenuItem Header="Graph Figure" Command="{Binding CopyGraphCommand}" InputGestureText="Ctrl+Shift+C" />
+                </MenuItem>
+                <MenuItem Header="_Paste" Command="ApplicationCommands.Paste" InputGestureText="Ctrl+V" />
+                <MenuItem Header="Paste (Insert)" IsEnabled="False" ToolTip="Insert-mode paste is not available yet." />
+                <MenuItem Header="Paste Transpose" IsEnabled="False" ToolTip="Transposed clipboard paste is not available yet." />
+                <MenuItem Header="Paste Link" IsEnabled="False" ToolTip="Clipboard link creation is not available yet." />
+                <MenuItem Header="Paste Link Transpose" IsEnabled="False" ToolTip="Transposed clipboard links are not available yet." />
+                <MenuItem Header="Paste Special" IsEnabled="False" ToolTip="The Paste Special dialog is not available yet." />
+                <Separator />
+                <MenuItem Header="Select…" Command="ApplicationCommands.SelectAll" InputGestureText="Ctrl+A" ToolTip="Select all cells or text in the focused editor." />
+                <Separator />
+                <MenuItem Header="Insert" IsEnabled="False" ToolTip="Structural row and column insertion is not available from this menu yet." />
+                <MenuItem Header="Delete" IsEnabled="False" ToolTip="Structural row and column deletion is not available from this menu yet." />
+                <Separator />
+                <MenuItem Header="Clear" Command="ApplicationCommands.Delete" InputGestureText="Delete" ToolTip="Clear selected text in the focused editor. Worksheet range clearing is not exposed here yet." />
+                <MenuItem Header="Remove Links…" IsEnabled="False" ToolTip="A link-removal dialog is not available yet." />
+                <MenuItem Header="Remove Operations for" IsEnabled="False" ToolTip="The operation-removal workflow is not available yet." />
+                <Separator />
+                <MenuItem Header="Project Browser…" Command="NavigationCommands.BrowseHome" InputGestureText="F3" ToolTip="Focus the Project Explorer." />
+                <MenuItem Header="Find in Sheets…" IsEnabled="False" ToolTip="Worksheet search is not available in this desktop workflow yet." />
+                <MenuItem Header="Replace…" IsEnabled="False" ToolTip="Worksheet find-and-replace is not available yet." />
+                <MenuItem Header="Go to…" IsEnabled="False" ToolTip="A go-to-cell dialog is not available yet." />
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="Command _Palette..." Command="{Binding OpenPaletteCommand}" InputGestureText="Ctrl+K" />
@@ -193,7 +218,7 @@
                         <layout:LayoutAnchorablePane DockWidth="240">
                             <layout:LayoutAnchorable Title="Project Explorer" ContentId="ProjectExplorer" CanClose="False" CanHide="True">
                                 <Grid Background="{DynamicResource StudioPanel}">
-                                    <TreeView ItemsSource="{Binding Explorer.RootNodes}" Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioText}" BorderThickness="0"
+                                    <TreeView x:Name="ProjectTree" ItemsSource="{Binding Explorer.RootNodes}" Background="{DynamicResource StudioPanel}" Foreground="{DynamicResource StudioText}" BorderThickness="0"
                                               SelectedItemChanged="OnTreeViewSelectedItemChanged"
                                               PreviewMouseLeftButtonDown="OnTreeViewPreviewMouseDown"
                                               PreviewMouseMove="OnTreeViewPreviewMouseMove">

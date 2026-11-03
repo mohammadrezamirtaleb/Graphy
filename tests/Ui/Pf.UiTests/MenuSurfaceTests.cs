@@ -39,6 +39,8 @@ public sealed class MenuSurfaceTests
                 Assert.Equal(PlacementMode.Bottom, Assert.IsType<Popup>(file.Template.FindName("PART_Popup", file)).Placement);
                 Assert.Equal(PlacementMode.Right, Assert.IsType<Popup>(group.Template.FindName("PART_Popup", group)).Placement);
                 Assert.Equal("Ctrl+N", Assert.IsType<TextBlock>(leaf.Template.FindName("Gesture", leaf)).Text);
+                separator.Style = Assert.IsType<Style>(menu.FindResource(MenuItem.SeparatorStyleKey));
+                separator.ApplyTemplate();
                 var spacer = Assert.IsType<Border>(VisualTreeHelper.GetChild(separator, 0));
                 Assert.Equal(0, Assert.IsType<SolidColorBrush>(spacer.Background).Color.A);
             }
