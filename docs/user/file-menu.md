@@ -28,3 +28,7 @@ For printable output, export a graph to PDF and print it from a PDF viewer.
 
 The existing project-save guard still applies: graphs do not yet round-trip in
 project files. Save reports this limitation rather than silently omitting them.
+
+Menus use rounded, stroke-free popup surfaces with quiet row highlights and
+spacing between groups. Long menus scroll within the popup; nested menus open
+to the side. Existing gray/orange theme colors are unchanged.

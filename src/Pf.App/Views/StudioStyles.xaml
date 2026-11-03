@@ -24,6 +24,63 @@
     <SolidColorBrush x:Key="StudioThumb" Color="#ADB5BD" />
     <SolidColorBrush x:Key="StudioAccentText" Color="#FFB45C" />
 
+    <Style TargetType="Menu">
+        <Setter Property="Background" Value="{DynamicResource StudioBase}" />
+        <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><StackPanel Orientation="Horizontal" IsItemsHost="True" /></ItemsPanelTemplate></Setter.Value></Setter>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Menu">
+            <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="10"><ItemsPresenter /></Border>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Margin" Value="2,1" />
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+            <Grid>
+                <Border x:Name="MenuSurface" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition x:Name="IconColumn" Width="20" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="16" /></Grid.ColumnDefinitions>
+                        <ContentPresenter x:Name="IconPresenter" ContentSource="Icon" VerticalAlignment="Center" />
+                        <TextBlock x:Name="CheckMark" Text="✓" Visibility="Collapsed" VerticalAlignment="Center" />
+                        <ContentPresenter Grid.Column="1" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+                        <TextBlock x:Name="Gesture" Grid.Column="2" Text="{TemplateBinding InputGestureText}" Foreground="{DynamicResource StudioMuted}" Margin="24,0,4,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="SubmenuArrow" Grid.Column="3" Text="›" FontSize="16" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+                <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="4" IsOpen="{TemplateBinding IsSubmenuOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                    <Border x:Name="MenuPopupSurface" Background="{DynamicResource StudioPanel}" CornerRadius="14" Padding="6" MinWidth="260">
+                        <ScrollViewer x:Name="MenuScrollViewer" MaxHeight="640" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="True">
+                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle" />
+                        </ScrollViewer>
+                    </Border>
+                </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+                <Trigger Property="HasItems" Value="True"><Setter TargetName="SubmenuArrow" Property="Visibility" Value="Visible" /></Trigger>
+                <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="MenuSurface" Property="Background" Value="{DynamicResource StudioRaised}" /></Trigger>
+                <Trigger Property="IsSubmenuOpen" Value="True"><Setter TargetName="MenuSurface" Property="Background" Value="{DynamicResource StudioRaised}" /></Trigger>
+                <Trigger Property="IsChecked" Value="True"><Setter TargetName="CheckMark" Property="Visibility" Value="Visible" /><Setter TargetName="IconPresenter" Property="Visibility" Value="Collapsed" /></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="MenuSurface" Property="Opacity" Value="0.45" /></Trigger>
+                <Trigger Property="Role" Value="TopLevelHeader">
+                    <Setter TargetName="IconColumn" Property="Width" Value="0" />
+                    <Setter TargetName="Gesture" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="SubmenuArrow" Property="Visibility" Value="Collapsed" />
+                    <Setter TargetName="PART_Popup" Property="Placement" Value="Bottom" />
+                    <Setter TargetName="PART_Popup" Property="HorizontalOffset" Value="0" />
+                </Trigger>
+                <Trigger Property="Role" Value="TopLevelItem"><Setter TargetName="IconColumn" Property="Width" Value="0" /><Setter TargetName="Gesture" Property="Visibility" Value="Collapsed" /></Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="Separator">
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Separator"><Border Background="Transparent" CornerRadius="4" /></ControlTemplate></Setter.Value></Setter>
+    </Style>
     <Style TargetType="Button">
         <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
         <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
@@ -147,7 +204,14 @@
         <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
         <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
         <Setter Property="BorderBrush" Value="{DynamicResource StudioBorder}" />
-        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Padding" Value="12,9" />
+        <Setter Property="MaxWidth" Value="420" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
+            <Border Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                <ContentPresenter><ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap" /></Style></ContentPresenter.Resources></ContentPresenter>
+            </Border>
+        </ControlTemplate></Setter.Value></Setter>
     </Style>
     <Style TargetType="DataGrid">
         <Setter Property="Background" Value="{DynamicResource StudioPanel}" />

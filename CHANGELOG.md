@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
 
 ### Fixed
+- Replaced native menu-item, popup and tooltip frames with stroke-free rounded surfaces; menu groups use spacing instead of bright separator lines.
 - Activity log now uses a width-filling message column and quiet, left-aligned headers instead of a blank rounded trailing header; long messages remain available in tooltips and clipboard copies.
 - Project saving rejects unsupported objects before writing, preventing silent omission of figures or overwriting an existing project with incomplete content.
 - Rejected worksheet and inspector edits now preserve accepted values and show correction guidance; Undo/Redo refreshes visible values and the first saved analysis immediately enables history.

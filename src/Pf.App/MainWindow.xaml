@@ -46,14 +46,6 @@
         </ResourceDictionary.MergedDictionaries>
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter" />
 
-        <Style TargetType="Menu">
-            <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
-            <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
-        </Style>
-        <Style TargetType="MenuItem">
-            <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
-            <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
-        </Style>
         <Style TargetType="ToolBar">
             <Setter Property="Background" Value="{DynamicResource StudioRaised}" />
             <Setter Property="Foreground" Value="{DynamicResource StudioText}" />
