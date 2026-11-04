@@ -109,6 +109,7 @@ public class MainViewModel : INotifyPropertyChanged
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(FormulaSuggestions));
                 UpdateFormulaPreview();
+                System.Windows.Input.CommandManager.InvalidateRequerySuggested();
             }
         }
     }
@@ -264,6 +265,12 @@ public class MainViewModel : INotifyPropertyChanged
         .Concat(PlotforgeSession.GetFormulaCompletions(string.Empty)).ToArray();
     public WpfCommand OpenAnalysisCommand { get; }
     public WpfCommand OpenSmartFormulaCommand { get; }
+    /// <summary>Opens a specific analysis operation using the shared API session.</summary>
+    public WpfCommand OpenAnalysisOperationCommand { get; }
+    /// <summary>Navigates to an existing workspace, or focuses its formula editor.</summary>
+    public WpfCommand NavigateWorkspaceCommand { get; }
+    /// <summary>Requests shell navigation without changing project data.</summary>
+    public event EventHandler<WorkspaceNavigationEventArgs>? RequestWorkspace;
     private PlotforgeSession? _analysisSession;
     private PlotforgeSession AnalysisSession => _analysisSession ??= new PlotforgeSession(CurrentProject, Commands, Audit);
 
@@ -280,6 +287,7 @@ public class MainViewModel : INotifyPropertyChanged
                 _currentFormulaText = value;
                 OnPropertyChanged();
                 UpdateFormulaPreview();
+                System.Windows.Input.CommandManager.InvalidateRequerySuggested();
             }
         }
     }
@@ -378,9 +386,18 @@ public class MainViewModel : INotifyPropertyChanged
         LoadDoseResponseSampleCommand = new RelayCommand(() => LoadSampleProject(SampleProjectType.DoseResponse));
         OpenElementPropertiesCommand = new RelayCommand(OpenElementProperties, () => ActiveGraph != null);
         OpenMultiPanelLayoutCommand = new RelayCommand(OpenMultiPanelLayout, () => ActiveGraph != null);
-        ApplyFormulaCommand = new RelayCommand(ApplyFormula);
-        OpenAnalysisCommand = new RelayCommand(() => OpenAnalysis(AnalysisOperation.Summary));
-        OpenSmartFormulaCommand = new RelayCommand(OpenSmartFormula);
+        NavigateWorkspaceCommand = new RelayCommand(target =>
+        {
+            if (target is string workspace && CanNavigateWorkspace(workspace)) RequestWorkspace?.Invoke(this, new WorkspaceNavigationEventArgs(workspace));
+        }, target => target is string workspace && CanNavigateWorkspace(workspace));
+        ApplyFormulaCommand = new RelayCommand(ApplyFormula,
+            () => ActiveWorksheet?.ColumnCount > 0 && !string.IsNullOrWhiteSpace(CurrentFormulaText));
+        OpenAnalysisCommand = new RelayCommand(() => OpenAnalysis(AnalysisOperation.Summary), HasNumericWorksheet);
+        OpenAnalysisOperationCommand = new RelayCommand(operation =>
+        {
+            if (operation is AnalysisOperation selected && Enum.IsDefined(selected) && HasNumericWorksheet()) OpenAnalysis(selected);
+        }, operation => operation is AnalysisOperation selected && Enum.IsDefined(selected) && HasNumericWorksheet());
+        OpenSmartFormulaCommand = new RelayCommand(OpenSmartFormula, () => ActiveWorksheet?.ColumnCount > 0);
 
         CheckForRecoveries();
         Log.AddInfo("Graphy shell initialized.");
@@ -1104,6 +1121,17 @@ public class MainViewModel : INotifyPropertyChanged
         return project;
     }
 
+    private bool HasNumericWorksheet() => ActiveWorksheet?.Columns.Any(column =>
+        column.DataType is ColumnDataType.Numeric or ColumnDataType.Integer) == true;
+
+    private bool CanNavigateWorkspace(string workspace) => workspace switch
+    {
+        "Start" => true,
+        "Data" or "Formula" => ActiveWorksheet != null,
+        "Figure" => ActiveGraph != null,
+        _ => false
+    };
+
     private void OpenSmartFormula()
     {
         if (ActiveWorksheet == null) { StatusText = "Open a worksheet first."; return; }
@@ -1206,4 +1234,11 @@ public class MainViewModel : INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
+}
+
+/// <summary>Identifies the workspace requested by a navigation command.</summary>
+public sealed class WorkspaceNavigationEventArgs(string workspace) : EventArgs
+{
+    /// <summary>Gets the destination workspace identifier.</summary>
+    public string Workspace { get; } = workspace;
 }

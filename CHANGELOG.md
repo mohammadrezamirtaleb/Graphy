@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added Run Graphy.bat to launch the Release application, building it on first use with actionable failure messages.
 
 ### Changed
+- Implemented direct statistical operation routing, formula-editor navigation and workspace switching from the new menus, with context-aware command availability.
 - Added capability-backed Column, Statistics, Format, Tools, Preferences and Window menus; documented the remaining menu prerequisites without adding empty placeholders.
 - Added the requested Data menu grouping, wired existing text/CSV and XLSX imports, and explicitly marked unavailable connector/re-import workflows and source history.
 - Reorganized Edit to match the requested menu, with history-aware Undo, routed clipboard/selection commands, Project Browser focus and explicit unavailable-action tooltips.

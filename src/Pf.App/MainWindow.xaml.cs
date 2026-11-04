@@ -32,6 +32,22 @@ public partial class MainWindow : Window
         Views.StudioTheme.SetMode(vm.IsDarkTheme);
         Views.StudioTheme.Apply(Resources, vm.IsDarkTheme);
         vm.RequestResetLayout += (s, e) => ResetToDefaultLayout();
+        vm.RequestWorkspace += (_, request) =>
+        {
+            string workspace = request.Workspace;
+            SelectWorkspace(workspace switch
+            {
+                "Start" => "Doc_Start", "Figure" => "Doc_ActiveGraph", _ => "Doc_ActiveWorksheet"
+            });
+            if (workspace == "Formula") Dispatcher.InvokeAsync(() =>
+            {
+                FormulaTextBox.Focus();
+                if (FormulaTextBox.Template.FindName("PART_EditableTextBox", FormulaTextBox) is System.Windows.Controls.TextBox editor)
+                {
+                    editor.Focus(); editor.SelectAll();
+                }
+            });
+        };
         vm.PropertyChanged += (s, e) =>
         {
             if (e.PropertyName == nameof(MainViewModel.IsDarkTheme))

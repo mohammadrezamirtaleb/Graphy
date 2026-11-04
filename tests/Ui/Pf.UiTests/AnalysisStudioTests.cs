@@ -13,6 +13,28 @@ namespace Pf.UiTests;
 
 public sealed class AnalysisStudioTests
 {
+    [Theory]
+    [InlineData(AnalysisOperation.Summary)]
+    [InlineData(AnalysisOperation.OneSampleT)]
+    [InlineData(AnalysisOperation.WelchT)]
+    [InlineData(AnalysisOperation.PairedT)]
+    [InlineData(AnalysisOperation.Pearson)]
+    [InlineData(AnalysisOperation.Normality)]
+    [InlineData(AnalysisOperation.MannWhitney)]
+    [InlineData(AnalysisOperation.Wilcoxon)]
+    public void StatisticalEntryPoint_SelectsRequestedOperation(AnalysisOperation operation)
+    {
+        RunOnSta(() =>
+        {
+            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            session.AddNativeColumn<double>(sheet, "Y", [1, 2, 3]);
+            using var dialog = new AnalysisDialog(session, sheet, operation);
+            var picker = Assert.IsType<ComboBox>(dialog.FindName("OperationPicker"));
+            Assert.Equal(Array.IndexOf(Enum.GetValues<AnalysisOperation>(), operation), picker.SelectedIndex);
+            Assert.True(Assert.IsType<Button>(dialog.FindName("PreviewButton")).IsEnabled);
+        });
+    }
+
     [Fact]
     public void SavingFirstPreview_ImmediatelyEnablesSavedResultHistory()
     {

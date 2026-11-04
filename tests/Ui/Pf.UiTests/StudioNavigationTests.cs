@@ -30,7 +30,7 @@ public sealed class StudioNavigationTests
         (string Menu, string Command)[] routes =
         [
             ("_Column", "OpenSmartFormulaCommand"), ("_Column", "ApplyFormulaCommand"),
-            ("_Statistics", "OpenAnalysisCommand"), ("F_ormat", "OpenElementPropertiesCommand"),
+            ("_Statistics", "OpenAnalysisOperationCommand"), ("F_ormat", "OpenElementPropertiesCommand"),
             ("F_ormat", "OpenMultiPanelLayoutCommand"), ("_Tools", "OpenPaletteCommand"),
             ("_Tools", "RepeatLastActionCommand"), ("_Preferences", "ToggleThemeCommand"),
             ("_Window", "ResetLayoutCommand")
@@ -104,6 +104,10 @@ public sealed class StudioNavigationTests
                 var window = new MainWindow();
                 var dock = Assert.IsType<DockingManager>(window.FindName("DockManager"));
                 var sheet = Assert.IsType<Pf.Data.Worksheet>(window.ViewModel.ActiveWorksheet);
+                window.ViewModel.NavigateWorkspaceCommand.Execute("Start");
+                Assert.True(Assert.Single(dock.Layout.Descendents().OfType<LayoutDocument>(), document => document.ContentId == "Doc_Start").IsSelected);
+                window.ViewModel.NavigateWorkspaceCommand.Execute("Data");
+                Assert.True(Assert.Single(dock.Layout.Descendents().OfType<LayoutDocument>(), document => document.ContentId == "Doc_ActiveWorksheet").IsSelected);
                 var parent = sheet.Parent;
                 Assert.Single(dock.Layout.Descendents().OfType<LayoutDocument>(), document => document.ContentId == "Doc_ActiveWorksheet").IsSelected = true;
                 Assert.True(ApplicationCommands.Close.CanExecute(null, window));

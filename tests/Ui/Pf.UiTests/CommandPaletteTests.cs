@@ -8,6 +8,38 @@ namespace Pf.UiTests;
 public class CommandPaletteTests
 {
     [Fact]
+    public void WorkspaceAndAnalysisCommands_RespectAvailableContext()
+    {
+        var vm = new MainViewModel();
+        string? requested = null;
+        vm.RequestWorkspace += (_, request) => requested = request.Workspace;
+        Assert.True(vm.NavigateWorkspaceCommand.CanExecute("Data"));
+        vm.NavigateWorkspaceCommand.Execute("Formula");
+        Assert.Equal("Formula", requested);
+        Assert.False(vm.NavigateWorkspaceCommand.CanExecute("Figure"));
+        vm.NavigateWorkspaceCommand.Execute("unknown");
+        Assert.Equal("Formula", requested);
+        Assert.False(vm.ApplyFormulaCommand.CanExecute(null));
+        vm.CurrentFormulaText = "A * 2";
+        Assert.True(vm.ApplyFormulaCommand.CanExecute(null));
+        Assert.True(vm.OpenAnalysisOperationCommand.CanExecute(Pf.Analysis.AnalysisOperation.OneSampleT));
+        Assert.False(vm.OpenAnalysisOperationCommand.CanExecute("OneSampleT"));
+        vm.ActiveWorksheet = null;
+        Assert.False(vm.NavigateWorkspaceCommand.CanExecute("Data"));
+        Assert.False(vm.NavigateWorkspaceCommand.CanExecute("Formula"));
+        Assert.False(vm.OpenAnalysisOperationCommand.CanExecute(Pf.Analysis.AnalysisOperation.Summary));
+        Assert.False(vm.OpenAnalysisCommand.CanExecute(null));
+        Assert.False(vm.OpenSmartFormulaCommand.CanExecute(null));
+        Assert.False(vm.ApplyFormulaCommand.CanExecute(null));
+        vm.NavigateWorkspaceCommand.Execute("Start");
+        Assert.Equal("Start", requested);
+        Assert.False(vm.OpenElementPropertiesCommand.CanExecute(null));
+        Assert.False(vm.OpenMultiPanelLayoutCommand.CanExecute(null));
+        vm.OpenPaletteCommand.Execute(null);
+        Assert.True(vm.Palette.IsOpen);
+    }
+
+    [Fact]
     public void FormulaBar_AppliesThroughSharedApiAndUndoRestoresValues()
     {
         var vm = new MainViewModel();

@@ -6,6 +6,7 @@
         xmlns:dock="clr-namespace:AvalonDock;assembly=AvalonDock"
         xmlns:ad="clr-namespace:AvalonDock.Controls;assembly=AvalonDock"
         xmlns:layout="clr-namespace:AvalonDock.Layout;assembly=AvalonDock"
+        xmlns:analysis="clr-namespace:Pf.Analysis;assembly=Pf.Analysis"
         xmlns:vm="clr-namespace:Pf.App.ViewModels"
         xmlns:views="clr-namespace:Pf.App.Views"
         xmlns:controls="clr-namespace:Pf.App.Controls"
@@ -321,6 +322,7 @@
                 <MenuItem Header="_Export Graph Figure..." Command="{Binding ExportGraphCommand}" InputGestureText="Ctrl+E" />
             </MenuItem>
             <MenuItem Header="_Column">
+                <MenuItem Header="Set Column Values…" Command="{Binding NavigateWorkspaceCommand}" CommandParameter="Formula" ToolTip="Open the formula editor. Select the target column in the data workspace, enter an expression and apply." />
                 <MenuItem Header="Smart Formula from Examples…" Command="{Binding OpenSmartFormulaCommand}" />
                 <MenuItem Header="Apply Current Formula" Command="{Binding ApplyFormulaCommand}" ToolTip="Apply the expression in the data workspace formula bar to the selected column." />
             </MenuItem>
@@ -328,7 +330,14 @@
                 <MenuItem Header="_Analysis Studio…" Command="{Binding OpenAnalysisCommand}" InputGestureText="Ctrl+Shift+A" />
             </MenuItem>
             <MenuItem Header="_Statistics">
-                <MenuItem Header="Descriptive Statistics…" Command="{Binding OpenAnalysisCommand}" ToolTip="Open Analysis Studio with descriptive statistics selected; choose data and preview before saving a result." />
+                <MenuItem Header="Descriptive Statistics…" Command="{Binding OpenAnalysisOperationCommand}" CommandParameter="{x:Static analysis:AnalysisOperation.Summary}" />
+                <MenuItem Header="One-Sample t-Test…" Command="{Binding OpenAnalysisOperationCommand}" CommandParameter="{x:Static analysis:AnalysisOperation.OneSampleT}" />
+                <MenuItem Header="Welch Independent t-Test…" Command="{Binding OpenAnalysisOperationCommand}" CommandParameter="{x:Static analysis:AnalysisOperation.WelchT}" />
+                <MenuItem Header="Paired t-Test…" Command="{Binding OpenAnalysisOperationCommand}" CommandParameter="{x:Static analysis:AnalysisOperation.PairedT}" />
+                <MenuItem Header="Pearson Correlation…" Command="{Binding OpenAnalysisOperationCommand}" CommandParameter="{x:Static analysis:AnalysisOperation.Pearson}" />
+                <MenuItem Header="Normality Test…" Command="{Binding OpenAnalysisOperationCommand}" CommandParameter="{x:Static analysis:AnalysisOperation.Normality}" />
+                <MenuItem Header="Mann–Whitney Test…" Command="{Binding OpenAnalysisOperationCommand}" CommandParameter="{x:Static analysis:AnalysisOperation.MannWhitney}" />
+                <MenuItem Header="Wilcoxon Paired Test…" Command="{Binding OpenAnalysisOperationCommand}" CommandParameter="{x:Static analysis:AnalysisOperation.Wilcoxon}" />
             </MenuItem>
             <MenuItem Header="F_ormat">
                 <MenuItem Header="Graph Properties…" Command="{Binding OpenElementPropertiesCommand}" InputGestureText="Ctrl+G" />
@@ -342,6 +351,10 @@
                 <MenuItem Header="Toggle Light/Dark Theme" Command="{Binding ToggleThemeCommand}" />
             </MenuItem>
             <MenuItem Header="_Window">
+                <MenuItem Header="Start" Command="{Binding NavigateWorkspaceCommand}" CommandParameter="Start" />
+                <MenuItem Header="Data Workspace" Command="{Binding NavigateWorkspaceCommand}" CommandParameter="Data" />
+                <MenuItem Header="Figure Canvas" Command="{Binding NavigateWorkspaceCommand}" CommandParameter="Figure" />
+                <Separator />
                 <MenuItem Header="Project Browser…" Command="NavigationCommands.BrowseHome" InputGestureText="F3" />
                 <MenuItem Header="Reset Window Layout" Command="{Binding ResetLayoutCommand}" />
             </MenuItem>
