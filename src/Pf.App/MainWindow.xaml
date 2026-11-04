@@ -156,10 +156,7 @@
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="Command _Palette..." Command="{Binding OpenPaletteCommand}" InputGestureText="Ctrl+K" />
-                <Separator Background="{DynamicResource StudioBorder}" />
-                <MenuItem Header="Toggle Light/Dark _Theme" Command="{Binding ToggleThemeCommand}" />
-                <Separator Background="{DynamicResource StudioBorder}" />
-                <MenuItem Header="_Reset Window Layout" Command="{Binding ResetLayoutCommand}" />
+                <MenuItem Header="Project _Browser…" Command="NavigationCommands.BrowseHome" InputGestureText="F3" />
             </MenuItem>
             <MenuItem x:Name="DataMenu" Header="_Data">
                 <MenuItem Header="Connect to File" IsEnabled="False" ToolTip="Live file connectors are not exposed in the desktop UI yet. Use Import From File for a snapshot.">
@@ -323,9 +320,30 @@
                 <MenuItem Header="_Copy Graph to Clipboard" Command="{Binding CopyGraphCommand}" InputGestureText="Ctrl+Shift+C" />
                 <MenuItem Header="_Export Graph Figure..." Command="{Binding ExportGraphCommand}" InputGestureText="Ctrl+E" />
             </MenuItem>
+            <MenuItem Header="_Column">
+                <MenuItem Header="Smart Formula from Examples…" Command="{Binding OpenSmartFormulaCommand}" />
+                <MenuItem Header="Apply Current Formula" Command="{Binding ApplyFormulaCommand}" ToolTip="Apply the expression in the data workspace formula bar to the selected column." />
+            </MenuItem>
             <MenuItem Header="_Analysis">
-                <MenuItem Header="_Smart Formula from Examples…" Command="{Binding OpenSmartFormulaCommand}" />
                 <MenuItem Header="_Analysis Studio…" Command="{Binding OpenAnalysisCommand}" InputGestureText="Ctrl+Shift+A" />
+            </MenuItem>
+            <MenuItem Header="_Statistics">
+                <MenuItem Header="Descriptive Statistics…" Command="{Binding OpenAnalysisCommand}" ToolTip="Open Analysis Studio with descriptive statistics selected; choose data and preview before saving a result." />
+            </MenuItem>
+            <MenuItem Header="F_ormat">
+                <MenuItem Header="Graph Properties…" Command="{Binding OpenElementPropertiesCommand}" InputGestureText="Ctrl+G" />
+                <MenuItem Header="Arrange Multi-Panel Figure…" Command="{Binding OpenMultiPanelLayoutCommand}" InputGestureText="Ctrl+Shift+M" />
+            </MenuItem>
+            <MenuItem Header="_Tools">
+                <MenuItem Header="Command Palette…" Command="{Binding OpenPaletteCommand}" InputGestureText="Ctrl+K" />
+                <MenuItem Header="Repeat Last Action" Command="{Binding RepeatLastActionCommand}" />
+            </MenuItem>
+            <MenuItem Header="_Preferences">
+                <MenuItem Header="Toggle Light/Dark Theme" Command="{Binding ToggleThemeCommand}" />
+            </MenuItem>
+            <MenuItem Header="_Window">
+                <MenuItem Header="Project Browser…" Command="NavigationCommands.BrowseHome" InputGestureText="F3" />
+                <MenuItem Header="Reset Window Layout" Command="{Binding ResetLayoutCommand}" />
             </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="_Quickstart Tour &amp; Samples..." Command="{Binding OpenTourCommand}" InputGestureText="F1" />

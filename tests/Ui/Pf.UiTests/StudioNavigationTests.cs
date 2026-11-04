@@ -20,6 +20,30 @@ namespace Pf.UiTests;
 public sealed class StudioNavigationTests
 {
     [Fact]
+    public void CapabilityMenus_ExposeExistingCommandsWithoutEmptyPlaceholders()
+    {
+        var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));
+        var menuBar = Assert.Single(shell.Descendants(), element => element.Name.LocalName == "Menu");
+        string[] expected = ["_File", "_Edit", "_View", "_Data", "_Plot", "_Column", "_Analysis",
+            "_Statistics", "F_ormat", "_Tools", "_Preferences", "_Window", "_Help"];
+        Assert.Equal(expected, menuBar.Elements().Select(element => (string?)element.Attribute("Header")));
+        (string Menu, string Command)[] routes =
+        [
+            ("_Column", "OpenSmartFormulaCommand"), ("_Column", "ApplyFormulaCommand"),
+            ("_Statistics", "OpenAnalysisCommand"), ("F_ormat", "OpenElementPropertiesCommand"),
+            ("F_ormat", "OpenMultiPanelLayoutCommand"), ("_Tools", "OpenPaletteCommand"),
+            ("_Tools", "RepeatLastActionCommand"), ("_Preferences", "ToggleThemeCommand"),
+            ("_Window", "ResetLayoutCommand")
+        ];
+        foreach (var (menu, command) in routes)
+        {
+            var group = Assert.Single(menuBar.Elements(), element => (string?)element.Attribute("Header") == menu);
+            Assert.Contains(group.Elements(), element => (string?)element.Attribute("Command") == "{Binding " + command + "}");
+        }
+        foreach (var group in menuBar.Elements()) Assert.NotEmpty(group.Elements());
+    }
+
+    [Fact]
     public void DataMenu_MatchesReferenceAndDistinguishesImportsFromConnections()
     {
         var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));
