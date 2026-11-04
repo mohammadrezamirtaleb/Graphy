@@ -35,6 +35,7 @@
         <KeyBinding Key="F3" Command="NavigationCommands.BrowseHome" />
         <KeyBinding Key="G" Modifiers="Ctrl" Command="{Binding OpenElementPropertiesCommand}" />
         <KeyBinding Key="M" Modifiers="Ctrl+Shift" Command="{Binding OpenMultiPanelLayoutCommand}" />
+        <KeyBinding Key="G" Modifiers="Ctrl+Shift" Command="{Binding OpenPlotGalleryCommand}" />
         <KeyBinding Key="P" Modifiers="Ctrl+Shift" Command="{Binding OpenPlotSetupCommand}" />
         <KeyBinding Key="C" Modifiers="Ctrl+Shift" Command="{Binding CopyGraphCommand}" />
         <KeyBinding Key="E" Modifiers="Ctrl" Command="{Binding ExportGraphCommand}" />
@@ -190,9 +191,133 @@
                 <MenuItem Header="No recent data sources" IsEnabled="False" ToolTip="Data-source history is not tracked yet. Project-file history is available under File." />
             </MenuItem>
             <MenuItem Header="_Plot">
+                <MenuItem Header="_Plot Gallery &amp; Tabs..." Command="{Binding OpenPlotGalleryCommand}" InputGestureText="Ctrl+Shift+G" FontWeight="SemiBold" ToolTip="Open the visual Plot Tabs gallery matching OriginPro." />
+                <Separator Background="{DynamicResource StudioBorder}" />
+                
+                <!-- 1. Scatter, Line -->
+                <MenuItem Header="Scatter, Line">
+                    <MenuItem Header="Scatter" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Scatter Central" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Scatter + Rug" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Bubble + Color Mapped" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Ternary" Command="{Binding OpenPlotGalleryCommand}" />
+                    <Separator />
+                    <MenuItem Header="Line" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Spline" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Spline Connected" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Line + Symbol" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Y Error" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Error Band" Command="{Binding OpenPlotGalleryCommand}" />
+                    <Separator />
+                    <MenuItem Header="Lollipop Plot" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Row-wise..." Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Line Series" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Before - After" Command="{Binding OpenPlotGalleryCommand}" />
+                    <Separator />
+                    <MenuItem Header="Double-Y" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Double-Y Column - Line" Command="{Binding OpenPlotGalleryCommand}" />
+                </MenuItem>
+
+                <!-- 2. Column, Bar, Pie, Area -->
+                <MenuItem Header="Column, Bar, Pie, Area">
+                    <MenuItem Header="Column" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Bar" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Stacked Column" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Stacked Bar" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="100% Stacked Column" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Floating Column" Command="{Binding OpenPlotGalleryCommand}" />
+                    <Separator />
+                    <MenuItem Header="Pie Chart" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Doughnut" Command="{Binding OpenPlotGalleryCommand}" />
+                    <Separator />
+                    <MenuItem Header="Area" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Stacked Area" Command="{Binding OpenPlotGalleryCommand}" />
+                </MenuItem>
+
+                <!-- 3. Box, Histogram, Violin -->
+                <MenuItem Header="Box, Histogram, Violin">
+                    <MenuItem Header="Box Plot" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Grouped Box Plot" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Histogram" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Stacked Histogram" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Violin Plot" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Half Violin + Data" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Box + Dot" Command="{Binding OpenPlotGalleryCommand}" />
+                </MenuItem>
+
+                <!-- 4. Distribution, Correlation -->
+                <MenuItem Header="Distribution, Correlation">
+                    <MenuItem Header="2D Kernel Density" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Scatter Matrix" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Correlation Matrix" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Q-Q Plot" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Bland-Altman" Command="{Binding OpenPlotGalleryCommand}" />
+                </MenuItem>
+
+                <!-- 5. Contour, Heatmap, 3D -->
+                <MenuItem Header="Contour, Heatmap, 3D">
+                    <MenuItem Header="Heatmap" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Contour - Color Fill" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Contour - Lines" Command="{Binding OpenPlotGalleryCommand}" />
+                    <Separator />
+                    <MenuItem Header="3D Surface" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="3D Scatter" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="3D Col / Bar" Command="{Binding OpenPlotGalleryCommand}" />
+                </MenuItem>
+
+                <!-- 6. Quality Charts -->
+                <MenuItem Header="Quality Charts">
+                    <MenuItem Header="Pareto Chart" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Probability Plot" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Gage R&amp;R" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Process Capability" Command="{Binding OpenPlotGalleryCommand}" />
+                </MenuItem>
+
+                <!-- 7. Control Charts -->
+                <MenuItem Header="Control Charts">
+                    <MenuItem Header="X-bar &amp; R Chart" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="X-bar &amp; S Chart" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="I-MR Chart" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="p-Chart" Command="{Binding OpenPlotGalleryCommand}" />
+                </MenuItem>
+
+                <!-- 8. Time Series -->
+                <MenuItem Header="Time Series">
+                    <MenuItem Header="Time Series Line" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Stacked Time Series" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Candlestick" Command="{Binding OpenPlotGalleryCommand}" />
+                </MenuItem>
+
+                <!-- 9. Hierarchical -->
+                <MenuItem Header="Hierarchical">
+                    <MenuItem Header="Treemap" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Sunburst" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Dendrogram" Command="{Binding OpenPlotGalleryCommand}" />
+                </MenuItem>
+
+                <!-- 10. Relational, Flow Diagram -->
+                <MenuItem Header="Relational, Flow Diagram">
+                    <MenuItem Header="Sankey Diagram" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Alluvial" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Chord Diagram" Command="{Binding OpenPlotGalleryCommand}" />
+                </MenuItem>
+
+                <!-- 11. Extended Templates -->
+                <MenuItem Header="Extended Templates">
+                    <MenuItem Header="Nature Preset" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Science Preset" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="IEEE Preset" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Multi-Panel 2x2" Command="{Binding OpenPlotGalleryCommand}" />
+                </MenuItem>
+
+                <Separator Background="{DynamicResource StudioBorder}" />
+                <MenuItem Header="Graph Maker..." Command="{Binding OpenPlotSetupCommand}" />
+                <MenuItem Header="Template Library..." Command="{Binding OpenPlotGalleryCommand}" />
+                <MenuItem Header="Template Center..." Command="{Binding OpenPlotGalleryCommand}" />
+                
+                <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="_Graph Customization &amp; Inspector..." Command="{Binding OpenElementPropertiesCommand}" InputGestureText="Ctrl+G" />
                 <MenuItem Header="_Arrange Multi-Panel Figure..." Command="{Binding OpenMultiPanelLayoutCommand}" InputGestureText="Ctrl+Shift+M" />
-                <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="_Plot Setup &amp; Smart Plot..." Command="{Binding OpenPlotSetupCommand}" InputGestureText="Ctrl+Shift+P" />
                 <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="_Copy Graph to Clipboard" Command="{Binding CopyGraphCommand}" InputGestureText="Ctrl+Shift+C" />

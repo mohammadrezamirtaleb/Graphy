@@ -1,0 +1,209 @@
+<Window x:Class="Pf.App.Views.PlotGalleryDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:controls="clr-namespace:Pf.App.Controls"
+        xmlns:models="clr-namespace:Pf.App.Models"
+        mc:Ignorable="d"
+        Title="Plot Gallery - Graphy"
+        Height="540" Width="820" MinHeight="480" MinWidth="720"
+        WindowStartupLocation="CenterOwner"
+        Background="#FFFFFF" Foreground="#212529">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <!-- Left Category Tabs Navigation -->
+            <ColumnDefinition Width="220" />
+            <!-- Divider -->
+            <ColumnDefinition Width="1" />
+            <!-- Right Plot Types Grid -->
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Navigation Panel -->
+        <Border Grid.Column="0" Background="#F0F4F8" BorderBrush="#D1D9E0" BorderThickness="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Category Tabs List -->
+                <ListBox Grid.Row="0" x:Name="CategoryListBox"
+                         ItemsSource="{x:Static models:PlotGalleryCatalog.Categories}"
+                         SelectedIndex="0"
+                         SelectionChanged="OnCategorySelectionChanged"
+                         Background="Transparent" BorderThickness="0"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="10,8" />
+                            <Setter Property="Margin" Value="0,1" />
+                            <Setter Property="Cursor" Value="Hand" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#E2E8F0" />
+                                            </Trigger>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter TargetName="Bd" Property="Background" Value="#3478C6" />
+                                                <Setter Property="Foreground" Value="#FFFFFF" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <!-- Mini Category Glyph -->
+                                <Border Width="18" Height="14" BorderBrush="#718096" BorderThickness="1" CornerRadius="1" Margin="0,0,8,0" Background="#FFFFFF">
+                                    <controls:PlotTypeIconControl IconType="{Binding IconKey}" Width="16" Height="12" />
+                                </Border>
+                                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Bottom Quick-Access Tools -->
+                <Border Grid.Row="1" BorderBrush="#D1D9E0" BorderThickness="0,1,0,0" Padding="8,10" Background="#E8EDF2">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Graph Maker -->
+                        <Button Grid.Column="0" Click="OnGraphMakerClicked" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Open Graph Maker Wizard">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Border Width="22" Height="18" Background="#FFB703" CornerRadius="2" HorizontalAlignment="Center">
+                                    <TextBlock Text="📈" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Graph Maker" FontSize="10" TextAlignment="Center" Margin="0,3,0,0" Foreground="#333333" />
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Template Library -->
+                        <Button Grid.Column="1" Click="OnTemplateLibraryClicked" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Browse Predefined Figure Templates">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Border Width="22" Height="18" Background="#E9D502" CornerRadius="2" HorizontalAlignment="Center">
+                                    <TextBlock Text="📁" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Template Library" FontSize="10" TextAlignment="Center" Margin="0,3,0,0" Foreground="#333333" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Template Center -->
+                        <Button Grid.Column="2" Click="OnTemplateCenterClicked" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Online &amp; Cloud Template Center">
+                            <StackPanel HorizontalAlignment="Center">
+                                <Border Width="22" Height="18" Background="#2196F3" CornerRadius="2" HorizontalAlignment="Center">
+                                    <TextBlock Text="☁️" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="Template Center" FontSize="10" TextAlignment="Center" Margin="0,3,0,0" Foreground="#333333" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Divider Line -->
+        <Rectangle Grid.Column="1" Fill="#CBD5E1" />
+
+        <!-- Right Content Panel -->
+        <Grid Grid.Column="2" Background="#FFFFFF">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Search / Filter Bar -->
+            <Border Grid.Row="0" Padding="14,10" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Background="#F8FAFC">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox x:Name="SearchTextBox" TextChanged="OnSearchTextChanged"
+                             Padding="6,4" FontSize="12" Background="#FFFFFF" BorderBrush="#CBD5E1"
+                             ToolTip="Filter plot types by name or keyword..." />
+                    <TextBlock IsHitTestVisible="False" Text="🔍 Search plot types..." VerticalAlignment="Center" Margin="8,0,0,0" Foreground="#94A3B8" FontSize="12">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=SearchTextBox}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <Button Grid.Column="1" Content="Clear" Click="OnClearSearchClicked" Margin="8,0,0,0" Padding="8,3" Background="#E2E8F0" BorderThickness="0" FontSize="11" />
+                </Grid>
+            </Border>
+
+            <!-- Plot Types Items Grid -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="14">
+                <ItemsControl x:Name="PlotsItemsControl">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Click="OnPlotTileClicked" Tag="{Binding}" Background="Transparent" BorderThickness="0" Margin="6" Cursor="Hand" ToolTip="{Binding Description}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="TileBorder" Background="#FFFFFF" BorderBrush="Transparent" BorderThickness="1" CornerRadius="3" Padding="6" Width="92" Height="96">
+                                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <!-- Crisp Vector Icon Canvas -->
+                                                <controls:PlotTypeIconControl IconType="{Binding IconType}" Width="56" Height="44" HorizontalAlignment="Center" Margin="0,0,0,6" />
+                                                <!-- Centered Label -->
+                                                <TextBlock Text="{Binding Name}" FontSize="11" Foreground="#1E293B" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="32" LineHeight="14" />
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="TileBorder" Property="Background" Value="#EDF2F7" />
+                                                <Setter TargetName="TileBorder" Property="BorderBrush" Value="#3478C6" />
+                                            </Trigger>
+                                            <Trigger Property="IsPressed" Value="True">
+                                                <Setter TargetName="TileBorder" Property="Background" Value="#CBD5E1" />
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- Bottom Action Footer -->
+            <Border Grid.Row="2" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="14,10" Background="#F8FAFC">
+                <Grid>
+                    <TextBlock x:Name="StatusInfoText" Text="Select any plot type to create a figure from active worksheet columns." FontSize="11" Foreground="#64748B" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="Open in Plot Setup..." Click="OnOpenPlotSetupClicked" Margin="0,0,8,0" Padding="12,5" Background="#E2E8F0" BorderThickness="0" FontSize="12" />
+                        <Button Content="Close" Click="OnCloseClicked" Padding="16,5" Background="#CBD5E1" BorderThickness="0" FontSize="12" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

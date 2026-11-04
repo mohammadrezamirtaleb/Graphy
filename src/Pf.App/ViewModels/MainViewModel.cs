@@ -302,6 +302,7 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand DataSelectorToolCommand { get; }
     public WpfCommand ResetZoomCommand { get; }
     public WpfCommand OpenPlotSetupCommand { get; }
+    public WpfCommand OpenPlotGalleryCommand { get; }
     public WpfCommand CopyGraphCommand { get; }
     public WpfCommand ExportGraphCommand { get; }
     public WpfCommand OpenTourCommand { get; }
@@ -368,6 +369,7 @@ public class MainViewModel : INotifyPropertyChanged
         DataSelectorToolCommand = new RelayCommand(() => SetPlotTool(GraphToolMode.DataSelector));
         ResetZoomCommand = new RelayCommand(ResetPlotZoom);
         OpenPlotSetupCommand = new RelayCommand(OpenPlotSetup);
+        OpenPlotGalleryCommand = new RelayCommand(OpenPlotGallery);
         CopyGraphCommand = new RelayCommand(CopyActiveGraphToClipboard, () => ActiveGraph != null);
         ExportGraphCommand = new RelayCommand(ExportActiveGraph, () => ActiveGraph != null);
         OpenTourCommand = new RelayCommand(OpenTour);
@@ -943,6 +945,15 @@ public class MainViewModel : INotifyPropertyChanged
             ActiveGraphInteraction.ResetZoom();
             StatusText = "Reset plot bounds to auto fit.";
         }
+    }
+
+    public void OpenPlotGallery()
+    {
+        var dlg = new Views.PlotGalleryDialog(this)
+        {
+            Owner = System.Windows.Application.Current?.MainWindow
+        };
+        dlg.ShowDialog();
     }
 
     public void OpenPlotSetup()

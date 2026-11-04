@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Added OriginPro-matching visual Plot Gallery & Tabs (`Ctrl+Shift+G`) containing all 11 categories (`Scatter, Line`, `Column, Bar, Pie, Area`, `Box, Histogram, Violin`, `Distribution, Correlation`, `Contour, Heatmap, 3D`, `Quality Charts`, `Control Charts`, `Time Series`, `Hierarchical`, `Relational, Flow Diagram`, `Extended Templates`), quick actions (`Graph Maker`, `Template Library`, `Template Center`), vector chart thumbnail icons, search filtering, and direct `_Plot` menu navigation.
 - Added Run Graphy.bat to launch the Release application, building it on first use with actionable failure messages.
 
 ### Changed
