@@ -10,6 +10,18 @@ namespace Pf.PerfSpikes;
 public class MarkerAndTextPerfTests
 {
     [Theory]
+    [InlineData(1)]
+    [InlineData(20_001)]
+    public void MarkerAtlas_ClipsOversizedStampOnPaddedBitmap(int pointCount)
+    {
+        var points = new SKPoint[pointCount];
+        using var bitmap = new SKBitmap(new SKImageInfo(2, 2, SKColorType.Bgra8888, SKAlphaType.Premul), 16);
+        MarkerAtlas.RenderScatterToBitmap(bitmap, points, MarkerShape.Square, 5, SKColors.SteelBlue);
+        Assert.Equal(SKColors.SteelBlue, bitmap.GetPixel(0, 0));
+        Assert.Equal(SKColors.SteelBlue, bitmap.GetPixel(1, 1));
+    }
+
+    [Theory]
     [InlineData(MarkerShape.Circle)]
     [InlineData(MarkerShape.Square)]
     [InlineData(MarkerShape.Triangle)]

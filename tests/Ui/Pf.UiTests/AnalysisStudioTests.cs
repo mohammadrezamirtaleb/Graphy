@@ -36,7 +36,7 @@ public sealed class AnalysisStudioTests
     }
 
     [Fact]
-    public void SavingFirstPreview_ImmediatelyEnablesSavedResultHistory()
+    public void SummaryPreview_IgnoresHiddenParameterAndEnablesSavedResultHistory()
     {
         RunOnSta(() =>
         {
@@ -47,6 +47,10 @@ public sealed class AnalysisStudioTests
             var history = Assert.IsType<ComboBox>(dialog.FindName("HistoryPicker"));
             var apply = Assert.IsType<Button>(dialog.FindName("ApplyButton"));
             Assert.False(history.IsEnabled);
+            var operations = Assert.IsType<ComboBox>(dialog.FindName("OperationPicker"));
+            operations.SelectedIndex = (int)AnalysisOperation.OneSampleT;
+            Assert.IsType<TextBox>(dialog.FindName("ParameterBox")).Text = "invalid";
+            operations.SelectedIndex = (int)AnalysisOperation.Summary;
             Assert.IsType<Button>(dialog.FindName("PreviewButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             var frame = new DispatcherFrame(); var elapsed = Stopwatch.StartNew();
             var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(10) };
@@ -57,6 +61,34 @@ public sealed class AnalysisStudioTests
             Assert.Single(session.Analyses);
             Assert.True(history.IsEnabled);
             Assert.NotNull(history.SelectedItem);
+        });
+    }
+
+    [Fact]
+    public void Recalculate_PreservesSavedRecipeWhenCurrentControlsDiffer()
+    {
+        RunOnSta(() =>
+        {
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+            var session = PlotforgeSession.Create();
+            var sheet = session.CreateWorksheet();
+            var y = session.AddNativeColumn<double>(sheet, "Y", [1, 2, 3]);
+            var entry = session.AddAnalysis(PlotforgeSession.PrepareAnalysis(sheet, y, AnalysisOperation.Summary));
+            session.SetCellValue(y, 0, 10);
+            Assert.True(entry.IsStale);
+            using var dialog = new AnalysisDialog(session, sheet, AnalysisOperation.MovingAverage);
+            Assert.IsType<ComboBox>(dialog.FindName("HistoryPicker")).SelectedItem = entry;
+            var button = Assert.IsType<Button>(dialog.FindName("RecalculateButton"));
+            Assert.True(button.IsEnabled);
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            var frame = new DispatcherFrame();
+            var elapsed = Stopwatch.StartNew();
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(10) };
+            timer.Tick += (_, _) => { if (button.IsEnabled || elapsed.Elapsed > TimeSpan.FromSeconds(10)) frame.Continue = false; };
+            timer.Start(); Dispatcher.PushFrame(frame); timer.Stop();
+            Assert.False(entry.IsStale, Assert.IsType<TextBlock>(dialog.FindName("StatusLabel")).Text);
+            Assert.Null(entry.Snapshot.XColumn);
+            Assert.Equal(AnalysisOperation.Summary, entry.Snapshot.Provenance.Operation);
         });
     }
 

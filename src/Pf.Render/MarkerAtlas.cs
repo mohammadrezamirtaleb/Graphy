@@ -81,7 +81,7 @@ public static class MarkerAtlas
 
     /// <summary>
     /// Renders a large batch of scatter points into a target SKBitmap buffer using pre-rendered marker stamps.
-    /// Delivers >= 60 FPS for 1,000,000 points on modern desktop hardware (&lt; 16 ms).
+    /// Accepts 32-bit BGRA or RGBA bitmaps.
     /// </summary>
     public static unsafe void RenderScatterToBitmap(
         SKBitmap targetBitmap,
@@ -92,6 +92,8 @@ public static class MarkerAtlas
     {
         ArgumentNullException.ThrowIfNull(targetBitmap);
         if (points.IsEmpty) return;
+        if (targetBitmap.ColorType is not (SKColorType.Bgra8888 or SKColorType.Rgba8888))
+            throw new ArgumentException("Scatter rendering requires a 32-bit BGRA or RGBA bitmap.", nameof(targetBitmap));
 
         int stampSize = (int)MathF.Round(size);
         var stamp = GetStamp(shape, stampSize);
@@ -101,15 +103,29 @@ public static class MarkerAtlas
 
         int bmpWidth = targetBitmap.Width;
         int bmpHeight = targetBitmap.Height;
+        int stride = targetBitmap.RowBytes / sizeof(uint);
+        uint interiorWidth = (uint)Math.Max(0, bmpWidth - stamp.Size + 1);
+        uint interiorHeight = (uint)Math.Max(0, bmpHeight - stamp.Size + 1);
 
-        uint pixelVal = (uint)((color.Alpha << 24) | (color.Red << 16) | (color.Green << 8) | color.Blue);
+        int alpha = targetBitmap.AlphaType == SKAlphaType.Opaque ? 255 : color.Alpha;
+        int red = color.Red, green = color.Green, blue = color.Blue;
+        if (targetBitmap.AlphaType == SKAlphaType.Premul && alpha != 255)
+        {
+            red = (red * alpha + 127) / 255;
+            green = (green * alpha + 127) / 255;
+            blue = (blue * alpha + 127) / 255;
+        }
+        if (targetBitmap.ColorType == SKColorType.Rgba8888) (red, blue) = (blue, red);
+        uint pixelVal = (uint)((alpha << 24) | (red << 16) | (green << 8) | blue);
         uint* pBuffer = (uint*)targetBitmap.GetPixels().ToPointer();
+
+        if (pBuffer == null) return;
 
         // Precompute 1D row-based offsets for inner bounds
         int[] strideOffsets = new int[deltaCount];
         for (int k = 0; k < deltaCount; k++)
         {
-            strideOffsets[k] = deltas[k].dy * bmpWidth + deltas[k].dx;
+            strideOffsets[k] = deltas[k].dy * stride + deltas[k].dx;
         }
 
         fixed (SKPoint* pPoints = points)
@@ -143,10 +159,10 @@ public static class MarkerAtlas
                         int cy = (int)threadPoints[i].Y;
 
                         // Fast path: fully within bitmap margins
-                        if ((uint)(cx - half) < (uint)(bmpWidth - stamp.Size) &&
-                            (uint)(cy - half) < (uint)(bmpHeight - stamp.Size))
+                        if ((uint)(cx - half) < interiorWidth &&
+                            (uint)(cy - half) < interiorHeight)
                         {
-                            int baseIdx = cy * bmpWidth + cx;
+                            int baseIdx = cy * stride + cx;
                             for (int k = 0; k < deltaCount; k++)
                             {
                                 threadBuffer[baseIdx + threadOffsets[k]] = pixelVal;
@@ -161,7 +177,7 @@ public static class MarkerAtlas
                                 int py = cy + threadDeltas[k].dy;
                                 if ((uint)px < (uint)bmpWidth && (uint)py < (uint)bmpHeight)
                                 {
-                                    threadBuffer[py * bmpWidth + px] = pixelVal;
+                                    threadBuffer[py * stride + px] = pixelVal;
                                 }
                             }
                         }
@@ -175,10 +191,10 @@ public static class MarkerAtlas
                     int cx = (int)pPoints[i].X;
                     int cy = (int)pPoints[i].Y;
 
-                    if ((uint)(cx - half) < (uint)(bmpWidth - stamp.Size) &&
-                        (uint)(cy - half) < (uint)(bmpHeight - stamp.Size))
+                    if ((uint)(cx - half) < interiorWidth &&
+                        (uint)(cy - half) < interiorHeight)
                     {
-                        int baseIdx = cy * bmpWidth + cx;
+                        int baseIdx = cy * stride + cx;
                         for (int k = 0; k < deltaCount; k++)
                         {
                             pBuffer[baseIdx + pOffsets[k]] = pixelVal;
@@ -192,7 +208,7 @@ public static class MarkerAtlas
                             int py = cy + pDeltas[k].dy;
                             if ((uint)px < (uint)bmpWidth && (uint)py < (uint)bmpHeight)
                             {
-                                pBuffer[py * bmpWidth + px] = pixelVal;
+                                pBuffer[py * stride + px] = pixelVal;
                             }
                         }
                     }

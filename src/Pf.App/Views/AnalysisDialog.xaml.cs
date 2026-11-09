@@ -115,17 +115,35 @@ public sealed partial class AnalysisDialog : Window, IDisposable
         var cancellation = _cancellation.Token;
         try
         {
-            if (YPicker.SelectedItem is not ColumnBase y || OperationPicker.SelectedItem is not OperationChoice choice)
-                throw new InvalidOperationException("Select a numeric Y column.");
-            if (!double.TryParse(ParameterBox.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out double parameter))
-                throw new InvalidOperationException("Enter a number using a decimal point.");
-            var x = XPicker.Visibility == Visibility.Visible ? XPicker.SelectedItem as ColumnBase : null;
             var entry = recalculate ? _applied ?? throw new InvalidOperationException("Select a saved result.") : null;
             var recipe = entry?.Snapshot;
+            var worksheet = recipe?.Worksheet ?? _worksheet;
+            ColumnBase y;
+            ColumnBase? x;
+            AnalysisOperation operation;
+            double parameter = 0;
+            if (recipe != null)
+            {
+                y = recipe.YColumn;
+                x = recipe.XColumn;
+                operation = recipe.Provenance.Operation;
+                parameter = recipe.Provenance.Parameter;
+            }
+            else
+            {
+                if (YPicker.SelectedItem is not ColumnBase selectedY || OperationPicker.SelectedItem is not OperationChoice choice)
+                    throw new InvalidOperationException("Select a numeric Y column.");
+                y = selectedY;
+                x = XPicker.Visibility == Visibility.Visible ? XPicker.SelectedItem as ColumnBase : null;
+                operation = choice.Operation;
+                if (ParameterPanel.Visibility == Visibility.Visible &&
+                    (!double.TryParse(ParameterBox.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out parameter) ||
+                     !double.IsFinite(parameter)))
+                    throw new InvalidOperationException("Enter a finite number using a decimal point.");
+            }
             SetBusy(true); StatusLabel.Text = "Calculating… You can cancel this operation.";
-            var prepared = await Task.Run(() => PlotforgeSession.PrepareAnalysis(recipe?.Worksheet ?? _worksheet,
-                recipe?.YColumn ?? y, recipe?.Provenance.Operation ?? choice.Operation, recipe?.XColumn ?? x,
-                recipe?.Provenance.Parameter ?? parameter, cancellation), cancellation).ConfigureAwait(true);
+            var prepared = await Task.Run(() => PlotforgeSession.PrepareAnalysis(worksheet, y, operation, x,
+                parameter, cancellation), cancellation).ConfigureAwait(true);
             cancellation.ThrowIfCancellationRequested();
             if (entry != null) { _session.ApplyRecalculation(entry, prepared); _applied = entry; _prepared = null; }
             else { _prepared = prepared; _applied = null; }
