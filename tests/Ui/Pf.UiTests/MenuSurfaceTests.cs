@@ -4,13 +4,17 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
+using Pf.App.Views;
 
 namespace Pf.UiTests;
 
 public sealed class MenuSurfaceTests
 {
-    [Fact]
-    public void MenuTemplates_RemoveNativeFramesAndPlaceSubmenusCorrectly()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MenuTemplates_SeparatePopupsFromTheWorkspaceInBothThemes(bool dark)
     {
         Exception? failure = null;
         var thread = new Thread(() =>
@@ -20,6 +24,7 @@ public sealed class MenuSurfaceTests
                 var menu = new Menu();
                 menu.Resources.MergedDictionaries.Add(new ResourceDictionary
                 { Source = new Uri("/Pf.App;component/Views/StudioStyles.xaml", UriKind.Relative) });
+                StudioTheme.Apply(menu.Resources, dark);
                 var file = new MenuItem { Header = "File" };
                 var group = new MenuItem { Header = "New" };
                 var leaf = new MenuItem { Header = "Project", InputGestureText = "Ctrl+N" };
@@ -32,7 +37,13 @@ public sealed class MenuSurfaceTests
                     var row = Assert.IsType<Border>(item.Template.FindName("MenuSurface", item));
                     var popup = Assert.IsType<Border>(item.Template.FindName("MenuPopupSurface", item));
                     Assert.Equal(new Thickness(0), row.BorderThickness);
-                    Assert.Equal(new Thickness(0), popup.BorderThickness);
+                    Assert.Equal(new Thickness(1), popup.BorderThickness);
+                    var edge = Assert.IsType<SolidColorBrush>(popup.BorderBrush).Color;
+                    Assert.Equal(dark ? Color.FromArgb(68, 221, 229, 237) : Color.FromArgb(51, 86, 97, 109), edge);
+                    var shadow = Assert.IsType<Border>(item.Template.FindName("MenuPopupShadow", item));
+                    Assert.False(shadow.IsHitTestVisible);
+                    Assert.True(Assert.IsType<DropShadowEffect>(shadow.Effect).BlurRadius > 0);
+                    Assert.Null(popup.Effect);
                     Assert.True(row.CornerRadius.TopLeft >= 8);
                     Assert.True(popup.CornerRadius.TopLeft >= 10);
                 }

@@ -18,10 +18,10 @@ internal static class StudioTheme
     internal static void Apply(ResourceDictionary resources, bool dark)
     {
         string[] keys = ["StudioBase", "StudioPanel", "StudioRaised", "StudioBorder", "StudioText",
-            "StudioMuted", "StudioAccent", "StudioAccentInk", "StudioSelection", "StudioFocus", "StudioThumb", "StudioAccentText"];
+            "StudioMuted", "StudioAccent", "StudioAccentInk", "StudioSelection", "StudioFocus", "StudioThumb", "StudioAccentText", "StudioMenuEdge"];
         string[] colors = dark
-            ? ["#495057", "#41484F", "#596169", "#747C84", "#F8F9FA", "#DEE2E6", "#FB8500", "#212529", "#6B543C", "#655440", "#ADB5BD", "#FFB45C"]
-            : ["#F8F9FA", "#FFFFFF", "#E9ECEF", "#CED4DA", "#212529", "#495057", "#FB8500", "#212529", "#FFE0B2", "#FFF0DB", "#868E96", "#A64B00"];
+            ? ["#495057", "#41484F", "#596169", "#747C84", "#F8F9FA", "#DEE2E6", "#FB8500", "#212529", "#6B543C", "#655440", "#ADB5BD", "#FFB45C", "#44DDE5ED"]
+            : ["#F8F9FA", "#FFFFFF", "#E9ECEF", "#CED4DA", "#212529", "#495057", "#FB8500", "#212529", "#FFE0B2", "#FFF0DB", "#868E96", "#A64B00", "#3356616D"];
         for (int i = 0; i < keys.Length; i++)
         {
             var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(colors[i]));

@@ -6,6 +6,7 @@
     <SolidColorBrush x:Key="StudioPanel" Color="#41484F" />
     <SolidColorBrush x:Key="StudioRaised" Color="#596169" />
     <SolidColorBrush x:Key="StudioBorder" Color="#747C84" />
+    <SolidColorBrush x:Key="StudioMenuEdge" Color="#44DDE5ED" />
     <SolidColorBrush x:Key="StudioText" Color="#F8F9FA" />
     <SolidColorBrush x:Key="StudioMuted" Color="#DEE2E6" />
     <SolidColorBrush x:Key="StudioAccent" Color="#FB8500" />
@@ -52,12 +53,21 @@
                         <TextBlock x:Name="SubmenuArrow" Grid.Column="3" Text="›" FontSize="16" Visibility="Collapsed" HorizontalAlignment="Right" VerticalAlignment="Center" />
                     </Grid>
                 </Border>
-                <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="4" IsOpen="{TemplateBinding IsSubmenuOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
-                    <Border x:Name="MenuPopupSurface" Background="{DynamicResource StudioPanel}" CornerRadius="14" Padding="6" MinWidth="260">
-                        <ScrollViewer x:Name="MenuScrollViewer" MaxHeight="640" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="True">
-                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle" />
-                        </ScrollViewer>
-                    </Border>
+                <Popup x:Name="PART_Popup" Placement="Right" HorizontalOffset="-10" VerticalOffset="-12"
+                       IsOpen="{TemplateBinding IsSubmenuOpen}" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+                    <Grid Margin="12">
+                        <Border x:Name="MenuPopupShadow" Background="{DynamicResource StudioPanel}" CornerRadius="14" IsHitTestVisible="False">
+                            <Border.Effect>
+                                <DropShadowEffect Color="Black" BlurRadius="11" ShadowDepth="1" Opacity="0.28" RenderingBias="Quality" />
+                            </Border.Effect>
+                        </Border>
+                        <Border x:Name="MenuPopupSurface" Background="{DynamicResource StudioPanel}" BorderBrush="{DynamicResource StudioMenuEdge}"
+                                BorderThickness="1" CornerRadius="14" Padding="6" MinWidth="260">
+                            <ScrollViewer x:Name="MenuScrollViewer" MaxHeight="640" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="True">
+                                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle" />
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
                 </Popup>
             </Grid>
             <ControlTemplate.Triggers>
@@ -71,7 +81,8 @@
                     <Setter TargetName="Gesture" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="SubmenuArrow" Property="Visibility" Value="Collapsed" />
                     <Setter TargetName="PART_Popup" Property="Placement" Value="Bottom" />
-                    <Setter TargetName="PART_Popup" Property="HorizontalOffset" Value="0" />
+                    <Setter TargetName="PART_Popup" Property="HorizontalOffset" Value="-12" />
+                    <Setter TargetName="PART_Popup" Property="VerticalOffset" Value="-10" />
                 </Trigger>
                 <Trigger Property="Role" Value="TopLevelItem"><Setter TargetName="IconColumn" Property="Width" Value="0" /><Setter TargetName="Gesture" Property="Visibility" Value="Collapsed" /></Trigger>
             </ControlTemplate.Triggers>
