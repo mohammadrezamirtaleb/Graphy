@@ -19,6 +19,8 @@ public static class CsvImporter
 
         string sheetName = Path.GetFileNameWithoutExtension(filePath);
         using var stream = File.OpenRead(filePath);
+        if (TabularFileImporter.DetectContainer(stream) != TabularFileImporter.FileContainer.Text)
+            throw new InvalidDataException("This file is a workbook or archive. Use Import Data to open an Excel workbook.");
         return ImportFromStream(stream, sheetName, profile);
     }
 

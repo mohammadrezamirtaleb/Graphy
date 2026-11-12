@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
 
 ### Fixed
+- Detect Excel workbooks in Import Data and preserve numeric, missing and text cells in imported worksheets.
 - Fit the initial window inside the desktop work area so its title and status bars remain visible on scaled displays.
 - Removed window size limits that left black strips on the right and bottom edges when maximized.
 - Route supported Plot menu and gallery entries to the correct series through undoable API commands.

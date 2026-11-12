@@ -24,7 +24,7 @@
         <KeyBinding Key="K" Modifiers="Ctrl" Command="{Binding OpenPaletteCommand}" />
         <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewProjectCommand}" />
         <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding OpenProjectCommand}" />
-        <KeyBinding Key="I" Modifiers="Ctrl" Command="{Binding ImportCsvCommand}" />
+        <KeyBinding Key="I" Modifiers="Ctrl" Command="{Binding ImportDataCommand}" />
         <KeyBinding Key="S" Modifiers="Ctrl" Command="{Binding SaveProjectCommand}" />
         <KeyBinding Key="S" Modifiers="Ctrl+Shift" Command="{Binding SaveProjectAsCommand}" />
         <KeyBinding Key="W" Modifiers="Ctrl" Command="ApplicationCommands.Close" />
@@ -74,7 +74,7 @@
                     <MenuItem Header="_Project" Command="{Binding NewProjectCommand}" InputGestureText="Ctrl+N" />
                     <MenuItem Header="_Graph from Data…" Command="{Binding OpenPlotSetupCommand}" />
                     <Separator />
-                    <MenuItem Header="Workbook from _CSV/TXT…" Command="{Binding ImportCsvCommand}" InputGestureText="Ctrl+I" />
+                    <MenuItem Header="Workbook from _CSV/TXT…" Command="{Binding ImportCsvCommand}" />
                     <MenuItem Header="Workbook from _Excel…" Command="{Binding ImportExcelCommand}" />
                 </MenuItem>
                 <MenuItem Header="Sample Projects…">
@@ -178,7 +178,7 @@
                 <MenuItem Header="Import All Connected Data" IsEnabled="False" ToolTip="No desktop-managed data connections are available to refresh." />
                 <Separator />
                 <MenuItem Header="Import From File">
-                    <MenuItem Header="Text/CSV…" Command="{Binding ImportCsvCommand}" InputGestureText="Ctrl+I" ToolTip="Import CSV, TXT, TSV or DAT files. Multiple selection is supported." />
+                    <MenuItem Header="Text/CSV…" Command="{Binding ImportCsvCommand}" ToolTip="Import CSV, TXT, TSV or DAT files. Multiple selection is supported." />
                     <MenuItem Header="Excel Workbook…" Command="{Binding ImportExcelCommand}" ToolTip="Import worksheets from an XLSX workbook." />
                 </MenuItem>
                 <Separator />
@@ -393,7 +393,7 @@
                     <Button Command="{Binding OpenProjectCommand}" Content="Open" Style="{StaticResource QuietAction}" ToolTip="Open project (Ctrl+O)" />
                     <Button Command="{Binding OpenAnalysisCommand}" Content="Analyze" ToolTip="Analysis studio (Ctrl+Shift+A)" />
                     <Button Command="{Binding SaveProjectCommand}" Content="Save" ToolTip="Save project (Ctrl+S)" />
-                    <Button Command="{Binding ImportCsvCommand}" AutomationProperties.Name="Import text data" Style="{StaticResource PrimaryAction}" ToolTip="Import CSV, TXT, or TSV (Ctrl+I)">
+                    <Button Command="{Binding ImportDataCommand}" AutomationProperties.Name="Import data" Style="{StaticResource PrimaryAction}" ToolTip="Import Excel, CSV, TXT or TSV (Ctrl+I)">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="M12,3 V14 M8,10 L12,14 16,10 M4,15 V20 H20 V15" Width="15" Height="15" Stretch="Uniform"
                                   Stroke="{DynamicResource StudioAccentInk}" StrokeThickness="1.5" VerticalAlignment="Center" />

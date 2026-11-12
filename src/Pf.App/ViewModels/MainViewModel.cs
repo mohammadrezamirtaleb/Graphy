@@ -241,6 +241,8 @@ public class MainViewModel : INotifyPropertyChanged
     /// <summary>Shows the current project's editable properties in the Inspector.</summary>
     public WpfCommand ShowProjectPropertiesCommand { get; }
     public WpfCommand ImportCsvCommand { get; }
+    /// <summary>Opens a picker for both Excel workbooks and text data.</summary>
+    public WpfCommand ImportDataCommand { get; }
     public WpfCommand ImportExcelCommand { get; }
     public WpfCommand SaveProjectCommand { get; }
     public WpfCommand SaveProjectAsCommand { get; }
@@ -366,6 +368,7 @@ public class MainViewModel : INotifyPropertyChanged
             path => path is string file && (File.Exists(file) || Directory.Exists(file)));
         ShowProjectPropertiesCommand = new RelayCommand(() => Properties.InspectObject(CurrentProject));
         ImportCsvCommand = new RelayCommand(ImportCsv);
+        ImportDataCommand = new RelayCommand(ImportData);
         ImportExcelCommand = new RelayCommand(ImportExcel);
         SaveProjectCommand = new RelayCommand(SaveProject);
         SaveProjectAsCommand = new RelayCommand(SaveProjectAs);
@@ -552,84 +555,47 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Top-level error containment in GUI.")]
-    public void ImportCsv()
+    /// <summary>Opens the combined data file picker.</summary>
+    public void ImportData() => PickDataFiles(
+        "Supported data files|*.xlsx;*.csv;*.txt;*.tsv;*.dat|Excel workbooks|*.xlsx|Text data|*.csv;*.txt;*.tsv;*.dat|All files|*.*");
+
+    public void ImportCsv() => PickDataFiles("Text data files|*.csv;*.txt;*.tsv;*.dat|All files|*.*");
+
+    public void ImportExcel() => PickDataFiles("Excel workbooks|*.xlsx|All files|*.*");
+
+    private void PickDataFiles(string filter)
     {
-        var dlg = new Microsoft.Win32.OpenFileDialog
-        {
-            Filter = "Data Files (*.csv;*.txt;*.tsv;*.dat)|*.csv;*.txt;*.tsv;*.dat|All Files (*.*)|*.*",
-            Title = "Import Data File(s)",
-            Multiselect = true
-        };
-
-        if (dlg.ShowDialog() == true)
-        {
-            try
-            {
-                var folder = CurrentProject.RootFolder.Subfolders.Count > 0
-                    ? CurrentProject.RootFolder.Subfolders[0]
-                    : CurrentProject.RootFolder;
-
-                var targetWb = folder.Items.OfType<Workbook>().FirstOrDefault();
-                if (targetWb == null)
-                {
-                    targetWb = new Workbook("ImportedData");
-                    folder.AddItem(targetWb);
-                }
-
-                foreach (var file in dlg.FileNames)
-                {
-                    var sheet = CsvImporter.Import(file);
-                    targetWb.AddSheet(sheet);
-                    OpenDocument(sheet);
-                    Log.AddInfo($"Imported '{Path.GetFileName(file)}' ({sheet.ColumnCount} columns, {sheet.RowCount} rows).");
-                    Audit.Append(Environment.UserName, "ImportCsv", $"Imported '{file}'", StateHasher.ComputeWorksheetHash(sheet));
-                }
-
-                Explorer.LoadProject(CurrentProject);
-                StatusText = $"Imported {dlg.FileNames.Length} data file(s).";
-            }
-            catch (Exception ex)
-            {
-                Log.AddError($"Failed to import CSV: {ex.Message}");
-            }
-        }
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = filter, Title = "Import data", Multiselect = true };
+        if (dialog.ShowDialog() == true) ImportDataFiles(dialog.FileNames);
     }
 
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Top-level error containment in GUI.")]
-    public void ImportExcel()
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "One failed file must not prevent importing the other selected files.")]
+    internal void ImportDataFiles(IReadOnlyList<string> fileNames)
     {
-        var dlg = new Microsoft.Win32.OpenFileDialog
-        {
-            Filter = "Excel Workbooks (*.xlsx)|*.xlsx|All Files (*.*)|*.*",
-            Title = "Import Excel Workbook"
-        };
-
-        if (dlg.ShowDialog() == true)
+        var root = CurrentProject.RootFolder;
+        var folder = root.Subfolders.Count > 0 ? root.Subfolders[0] : root;
+        int imported = 0;
+        string? lastError = null;
+        foreach (string file in fileNames)
         {
             try
             {
-                var wb = ExcelImporter.ImportWorkbook(dlg.FileName);
-                var folder = CurrentProject.RootFolder.Subfolders.Count > 0
-                    ? CurrentProject.RootFolder.Subfolders[0]
-                    : CurrentProject.RootFolder;
-
-                folder.AddItem(wb);
-                if (wb.Sheets.Count > 0)
-                {
-                    OpenDocument(wb.Sheets[0]);
-                }
-
-                Explorer.LoadProject(CurrentProject);
-                StatusText = $"Imported Excel workbook '{Path.GetFileName(dlg.FileName)}' ({wb.Sheets.Count} sheet(s)).";
-                Log.AddInfo($"Imported Excel workbook '{dlg.FileName}' with {wb.Sheets.Count} sheet(s).");
-                Audit.Append(Environment.UserName, "ImportExcel", $"Imported '{dlg.FileName}'", "");
+                var workbook = AnalysisSession.ImportDataFile(file, folder);
+                var sheet = workbook.Sheets.FirstOrDefault(item => item.RowCount > 0) ?? workbook.Sheets[0];
+                OpenDocument(sheet);
+                imported++;
+                Log.AddInfo($"Imported '{Path.GetFileName(file)}' with {workbook.Sheets.Count} worksheet(s).");
             }
-            catch (Exception ex)
+            catch (Exception error)
             {
-                Log.AddError($"Failed to import Excel file: {ex.Message}");
+                lastError = error.Message;
+                Log.AddError($"Could not import '{Path.GetFileName(file)}': {lastError}");
             }
         }
+
+        if (imported > 0) Explorer.LoadProject(CurrentProject);
+        StatusText = lastError == null ? $"Imported {imported} data file(s)." :
+            imported == 0 ? $"Import failed: {lastError}" : $"Imported {imported} of {fileNames.Count} files. See Activity for errors.";
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Top-level error containment in GUI.")]
@@ -684,6 +650,8 @@ public class MainViewModel : INotifyPropertyChanged
         {
             Commands.Undo();
             if (ActiveGraph is { Parent: null }) ActiveGraph = null;
+            if (ActiveWorksheet?.Parent is Workbook { Parent: null })
+                ActiveWorksheet = FindFirstWorksheet(CurrentProject.RootFolder);
             Explorer.LoadProject(CurrentProject);
             Properties.InspectObject(Properties.CurrentTarget);
             StatusText = "Undo performed.";
@@ -851,7 +819,7 @@ public class MainViewModel : INotifyPropertyChanged
     {
         Registry.Register(new PaletteAction("file.new", "New Project", "File", NewProject, "Ctrl+N", ["create", "empty"]));
         Registry.Register(new PaletteAction("file.open", "Open Project...", "File", OpenProject, "Ctrl+O", ["load", "pfp"]));
-        Registry.Register(new PaletteAction("file.import_csv", "Import CSV / TXT / TSV Data...", "File", ImportCsv, "Ctrl+I", ["csv", "txt", "tsv", "import", "data"]));
+        Registry.Register(new PaletteAction("file.import_csv", "Import Excel or text data", "File", ImportData, "Ctrl+I", ["excel", "xlsx", "csv", "txt", "tsv", "import", "data"]));
         Registry.Register(new PaletteAction("file.import_excel", "Import Excel Workbook (.xlsx)...", "File", ImportExcel, "", ["excel", "xlsx", "sheet", "workbook"]));
         Registry.Register(new PaletteAction("file.save", "Save Project", "File", SaveProject, "Ctrl+S", ["write"]));
         Registry.Register(new PaletteAction("file.saveas", "Save Project As...", "File", SaveProjectAs, "", ["export", "copy"]));

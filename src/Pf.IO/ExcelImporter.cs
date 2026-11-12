@@ -102,18 +102,23 @@ public static partial class ExcelImporter
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         using var stream = File.OpenRead(filePath);
-        var sheetNames = GetSheetNames(stream);
+        return ImportWorkbook(stream, Path.GetFileNameWithoutExtension(filePath));
+    }
 
-        var wb = new Workbook(Path.GetFileNameWithoutExtension(filePath));
+    internal static Workbook ImportWorkbook(Stream stream, string name)
+    {
+        var sheetNames = GetSheetNames(stream);
+        if (sheetNames.Count == 0) throw new InvalidDataException("No worksheets were found in the Excel workbook.");
+        var wb = new Workbook(name);
         if (wb.Sheets.Count > 0)
         {
             wb.RemoveSheet(wb.Sheets[0]);
         }
 
-        foreach (var name in sheetNames)
+        foreach (var sheetName in sheetNames)
         {
             stream.Position = 0;
-            var sheet = ImportSheet(stream, name);
+            var sheet = ImportSheet(stream, sheetName);
             wb.AddSheet(sheet);
         }
 
@@ -212,7 +217,9 @@ public static partial class ExcelImporter
                 string? formula = cElem.Element(NsMain + "f")?.Value;
                 string? rawVal = cElem.Element(NsMain + "v")?.Value;
 
-                string? val = rawVal;
+                string? val = t == "inlineStr"
+                    ? string.Concat(cElem.Element(NsMain + "is")?.Descendants(NsMain + "t").Select(text => text.Value) ?? [])
+                    : rawVal;
                 if (t == "s" && int.TryParse(rawVal, NumberStyles.Integer, CultureInfo.InvariantCulture, out int sIdx))
                 {
                     if (sIdx >= 0 && sIdx < sharedStrings.Count)
@@ -292,19 +299,42 @@ public static partial class ExcelImporter
         }
 
         var sortedColKeys = colMap.Keys.OrderBy(k => k).ToList();
-        int totalRows = Math.Max(0, maxRow); // row 0 is header, rows 1..maxRow are data
+        var firstRow = cells.Where(cell => ParseCellReference(cell.CellRef).Row == 0 && !string.IsNullOrWhiteSpace(cell.Value)).ToArray();
+        bool hasHeader = firstRow.Length > 0 && firstRow.All(IsTextCell);
+        int dataStart = hasHeader ? 1 : 0;
+        int totalRows = Math.Max(0, maxRow + 1 - dataStart);
+        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        bool hasNumericX = false;
 
         foreach (int colIdx in sortedColKeys)
         {
             var cellList = colMap[colIdx];
             var headerCell = cellList.FirstOrDefault(x => x.Row == 0).Cell;
-            string rawHeader = headerCell.Value ?? $"Col_{colIdx + 1}";
+            string fallbackName = "Col_" + (colIdx + 1).ToString(CultureInfo.InvariantCulture);
+            string rawHeader = hasHeader ? headerCell.Value ?? fallbackName : fallbackName;
 
             var header = CsvDetector.ParseHeaderWithUnits(rawHeader);
-            string colName = string.IsNullOrWhiteSpace(header.Name) ? $"Col_{colIdx + 1}" : header.Name;
+            string baseName = string.IsNullOrWhiteSpace(header.Name) ? fallbackName :
+                string.Concat(header.Name.Select(character => "\\/:*?\"<>|".Contains(character, StringComparison.Ordinal) ? '_' : character));
+            string colName = baseName;
+            for (int suffix = 2; !names.Add(colName); suffix++)
+                colName = baseName + "_" + suffix.ToString(CultureInfo.InvariantCulture);
+
+            if (cellList.Any(cell => cell.Row >= dataStart && IsTextCell(cell.Cell)))
+            {
+                var values = new string[totalRows];
+                Array.Fill(values, string.Empty);
+                foreach (var (row, cell) in cellList)
+                    if (row >= dataStart) values[row - dataStart] = cell.Value ?? string.Empty;
+                worksheet.AddColumn(new TextColumn(colName, values) { Units = header.Units });
+                continue;
+            }
+
+            var designation = hasNumericX ? ColumnDesignation.Y : ColumnDesignation.X;
+            hasNumericX = true;
 
             // Check if column is driven by formula
-            var formulaCells = cellList.Where(x => x.Row > 0 && !string.IsNullOrEmpty(x.Cell.Formula)).ToList();
+            var formulaCells = cellList.Where(x => x.Row >= dataStart && !string.IsNullOrEmpty(x.Cell.Formula)).ToList();
             bool isUniformFormula = formulaCells.Count > 0 && formulaCells.Count >= (totalRows * 0.8);
 
             if (isUniformFormula)
@@ -313,16 +343,18 @@ public static partial class ExcelImporter
                 string transFormula = TranslateExcelFormula(sampleFormula);
                 var fCol = new FormulaColumn<double>(colName, transFormula, totalRows)
                 {
-                    Units = header.Units
+                    Units = header.Units,
+                    Designation = designation
                 };
 
                 // Populate evaluated values
                 var fBuffer = new double[totalRows];
+                Array.Fill(fBuffer, double.NaN);
                 foreach (var (r, c) in cellList)
                 {
-                    if (r > 0 && r - 1 < fBuffer.Length && double.TryParse(c.Value, NumberStyles.Any, CultureInfo.InvariantCulture, out double val))
+                    if (r >= dataStart && r - dataStart < fBuffer.Length && double.TryParse(c.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double val))
                     {
-                        fBuffer[r - 1] = val;
+                        fBuffer[r - dataStart] = val;
                     }
                 }
                 fCol.SetEvaluatedData(fBuffer);
@@ -331,13 +363,14 @@ public static partial class ExcelImporter
             else
             {
                 var buffer = new double[totalRows];
+                Array.Fill(buffer, double.NaN);
                 foreach (var (r, c) in cellList)
                 {
-                    if (r > 0 && r - 1 < buffer.Length)
+                    if (r >= dataStart && r - dataStart < buffer.Length)
                     {
-                        if (double.TryParse(c.Value, NumberStyles.Any, CultureInfo.InvariantCulture, out double val))
+                        if (double.TryParse(c.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double val))
                         {
-                            buffer[r - 1] = val;
+                            buffer[r - dataStart] = val;
                         }
                     }
                 }
@@ -345,7 +378,7 @@ public static partial class ExcelImporter
                 var nCol = new NativeColumn<double>(colName, buffer)
                 {
                     Units = header.Units,
-                    Designation = worksheet.ColumnCount == 0 ? ColumnDesignation.X : ColumnDesignation.Y
+                    Designation = designation
                 };
                 worksheet.AddColumn(nCol);
             }
@@ -353,6 +386,9 @@ public static partial class ExcelImporter
 
         return worksheet;
     }
+
+    private static bool IsTextCell(ExcelCell cell) => cell.Type != "e" && !string.IsNullOrWhiteSpace(cell.Value) &&
+        !double.TryParse(cell.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
 
     public static string TranslateExcelFormula(string excelFormula)
     {

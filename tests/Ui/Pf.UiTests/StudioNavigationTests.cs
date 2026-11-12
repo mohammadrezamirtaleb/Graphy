@@ -109,6 +109,19 @@ public sealed class StudioNavigationTests
     }
 
     [Fact]
+    public void ImportDataToolbarAndShortcut_UseTheCombinedFilePicker()
+    {
+        var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));
+        XNamespace automation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        var button = Assert.Single(shell.Descendants(automation + "Button"),
+            item => (string?)item.Attribute("AutomationProperties.Name") == "Import data");
+        var shortcut = Assert.Single(shell.Descendants(automation + "KeyBinding"),
+            item => (string?)item.Attribute("Key") == "I" && (string?)item.Attribute("Modifiers") == "Ctrl");
+        Assert.Equal("{Binding ImportDataCommand}", (string?)button.Attribute("Command"));
+        Assert.Equal((string?)button.Attribute("Command"), (string?)shortcut.Attribute("Command"));
+    }
+
+    [Fact]
     public void DataMenu_MatchesReferenceAndDistinguishesImportsFromConnections()
     {
         var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));

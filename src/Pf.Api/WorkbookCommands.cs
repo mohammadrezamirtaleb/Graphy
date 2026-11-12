@@ -5,12 +5,12 @@ namespace Pf.Api;
 
 public sealed partial class PlotforgeSession
 {
-    private sealed class AttachWorkbookCommand(Folder folder, Workbook workbook) : ICommand
+    private sealed class AttachWorkbookCommand(Folder folder, Workbook workbook, string description = "Add result workbook", string script = "PublishAnalysisData()") : ICommand
     {
-        public string Description => "Add result workbook";
+        public string Description => description;
         public void Do() => folder.AddItem(workbook);
         public void Undo() => folder.RemoveItem(workbook);
         public bool TryMerge(ICommand nextCommand) => false;
-        public string ToScript() => "PublishAnalysisData()";
+        public string ToScript() => script;
     }
 }

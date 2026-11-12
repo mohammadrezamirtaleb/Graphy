@@ -206,6 +206,71 @@ public sealed class ExcelImportTests
         Assert.Equal(10.0, ((NativeColumn<double>)sheet.Columns[1])[0]);
     }
 
+    [Theory]
+    [InlineData(".xlsx")]
+    [InlineData(".dat")]
+    public void ImportDataFile_RecognizesExcelContentAndSupportsUndo(string extension)
+    {
+        string path = Path.Combine(Path.GetTempPath(), "graphy-excel-" + Guid.NewGuid().ToString("N") + extension);
+        try
+        {
+            File.WriteAllBytes(path, CreateSampleExcelArchive("Measurements"));
+            var session = PlotforgeSession.Create();
+            var workbook = session.ImportDataFile(path);
+            var sheet = Assert.Single(workbook.Sheets);
+            Assert.Equal("Measurements", sheet.Name);
+            Assert.Equal(30, Assert.IsType<NativeColumn<double>>(sheet.Columns[1])[2]);
+            Assert.Throws<InvalidDataException>(() => CsvImporter.Import(path));
+            session.Commands.Undo();
+            Assert.DoesNotContain(workbook, session.Project.RootFolder.Items);
+            session.Commands.Redo();
+            Assert.Contains(workbook, session.Project.RootFolder.Items);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void ImportDataFile_InvalidExcelLeavesProjectUnchanged()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"graphy-invalid-{Guid.NewGuid():N}.xlsx");
+        try
+        {
+            File.WriteAllText(path, "not a workbook");
+            var session = PlotforgeSession.Create();
+            int before = session.Project.RootFolder.Items.Count;
+            Assert.Throws<InvalidDataException>(() => session.ImportDataFile(path));
+            Assert.Equal(before, session.Project.RootFolder.Items.Count);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void ImportSheet_PreservesNumericFirstRowAndInlineText()
+    {
+        using var stream = new MemoryStream();
+        stream.Write(CreateSampleExcelArchive());
+        stream.Position = 0;
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, leaveOpen: true))
+        {
+            archive.GetEntry("xl/worksheets/sheet1.xml")!.Delete();
+            using var writer = new StreamWriter(archive.CreateEntry("xl/worksheets/sheet1.xml").Open());
+            writer.Write("""
+                <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                    <sheetData>
+                        <row r="1"><c r="A1"><v>12.5</v></c><c r="B1" t="inlineStr"><is><t>Sample A</t></is></c></row>
+                        <row r="2"><c r="B2" t="inlineStr"><is><t>Sample B</t></is></c></row>
+                    </sheetData>
+                </worksheet>
+                """);
+        }
+        stream.Position = 0;
+        var sheet = ExcelImporter.ImportSheet(stream);
+        var values = Assert.IsType<NativeColumn<double>>(sheet.Columns[0]);
+        Assert.Equal(12.5, values[0]);
+        Assert.True(double.IsNaN(values[1]));
+        Assert.Equal("Sample A", Assert.IsType<TextColumn>(sheet.Columns[1])[0]);
+    }
+
     [Fact]
     public void PlotforgeSession_ApiExcelImportParity_WorksCorrectly()
     {

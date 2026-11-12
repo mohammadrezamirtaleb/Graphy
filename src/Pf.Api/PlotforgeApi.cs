@@ -234,6 +234,23 @@ public sealed partial class PlotforgeSession
         return WorksheetStatistics.ComputeStats(sheet, sheet.Selection);
     }
 
+    /// <summary>Imports a text file or Excel workbook as one undoable workbook addition.</summary>
+    public Workbook ImportDataFile(string filePath, Folder? destination = null)
+    {
+        destination ??= Project.RootFolder;
+        if (!OwnsObject(destination)) throw new ArgumentException("Select a folder in this project.", nameof(destination));
+
+        var workbook = TabularFileImporter.Import(filePath);
+        string baseName = workbook.Name;
+        for (int suffix = 2; destination.Items.Any(item => string.Equals(item.Name, workbook.Name, StringComparison.OrdinalIgnoreCase)); suffix++)
+            workbook.Name = baseName + " (" + suffix.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
+
+        string script = "ImportDataFile(" + System.Text.Json.JsonSerializer.Serialize(filePath) + ")";
+        Commands.Execute(new AttachWorkbookCommand(destination, workbook, "Import " + workbook.Name, script));
+        Audit.Append(Environment.UserName, "ImportDataFile", script, workbook.Id.ToString("N"));
+        return workbook;
+    }
+
     public Worksheet ImportCsv(string filePath, ImportProfile? profile = null, Workbook? targetWorkbook = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
