@@ -20,6 +20,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        FitStartupBounds(SystemParameters.WorkArea);
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Close, OnCloseWorkspace, CanCloseWorkspace));
 
         var vm = new MainViewModel();
@@ -74,6 +75,16 @@ public partial class MainWindow : Window
 
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
+    }
+
+    internal void FitStartupBounds(Rect workArea)
+    {
+        MinWidth = Math.Min(MinWidth, workArea.Width);
+        MinHeight = Math.Min(MinHeight, workArea.Height);
+        Width = Math.Min(Width, workArea.Width);
+        Height = Math.Min(Height, workArea.Height);
+        Left = workArea.Left + (workArea.Width - Width) / 2;
+        Top = workArea.Top + (workArea.Height - Height) / 2;
     }
 
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Layout restore is non-fatal.")]

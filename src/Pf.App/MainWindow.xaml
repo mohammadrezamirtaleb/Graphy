@@ -16,7 +16,7 @@
         Height="900" Width="1440" MinHeight="600" MinWidth="960"
         FontFamily="Segoe UI" FontSize="13"
         UseLayoutRounding="True" SnapsToDevicePixels="True"
-        WindowStartupLocation="CenterScreen"
+        WindowStartupLocation="Manual"
         Background="{DynamicResource StudioBase}" Foreground="{DynamicResource StudioText}">
 
     <Window.InputBindings>

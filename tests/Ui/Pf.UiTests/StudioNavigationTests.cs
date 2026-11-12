@@ -20,6 +20,29 @@ namespace Pf.UiTests;
 public sealed class StudioNavigationTests
 {
     [Fact]
+    public void Shell_OpensEntirelyInsideTheWorkAreaOnAScaledDisplay()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var window = new MainWindow();
+                var workArea = new Rect(48, 24, 1250, 780);
+                window.FitStartupBounds(workArea);
+                Assert.True(workArea.Contains(new Rect(window.Left, window.Top, window.Width, window.Height)));
+                Assert.True(double.IsPositiveInfinity(window.MaxWidth));
+                Assert.True(double.IsPositiveInfinity(window.MaxHeight));
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { failure = error; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(20)));
+        if (failure != null) throw new AggregateException(failure);
+    }
+
+    [Fact]
     public void Shell_LeavesMaximizedBoundsToWindows()
     {
         var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));
