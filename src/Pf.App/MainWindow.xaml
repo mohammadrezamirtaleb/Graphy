@@ -165,8 +165,8 @@
                 </MenuItem>
                 <MenuItem Header="Connect to Cloud…" IsEnabled="False" ToolTip="Cloud data connections are not available yet." />
                 <MenuItem Header="Connect to Web…" IsEnabled="False" ToolTip="Web data connections are not available yet." />
-                <MenuItem Header="Connect to Database" IsEnabled="False" ToolTip="Database connection management is not available yet.">
-                    <MenuItem Header="Database Connection…" IsEnabled="False" />
+                <MenuItem Header="Connect to Database" ToolTip="Import a table snapshot from a Windows ODBC data source">
+                    <MenuItem Header="Import ODBC table" Command="{Binding ImportDatabaseCommand}" />
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="Connect Multiple Files…" IsEnabled="False" ToolTip="Multi-file live connections are not available yet. Text/CSV import supports selecting multiple files.">

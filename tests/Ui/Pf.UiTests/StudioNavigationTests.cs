@@ -133,6 +133,9 @@ public sealed class StudioNavigationTests
         Assert.Equal(expected, entries.Select(entry => (string?)entry.Attribute("Header")));
         foreach (var entry in entries.Where(entry => (string?)entry.Attribute("IsEnabled") == "False"))
             Assert.False(string.IsNullOrWhiteSpace((string?)entry.Attribute("ToolTip")));
+        var database = Assert.Single(entries, entry => (string?)entry.Attribute("Header") == "Connect to Database");
+        Assert.Null(database.Attribute("IsEnabled"));
+        Assert.Equal("{Binding ImportDatabaseCommand}", (string?)Assert.Single(database.Elements()).Attribute("Command"));
         var imports = Assert.Single(entries, entry => (string?)entry.Attribute("Header") == "Import From File");
         string[] importCommands = ["{Binding ImportCsvCommand}", "{Binding ImportExcelCommand}"];
         Assert.Equal(importCommands, imports.Elements().Select(entry => (string?)entry.Attribute("Command")));

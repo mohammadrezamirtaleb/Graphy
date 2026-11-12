@@ -1,0 +1,44 @@
+<Window x:Class="Pf.App.Views.DatabaseImportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Import database table" Width="520" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource StudioBase}" Foreground="{DynamicResource StudioText}">
+    <Window.Resources>
+        <ResourceDictionary Source="StudioStyles.xaml" />
+    </Window.Resources>
+    <StackPanel Margin="22">
+        <TextBlock Text="Import database table" FontSize="22" FontWeight="SemiBold" />
+        <TextBlock Text="Choose a Windows ODBC data source and import up to 100,000 rows from a table or view"
+                   Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" Margin="0,6,0,14" />
+        <StackPanel x:Name="SourceInputs">
+            <TextBlock Text="ODBC data source or database file" Margin="0,0,0,4" />
+            <DockPanel LastChildFill="True">
+                <Button DockPanel.Dock="Right" Content="Browse" Click="OnBrowseSource" Margin="8,0,0,0" />
+                <TextBox x:Name="DsnBox" AutomationProperties.Name="ODBC data source or database file" />
+            </DockPanel>
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="12" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Username if required" Margin="0,0,0,4" />
+                    <TextBox x:Name="UserBox" AutomationProperties.Name="Database username" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="Password if required" Margin="0,0,0,4" />
+                    <PasswordBox x:Name="PasswordInput" AutomationProperties.Name="Database password"
+                                 Padding="8" Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" BorderThickness="0" />
+                </StackPanel>
+            </Grid>
+            <Button Content="List tables" Click="OnListTables" HorizontalAlignment="Left" Margin="0,10,0,12" />
+        </StackPanel>
+        <TextBlock Text="Table or view" Margin="0,0,0,4" />
+        <ComboBox x:Name="TablePicker" AutomationProperties.Name="Table or view" DisplayMemberPath="DisplayName"
+                  IsEnabled="False" SelectionChanged="OnTableSelected" />
+        <TextBlock x:Name="StatusLabel" Text="Enter a Windows DSN or browse for a DSN or Access file"
+                   Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" Margin="0,12,0,8" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel" IsCancel="True" />
+            <Button x:Name="ImportButton" Content="Import table" Click="OnImportTable" IsEnabled="False"
+                    Style="{StaticResource PrimaryAction}" />
+        </StackPanel>
+    </StackPanel>
+</Window>

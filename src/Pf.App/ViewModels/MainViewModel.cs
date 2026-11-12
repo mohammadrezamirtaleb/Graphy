@@ -243,6 +243,8 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand ImportCsvCommand { get; }
     /// <summary>Opens a picker for both Excel workbooks and text data.</summary>
     public WpfCommand ImportDataCommand { get; }
+    /// <summary>Opens the ODBC table import dialog.</summary>
+    public WpfCommand ImportDatabaseCommand { get; }
     public WpfCommand ImportExcelCommand { get; }
     public WpfCommand SaveProjectCommand { get; }
     public WpfCommand SaveProjectAsCommand { get; }
@@ -369,6 +371,7 @@ public class MainViewModel : INotifyPropertyChanged
         ShowProjectPropertiesCommand = new RelayCommand(() => Properties.InspectObject(CurrentProject));
         ImportCsvCommand = new RelayCommand(ImportCsv);
         ImportDataCommand = new RelayCommand(ImportData);
+        ImportDatabaseCommand = new RelayCommand(ImportDatabase);
         ImportExcelCommand = new RelayCommand(ImportExcel);
         SaveProjectCommand = new RelayCommand(SaveProject);
         SaveProjectAsCommand = new RelayCommand(SaveProjectAs);
@@ -562,6 +565,19 @@ public class MainViewModel : INotifyPropertyChanged
     public void ImportCsv() => PickDataFiles("Text data files|*.csv;*.txt;*.tsv;*.dat|All files|*.*");
 
     public void ImportExcel() => PickDataFiles("Excel workbooks|*.xlsx|All files|*.*");
+
+    private void ImportDatabase()
+    {
+        var dialog = new Views.DatabaseImportDialog { Owner = Application.Current?.MainWindow };
+        Views.StudioTheme.Apply(dialog.Resources, IsDarkTheme);
+        if (dialog.ShowDialog() != true || dialog.Snapshot is not { } snapshot) return;
+        var sheet = AnalysisSession.AddDatabaseSnapshot(snapshot);
+        Explorer.LoadProject(CurrentProject);
+        OpenDocument(sheet);
+        StatusText = snapshot.IsTruncated
+            ? $"Imported the first {sheet.RowCount:N0} rows from {sheet.Name}"
+            : $"Imported {sheet.RowCount:N0} rows from {sheet.Name}";
+    }
 
     private void PickDataFiles(string filter)
     {
