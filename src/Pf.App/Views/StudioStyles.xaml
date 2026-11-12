@@ -130,6 +130,12 @@
         <Setter Property="BorderBrush" Value="{DynamicResource StudioAccent}" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <Style x:Key="StartCard" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="Margin" Value="4" />
+    </Style>
     <Style x:Key="QuietAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />

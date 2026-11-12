@@ -1,61 +1,94 @@
 <UserControl x:Class="Pf.App.Views.WelcomeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="{DynamicResource StudioBase}" AutomationProperties.Name="Start your next discovery">
+             Background="{DynamicResource StudioBase}" AutomationProperties.Name="Start">
+    <UserControl.Resources>
+        <Style x:Key="StartIcon" TargetType="Path">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Stretch" Value="Uniform" />
+            <Setter Property="Stroke" Value="{DynamicResource StudioAccentText}" />
+            <Setter Property="StrokeThickness" Value="1.6" />
+            <Setter Property="StrokeStartLineCap" Value="Round" />
+            <Setter Property="StrokeEndLineCap" Value="Round" />
+            <Setter Property="StrokeLineJoin" Value="Round" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+        </Style>
+        <Style x:Key="StartLabel" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Margin" Value="0,6,0,2" />
+        </Style>
+        <Style x:Key="StartDetail" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource StudioMuted}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Resources>
     <ScrollViewer Background="{DynamicResource StudioBase}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid Margin="24,24" MaxWidth="800" HorizontalAlignment="Stretch">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <Grid>
-              <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-              <StackPanel Margin="0,0,12,0">
-                <TextBlock Text="GRAPHY / YOUR RESEARCH, IN FOCUS" Foreground="{DynamicResource StudioAccentText}"
-                           FontSize="10" FontWeight="SemiBold" />
-                <TextBlock Text="Make the data&#x0a;make sense." Foreground="{DynamicResource StudioText}"
-                           FontSize="28" FontWeight="SemiBold" LineHeight="34" Margin="0,8,0,8" />
-                <TextBlock Text="Import a dataset, explore a sample, or reopen your research."
-                           Foreground="{DynamicResource StudioMuted}" FontSize="13" TextWrapping="Wrap" />
-                <WrapPanel Margin="-3,14,0,16">
-                    <Button Command="{Binding ImportCsvCommand}" Content="Import your data  ↗"
-                            Style="{DynamicResource PrimaryAction}" Padding="16,9" />
-                    <Button Command="{Binding OpenProjectCommand}" Content="Open project" Padding="16,9" />
-                </WrapPanel>
-              </StackPanel>
-                    <Viewbox Grid.Column="1" MaxHeight="170" VerticalAlignment="Center" Stretch="Uniform" AutomationProperties.Name="Illustrative signal curves">
-                        <Canvas Width="280" Height="140" ClipToBounds="True">
-                            <Path Data="M 15,15 V 120 H 270 M 15,85 H 270 M 15,50 H 270" Stroke="{DynamicResource StudioBorder}" StrokeThickness="1" />
-                            <Path Data="M 15,111 C 45,110 60,107 80,95 S 103,15 125,26 S 143,111 166,104 S 186,60 205,68 S 234,111 270,107"
-                                  Stroke="{DynamicResource StudioAccent}" StrokeThickness="2.5" />
-                            <Path Data="M 15,116 C 56,114 76,112 93,108 S 113,56 134,65 S 155,115 180,111 S 205,83 226,88 S 247,115 270,113"
-                                  Stroke="{DynamicResource StudioMuted}" StrokeThickness="2" />
-                            <Ellipse Canvas.Left="122" Canvas.Top="23" Width="7" Height="7" Fill="{DynamicResource StudioAccent}" />
-                            <TextBlock Canvas.Left="18" Canvas.Top="126" Text="SIGNAL / ILLUSTRATION" FontSize="8" Foreground="{DynamicResource StudioMuted}" />
-                        </Canvas>
-                    </Viewbox>
-            </Grid>
-            <Grid Grid.Row="2" Margin="0,0,0,10">
-                <TextBlock Text="Explore a sample" Foreground="{DynamicResource StudioText}" FontSize="16" FontWeight="SemiBold" />
+        <StackPanel Margin="20,18" MaxWidth="800">
+            <TextBlock Text="Start with your data" Foreground="{DynamicResource StudioText}" FontSize="25" FontWeight="SemiBold"
+                       TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level1" />
+            <TextBlock Text="Import a file or pick up where you left off" Style="{StaticResource StartDetail}" FontSize="13" Margin="0,4,0,10" />
+            <UniformGrid Columns="3" Margin="-4,0">
+                <Button Command="{Binding ImportCsvCommand}" AutomationProperties.Name="Import text data"
+                        Style="{DynamicResource PrimaryAction}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" Margin="4" Padding="12,10">
+                    <StackPanel>
+                        <Path Style="{StaticResource StartIcon}" Stroke="{DynamicResource StudioAccentInk}" Data="M12,3 V14 M8,10 L12,14 16,10 M4,15 V20 H20 V15" />
+                        <TextBlock Text="Import text data" Style="{StaticResource StartLabel}" />
+                        <TextBlock Text="CSV, TXT or TSV" Style="{StaticResource StartDetail}" Foreground="{DynamicResource StudioAccentInk}" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding ImportExcelCommand}" AutomationProperties.Name="Import Excel" Style="{DynamicResource StartCard}">
+                    <StackPanel>
+                        <Path Style="{StaticResource StartIcon}" Data="M3,4 H21 V20 H3 Z M3,9 H21 M3,14 H21 M10,9 V20 M16,9 V20" />
+                        <TextBlock Text="Import Excel" Style="{StaticResource StartLabel}" />
+                        <TextBlock Text="XLSX workbook" Style="{StaticResource StartDetail}" />
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding OpenProjectCommand}" AutomationProperties.Name="Open project" Style="{DynamicResource StartCard}">
+                    <StackPanel>
+                        <Path Style="{StaticResource StartIcon}" Data="M3,19 V5 H9 L12,8 H21 V19 Z M3,19 L6,11 H23 L21,19" />
+                        <TextBlock Text="Open project" Style="{StaticResource StartLabel}" />
+                        <TextBlock Text="Saved Graphy project" Style="{StaticResource StartDetail}" />
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
 
-            </Grid>
-            <StackPanel Grid.Row="3">
-              <UniformGrid Columns="3" Margin="-3,0">
-                <Button Command="{Binding LoadSpectroscopySampleCommand}" AutomationProperties.Name="Open spectroscopy sample" HorizontalContentAlignment="Stretch" Padding="14,12" Margin="3">
-                    <StackPanel><TextBlock Text="∿" FontSize="24" Foreground="{DynamicResource StudioAccent}" /><TextBlock Text="Spectroscopy" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Gaussian peaks" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
+            <TextBlock Text="Explore sample projects" Foreground="{DynamicResource StudioText}" FontSize="16"
+                       FontWeight="SemiBold" Margin="0,16,0,4" TextWrapping="Wrap" AutomationProperties.HeadingLevel="Level2" />
+            <UniformGrid Columns="3" Margin="-4,0">
+                <Button Command="{Binding LoadSpectroscopySampleCommand}" AutomationProperties.Name="Open spectroscopy sample" Style="{DynamicResource StartCard}">
+                    <StackPanel>
+                        <Path Style="{StaticResource StartIcon}" Data="M2,19 H22 M2,15 C7,15 7,3 11,3 S15,15 22,15" />
+                        <TextBlock Text="Spectroscopy" Style="{StaticResource StartLabel}" />
+                        <TextBlock Text="Gaussian peaks" Style="{StaticResource StartDetail}" />
+                    </StackPanel>
                 </Button>
-                <Button Command="{Binding LoadSensorKineticsSampleCommand}" AutomationProperties.Name="Open sensor kinetics sample" HorizontalContentAlignment="Stretch" Padding="14,12" Margin="3">
-                    <StackPanel><TextBlock Text="⌁" FontSize="24" Foreground="{DynamicResource StudioMuted}" /><TextBlock Text="Sensor kinetics" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Time series" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
+                <Button Command="{Binding LoadSensorKineticsSampleCommand}" AutomationProperties.Name="Open sensor kinetics sample" Style="{DynamicResource StartCard}">
+                    <StackPanel>
+                        <Path Style="{StaticResource StartIcon}" Data="M2,18 H7 L10,6 14,16 17,10 H22" />
+                        <TextBlock Text="Sensor kinetics" Style="{StaticResource StartLabel}" />
+                        <TextBlock Text="Time series" Style="{StaticResource StartDetail}" />
+                    </StackPanel>
                 </Button>
-                <Button Command="{Binding LoadDoseResponseSampleCommand}" AutomationProperties.Name="Open dose response sample" HorizontalContentAlignment="Stretch" Padding="14,12" Margin="3">
-                    <StackPanel><TextBlock Text="⤴" FontSize="24" Foreground="{DynamicResource StudioAccent}" /><TextBlock Text="Dose–response" FontWeight="SemiBold" Margin="0,8,0,5" TextWrapping="Wrap" /><TextBlock Text="Biology assay" FontSize="11" Foreground="{DynamicResource StudioMuted}" TextWrapping="Wrap" /></StackPanel>
+                <Button Command="{Binding LoadDoseResponseSampleCommand}" AutomationProperties.Name="Open dose response sample" Style="{DynamicResource StartCard}">
+                    <StackPanel>
+                        <Path Style="{StaticResource StartIcon}" Data="M3,20 V4 M3,20 H22 M6,17 C10,17 11,16 13,11 S17,6 21,6" />
+                        <TextBlock Text="Dose–response" Style="{StaticResource StartLabel}" />
+                        <TextBlock Text="Biology assay" Style="{StaticResource StartDetail}" />
+                    </StackPanel>
                 </Button>
-              </UniformGrid>
-                <TextBlock Text="Find any action with Ctrl+K   ·   Get a quick tour with F1"
-                           Foreground="{DynamicResource StudioMuted}" FontSize="11" Margin="0,12,0,0" TextWrapping="Wrap" />
-            </StackPanel>
-        </Grid>
+            </UniformGrid>
+            <Button Command="{Binding OpenTourCommand}" AutomationProperties.Name="Take the quick tour"
+                    Style="{DynamicResource QuietAction}" HorizontalAlignment="Left" Margin="0,8,0,0" Padding="8,5">
+                <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource StartIcon}" Width="16" Height="16" VerticalAlignment="Center"
+                          Data="M3,5 Q8,4 12,7 Q16,4 21,5 V19 Q16,18 12,21 Q8,18 3,19 Z M12,7 V21" />
+                    <TextBlock Text="Take the quick tour" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+        </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -39,9 +39,12 @@ public sealed class StudioWelcomeTests
                 Assert.True(scroll.ExtentWidth <= scroll.ViewportWidth + 1);
                 if (width >= 720) Assert.True(scroll.ExtentHeight <= scroll.ViewportHeight + 1);
                 var buttons = FindButtons(welcome).ToArray();
-                Assert.Equal(5, buttons.Length);
+                Assert.Equal(7, buttons.Length);
                 foreach (var button in buttons)
                 {
+                    var content = Assert.IsType<StackPanel>(button.Content);
+                    Assert.Single(content.Children.OfType<System.Windows.Shapes.Path>());
+                    Assert.All(content.Children.OfType<TextBlock>(), label => Assert.DoesNotContain(".", label.Text, StringComparison.Ordinal));
                     button.ApplyTemplate();
                     var surface = Assert.IsType<Border>(button.Template.FindName("Chrome", button));
                     Assert.Equal(new Thickness(0), surface.BorderThickness);
@@ -50,7 +53,7 @@ public sealed class StudioWelcomeTests
                     Assert.True(button.Command.CanExecute(null));
                     button.Command.Execute(null);
                 }
-                Assert.Equal(5, executed);
+                Assert.Equal(7, executed);
             }
             catch (Exception error) when (error is not OutOfMemoryException)
             {
@@ -76,6 +79,8 @@ public sealed class StudioWelcomeTests
     internal sealed class WelcomeCommands(RelayCommand command)
     {
         public RelayCommand ImportCsvCommand { get; } = command;
+        public RelayCommand ImportExcelCommand { get; } = command;
+        public RelayCommand OpenTourCommand { get; } = command;
         public RelayCommand OpenProjectCommand { get; } = command;
         public RelayCommand LoadSpectroscopySampleCommand { get; } = command;
         public RelayCommand LoadSensorKineticsSampleCommand { get; } = command;

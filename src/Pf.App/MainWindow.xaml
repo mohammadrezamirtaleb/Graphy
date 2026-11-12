@@ -382,13 +382,24 @@
                 </StackPanel>
                 <Button Grid.Column="1" Command="{Binding OpenPaletteCommand}" HorizontalAlignment="Center"
                         ToolTip="Search every command (Ctrl+K)" Padding="16,9" MinWidth="210" AutomationProperties.Name="Search commands">
-                    <TextBlock><Run Text="⌕   Search commands" Foreground="{DynamicResource StudioMuted}" /><Run Text="     Ctrl K" Foreground="{DynamicResource StudioAccentText}" /></TextBlock>
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="M10,6 A4,4 0 1 1 2,6 A4,4 0 1 1 10,6 M9,9 L14,14" Width="14" Height="14" Stretch="Uniform"
+                              Stroke="{DynamicResource StudioMuted}" StrokeThickness="1.4" VerticalAlignment="Center" />
+                        <TextBlock Text="Search commands" Foreground="{DynamicResource StudioMuted}" Margin="8,0,12,0" />
+                        <TextBlock Text="Ctrl+K" Foreground="{DynamicResource StudioAccentText}" />
+                    </StackPanel>
                 </Button>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding OpenProjectCommand}" Content="Open" Style="{StaticResource QuietAction}" ToolTip="Open project (Ctrl+O)" />
-                    <Button Command="{Binding OpenAnalysisCommand}" Content="Analyze…" ToolTip="Analysis studio (Ctrl+Shift+A)" />
+                    <Button Command="{Binding OpenAnalysisCommand}" Content="Analyze" ToolTip="Analysis studio (Ctrl+Shift+A)" />
                     <Button Command="{Binding SaveProjectCommand}" Content="Save" ToolTip="Save project (Ctrl+S)" />
-                    <Button Command="{Binding ImportCsvCommand}" Content="Import data  ↗" Style="{StaticResource PrimaryAction}" ToolTip="Import CSV, TXT, or TSV (Ctrl+I)" />
+                    <Button Command="{Binding ImportCsvCommand}" AutomationProperties.Name="Import text data" Style="{StaticResource PrimaryAction}" ToolTip="Import CSV, TXT, or TSV (Ctrl+I)">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="M12,3 V14 M8,10 L12,14 16,10 M4,15 V20 H20 V15" Width="15" Height="15" Stretch="Uniform"
+                                  Stroke="{DynamicResource StudioAccentInk}" StrokeThickness="1.5" VerticalAlignment="Center" />
+                            <TextBlock Text="Import data" Margin="7,0,0,0" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
@@ -409,7 +420,31 @@
                                         <TreeView.ItemTemplate>
                                             <HierarchicalDataTemplate DataType="{x:Type vm:ProjectNodeViewModel}" ItemsSource="{Binding Children}">
                                                 <StackPanel Orientation="Horizontal" Margin="2">
-                                                    <TextBlock Text="◇" FontSize="16" Foreground="{DynamicResource StudioAccentText}" Margin="0,0,8,0" />
+                                                    <Path Width="13" Height="13" Stretch="Uniform" Stroke="{DynamicResource StudioAccentText}"
+                                                          StrokeThickness="1.4" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                        <Path.Style>
+                                                            <Style TargetType="Path">
+                                                                <Setter Property="Data" Value="M5,2 H11 V14 H5 Z M5,6 H11 M5,10 H11" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding NodeType}" Value="Project">
+                                                                        <Setter Property="Data" Value="M2,5 H6 L8,7 H14 V14 H2 Z M4,5 V2 H12 V7" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding NodeType}" Value="Folder">
+                                                                        <Setter Property="Data" Value="M2,4 H6 L8,6 H14 V13 H2 Z" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding NodeType}" Value="Workbook">
+                                                                        <Setter Property="Data" Value="M3,2 H13 V14 H3 Z M6,2 V14 M8,6 H11 M8,9 H11" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding NodeType}" Value="Worksheet">
+                                                                        <Setter Property="Data" Value="M2,2 H14 V14 H2 Z M2,6 H14 M2,10 H14 M8,6 V14" />
+                                                                    </DataTrigger>
+                                                                    <DataTrigger Binding="{Binding NodeType}" Value="Graph">
+                                                                        <Setter Property="Data" Value="M2,2 V14 H14 M4,11 L7,6 10,8 14,3" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Path.Style>
+                                                    </Path>
                                                     <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="{DynamicResource StudioText}"
                                                                ToolTip="{Binding NodeType}" TextTrimming="CharacterEllipsis" MaxWidth="170" />
 
@@ -658,7 +693,8 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="⌕" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource StudioMuted}" />
+                            <Path Grid.Column="0" Data="M10,6 A4,4 0 1 1 2,6 A4,4 0 1 1 10,6 M9,9 L14,14" Width="14" Height="14"
+                                  Stretch="Uniform" Stroke="{DynamicResource StudioMuted}" StrokeThickness="1.4" VerticalAlignment="Center" Margin="0,0,8,0" />
                             <TextBox x:Name="PaletteSearchBox" Grid.Column="1"
                                      AutomationProperties.Name="Search commands"
                                      ToolTip="Search by action, tool, or keyword"
