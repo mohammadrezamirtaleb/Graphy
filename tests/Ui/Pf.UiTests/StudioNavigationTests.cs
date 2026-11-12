@@ -20,6 +20,15 @@ namespace Pf.UiTests;
 public sealed class StudioNavigationTests
 {
     [Fact]
+    public void Shell_LeavesMaximizedBoundsToWindows()
+    {
+        var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));
+        var window = Assert.IsType<XElement>(shell.Root);
+        Assert.Null(window.Attribute("MaxWidth"));
+        Assert.Null(window.Attribute("MaxHeight"));
+    }
+
+    [Fact]
     public void PlotMenu_HistogramCreatesEditableGraphAndUnsupportedPlotIsDisabled()
     {
         Exception? failure = null;

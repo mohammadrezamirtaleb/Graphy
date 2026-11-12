@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
 
 ### Fixed
+- Removed window size limits that left black strips on the right and bottom edges when maximized.
 - Route supported Plot menu and gallery entries to the correct series through undoable API commands.
 - Fit horizontal bars to the displayed axes and include the baseline in the plot bounds.
 - Fixed scatter marker clipping on bitmaps smaller than the marker and on bitmaps with padded rows.
