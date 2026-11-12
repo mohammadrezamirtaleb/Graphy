@@ -424,8 +424,7 @@ public sealed class PasteClipboardCommand : IRepeatableCommand
     private readonly int _startCol;
     private readonly string _tsvText;
     private readonly List<ColumnBase> _addedColumns = [];
-    private readonly Dictionary<(int Col, int Row), double> _previousValues = [];
-    private readonly Dictionary<int, int> _previousRowCounts = [];
+    private readonly List<(NativeColumn<double> Column, int RowCount, double[] Values)> _previousColumns = [];
 
     public string Description => $"Paste into {_sheet.Name} at R{_startRow}C{_startCol}";
 
@@ -439,101 +438,80 @@ public sealed class PasteClipboardCommand : IRepeatableCommand
 
     public void Do()
     {
-        string[] lines = _tsvText.Split(["\r\n", "\r", "\n"], StringSplitOptions.RemoveEmptyEntries);
-        if (lines.Length == 0) return;
+        if (_tsvText.Length == 0) return;
+        string[] lines = _tsvText.Split(["\r\n", "\r", "\n"], StringSplitOptions.None);
+        int rowCount = lines.Length;
+        if (_tsvText.EndsWith('\n') || _tsvText.EndsWith('\r')) rowCount--;
 
-        // Parse matrix of strings
-        var matrix = new List<string[]>();
-        int maxCols = 0;
-        foreach (var line in lines)
+        var matrix = new double[rowCount][];
+        int columnCount = 0;
+        for (int row = 0; row < rowCount; row++)
         {
-            var parts = line.Split('\t');
-            matrix.Add(parts);
-            if (parts.Length > maxCols) maxCols = parts.Length;
-        }
-
-        int targetRowCount = _startRow + matrix.Count;
-        int targetColCount = _startCol + maxCols;
-
-        // Record initial row counts of existing columns and resize if necessary
-        for (int c = _startCol; c < targetColCount && c < _sheet.ColumnCount; c++)
-        {
-            if (_sheet.Columns[c] is NativeColumn<double> nd)
+            string[] parts = lines[row].Split('\t');
+            matrix[row] = new double[parts.Length];
+            columnCount = Math.Max(columnCount, parts.Length);
+            for (int col = 0; col < parts.Length; col++)
             {
-                if (!_previousRowCounts.ContainsKey(c))
-                {
-                    _previousRowCounts[c] = nd.RowCount;
-                }
-                if (nd.RowCount < targetRowCount)
-                {
-                    nd.Resize(targetRowCount);
-                }
+                string text = parts[col].Trim();
+                if (text.Length == 0) matrix[row][col] = double.NaN;
+                else if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out matrix[row][col]) ||
+                    double.IsInfinity(matrix[row][col]))
+                    throw new ArgumentException("Paste requires numbers with a decimal point or empty cells.");
             }
         }
 
-        // Expand columns if needed
-        while (_sheet.ColumnCount < targetColCount)
-        {
-            string colName = $"Col_{_sheet.ColumnCount + 1}";
-            var newCol = new NativeColumn<double>(colName, targetRowCount);
-            _sheet.AddColumn(newCol);
-            _addedColumns.Add(newCol);
-        }
+        int targetRows = checked(_startRow + rowCount);
+        int targetColumns = checked(_startCol + columnCount);
+        for (int col = _startCol; col < targetColumns && col < _sheet.ColumnCount; col++)
+            if (_sheet.Columns[col] is not NativeColumn<double>)
+                throw new InvalidOperationException("Paste into native numeric columns or an empty worksheet.");
 
-        // Apply values
-        for (int r = 0; r < matrix.Count; r++)
+        _previousColumns.Clear();
+        _addedColumns.Clear();
+        for (int col = _startCol; col < targetColumns && col < _sheet.ColumnCount; col++)
         {
-            int targetR = _startRow + r;
-            var rowVals = matrix[r];
-            for (int c = 0; c < rowVals.Length; c++)
+            var data = (NativeColumn<double>)_sheet.Columns[col];
+            int originalCount = data.RowCount;
+            int start = Math.Min(_startRow, originalCount);
+            int length = Math.Min(targetRows, originalCount) - start;
+            _previousColumns.Add((data, originalCount, data.AsReadOnlySpan().Slice(start, length).ToArray()));
+            if (originalCount < targetRows)
             {
-                int targetC = _startCol + c;
-                var col = _sheet.Columns[targetC];
-                if (col is NativeColumn<double> nd)
-                {
-                    if (targetR < nd.RowCount)
-                    {
-                        if (!_previousValues.ContainsKey((targetC, targetR)))
-                        {
-                            _previousValues[(targetC, targetR)] = nd[targetR];
-                        }
-                        if (double.TryParse(rowVals[c].Trim(), CultureInfo.InvariantCulture, out double parsedVal))
-                        {
-                            nd[targetR] = parsedVal;
-                        }
-                    }
-                }
+                data.Resize(targetRows);
+                data.AsSpan()[originalCount..].Fill(double.NaN);
             }
         }
+
+        int nameIndex = _sheet.ColumnCount;
+        while (_sheet.ColumnCount < targetColumns)
+        {
+            string name;
+            do { name = "Col_" + (++nameIndex).ToString(CultureInfo.InvariantCulture); }
+            while (_sheet.FindColumn(name) != null);
+            var newColumn = new NativeColumn<double>(name, targetRows);
+            newColumn.AsSpan().Fill(double.NaN);
+            _sheet.AddColumn(newColumn);
+            _addedColumns.Add(newColumn);
+        }
+
+        for (int row = 0; row < matrix.Length; row++)
+            for (int col = 0; col < matrix[row].Length; col++)
+                ((NativeColumn<double>)_sheet.Columns[_startCol + col]).AsSpan()[_startRow + row] = matrix[row][col];
+
+        foreach (var (column, _, _) in _previousColumns) column.NotifyDataChanged();
+        foreach (var column in _addedColumns) column.NotifyDataChanged();
         _sheet.Touch();
     }
 
     public void Undo()
     {
-        // Restore previous values
-        foreach (var kvp in _previousValues)
+        foreach (var (column, rowCount, values) in _previousColumns)
         {
-            var (c, r) = kvp.Key;
-            if (c < _sheet.ColumnCount && _sheet.Columns[c] is NativeColumn<double> nd && r < nd.RowCount)
-            {
-                nd[r] = kvp.Value;
-            }
+            column.Resize(rowCount);
+            values.AsSpan().CopyTo(column.AsSpan()[Math.Min(_startRow, rowCount)..]);
+            column.NotifyDataChanged();
         }
-
-        // Restore previous row counts
-        foreach (var kvp in _previousRowCounts)
-        {
-            if (kvp.Key < _sheet.ColumnCount && _sheet.Columns[kvp.Key] is NativeColumn<double> nd)
-            {
-                nd.Resize(kvp.Value);
-            }
-        }
-
-        // Remove newly added columns
-        foreach (var col in _addedColumns)
-        {
-            _sheet.RemoveColumn(col);
-        }
+        foreach (var col in _addedColumns) _sheet.RemoveColumn(col);
         _sheet.Touch();
     }
 

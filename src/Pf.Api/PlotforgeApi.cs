@@ -223,6 +223,8 @@ public sealed partial class PlotforgeSession
     public void PasteData(Worksheet sheet, int startRow, int startCol, string tsvText)
     {
         ArgumentNullException.ThrowIfNull(sheet);
+        if (!OwnsObject(sheet)) throw new ArgumentException("Select a worksheet in this project.", nameof(sheet));
+        if (string.IsNullOrEmpty(tsvText)) return;
         var cmd = new PasteClipboardCommand(sheet, startRow, startCol, tsvText);
         Commands.Execute(cmd);
         Audit.Append(Environment.UserName, "PasteData", cmd.ToScript(), StateHasher.ComputeWorksheetHash(sheet));

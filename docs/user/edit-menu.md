@@ -7,7 +7,7 @@ borderless menus and gray/orange palette.
 - **Cut** (Ctrl+X) operates on selected text in a focused editor.
 - **Copy** offers focused text/worksheet cells (Ctrl+C) or a graph figure.
 - **Paste** (Ctrl+V) routes to the focused text editor or worksheet. Desktop
-  worksheet paste uses the session API and shared command/audit stream.
+  worksheet paste uses the session API and shared command/audit stream. Paste numbers with a decimal point into editable numeric columns. Empty cells stay missing, and an unsupported value or column rejects the whole paste.
 - **Select…** (Ctrl+A) selects all in the focused editor or worksheet. This is
   currently select-all, not a custom range-selection dialog.
 - **Clear** (Delete) clears selected text where the focused editor supports it;

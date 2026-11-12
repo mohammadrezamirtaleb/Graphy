@@ -803,32 +803,45 @@ public class WorksheetControl : FrameworkElement
                 sb.AppendLine();
             }
         }
-        Clipboard.SetText(sb.ToString());
+        try
+        {
+            Clipboard.SetText(sb.ToString());
+            EditError = string.Empty;
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            EditError = "The clipboard is busy. Try copying again.";
+        }
     }
 
     public void PasteFromClipboard()
     {
-        if (Worksheet == null || !Clipboard.ContainsText()) return;
-        string tsv = Clipboard.GetText();
-        int targetRow = Worksheet.Selection.ActiveCell?.Row ?? 0;
-        int targetCol = Worksheet.Selection.ActiveCell?.Column ?? 0;
-
-        if (PasteCells != null)
+        if (Worksheet == null) return;
+        try
         {
-            PasteCells(Worksheet, targetRow, targetCol, tsv);
+            string tsv = Clipboard.GetText();
+            if (tsv.Length == 0) return;
+            int targetRow = Worksheet.Selection.ActiveCell?.Row ?? 0;
+            int targetCol = Worksheet.Selection.ActiveCell?.Column ?? 0;
+            if (PasteCells != null)
+                PasteCells(Worksheet, targetRow, targetCol, tsv);
+            else
+            {
+                var command = new PasteClipboardCommand(Worksheet, targetRow, targetCol, tsv);
+                if (CommandManager != null) CommandManager.Execute(command);
+                else command.Do();
+            }
+            EditError = string.Empty;
             InvalidateVisual();
-            return;
         }
-        var cmd = new PasteClipboardCommand(Worksheet, targetRow, targetCol, tsv);
-        if (CommandManager != null)
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or OverflowException)
         {
-            CommandManager.Execute(cmd);
+            EditError = error.Message;
         }
-        else
+        catch (System.Runtime.InteropServices.ExternalException)
         {
-            cmd.Do();
+            EditError = "The clipboard is busy. Try pasting again.";
         }
-        InvalidateVisual();
     }
 
     public void ClearSelectedCells()

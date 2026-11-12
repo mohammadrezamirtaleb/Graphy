@@ -164,6 +164,43 @@ public sealed class WorksheetEditingTests
     }
 
     [Fact]
+    public void PasteClipboard_RejectsInvalidNumbersAndTypedTargetsBeforeEditing()
+    {
+        var sheet = new Worksheet("PasteSheet");
+        var data = new NativeColumn<double>("Values", [42.0]);
+        sheet.AddColumn(data);
+        Assert.Throws<ArgumentException>(() => new PasteClipboardCommand(sheet, 0, 0, "5\t1,5").Do());
+        Assert.Equal(42, data[0]);
+        Assert.Single(sheet.Columns);
+
+        sheet.AddColumn(new NativeColumn<long>("Integer ID", [99L]));
+        Assert.Throws<InvalidOperationException>(() => new PasteClipboardCommand(sheet, 0, 0, "5\t6\n7\t8").Do());
+        Assert.Equal(42, data[0]);
+        Assert.Equal(1, data.RowCount);
+    }
+
+    [Fact]
+    public void PasteClipboard_PreservesEmptyRowsAndCanBeRedone()
+    {
+        var sheet = new Worksheet("PasteSheet");
+        var data = new NativeColumn<double>("Col_2", [42.0]);
+        sheet.AddColumn(data);
+        var command = new PasteClipboardCommand(sheet, 0, 0, "1\t2\n\n3\t4\n");
+        command.Do();
+        Assert.Equal(3, sheet.RowCount);
+        Assert.True(double.IsNaN(data[1]));
+        Assert.Equal(3, data[2]);
+        Assert.Equal("Col_3", sheet[1].Name);
+        command.Undo();
+        Assert.Equal(1, data.RowCount);
+        Assert.Equal(42, data[0]);
+        command.Do();
+        Assert.Equal(4, Assert.IsType<NativeColumn<double>>(sheet[1])[2]);
+        command.Undo();
+        Assert.Single(sheet.Columns);
+    }
+
+    [Fact]
     public void WorksheetStatistics_ComputesAccurateSummaryStats()
     {
         var sheet = new Worksheet("StatsSheet");
