@@ -39,7 +39,10 @@ public sealed class MenuSurfaceTests
                     Assert.Equal(new Thickness(0), row.BorderThickness);
                     Assert.Equal(new Thickness(1), popup.BorderThickness);
                     var edge = Assert.IsType<SolidColorBrush>(popup.BorderBrush).Color;
-                    Assert.Equal(dark ? Color.FromArgb(68, 221, 229, 237) : Color.FromArgb(51, 86, 97, 109), edge);
+                    var fill = Assert.IsType<SolidColorBrush>(popup.Background).Color;
+                    Assert.Equal(dark ? Color.FromRgb(130, 142, 154) : Color.FromRgb(163, 175, 186), edge);
+                    Assert.NotEqual(Assert.IsType<SolidColorBrush>(menu.Resources["StudioPanel"]).Color, fill);
+                    Assert.NotEqual(Assert.IsType<SolidColorBrush>(menu.Resources["StudioBase"]).Color, fill);
                     var shadow = Assert.IsType<Border>(item.Template.FindName("MenuPopupShadow", item));
                     Assert.False(shadow.IsHitTestVisible);
                     Assert.True(Assert.IsType<DropShadowEffect>(shadow.Effect).BlurRadius > 0);

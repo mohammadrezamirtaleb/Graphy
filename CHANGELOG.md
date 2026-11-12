@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added Run Graphy.bat to launch the Release application, building it on first use with actionable failure messages.
 
 ### Changed
+- Increased the visual separation of open menus with dedicated light and dark surfaces and a clearer rounded outline.
 - Added a soft shadow and subtle theme-aware outline to menus and submenus.
 - Simplified Start with distinct text, Excel and project actions, sample cards and a quick tour, using vector icons.
 - Implemented direct statistical operation routing, formula-editor navigation and workspace switching from the new menus, with context-aware command availability.
