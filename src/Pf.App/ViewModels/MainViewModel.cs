@@ -22,13 +22,6 @@ using PfCommandManager = Pf.Core.CommandManager;
 
 namespace Pf.App.ViewModels;
 
-public enum PlotKind
-{
-    Line,
-    Scatter,
-    Bar
-}
-
 public class DocumentViewModel : INotifyPropertyChanged
 {
     private string _title;
@@ -115,6 +108,7 @@ public class MainViewModel : INotifyPropertyChanged
     }
 
     private GraphModel? _activeGraph;
+    private DateTime _activeGraphModifiedUtc;
     private GraphInteractionController? _activeGraphInteraction;
     private string _statusCoordinatesText = string.Empty;
 
@@ -126,6 +120,7 @@ public class MainViewModel : INotifyPropertyChanged
             if (_activeGraph != value)
             {
                 _activeGraph = value;
+                _activeGraphModifiedUtc = value?.ModifiedUtc ?? default;
                 if (_activeGraph != null)
                 {
                     ActiveGraphInteraction = new GraphInteractionController(_activeGraph, Commands);
@@ -311,6 +306,8 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand ResetZoomCommand { get; }
     public WpfCommand OpenPlotSetupCommand { get; }
     public WpfCommand OpenPlotGalleryCommand { get; }
+    /// <summary>Creates the selected plot from the active worksheet.</summary>
+    public WpfCommand CreateWorksheetPlotCommand { get; }
     public WpfCommand CopyGraphCommand { get; }
     public WpfCommand ExportGraphCommand { get; }
     public WpfCommand OpenTourCommand { get; }
@@ -325,7 +322,15 @@ public class MainViewModel : INotifyPropertyChanged
     public MainViewModel()
     {
         Settings = AppSettings.Load();
-        Commands.CommandExecuted += (_, _) => OnPropertyChanged(nameof(UndoMenuHeader));
+        Commands.CommandExecuted += (_, _) =>
+        {
+            OnPropertyChanged(nameof(UndoMenuHeader));
+            if (ActiveGraph is { Parent: not null } graph && graph.ModifiedUtc != _activeGraphModifiedUtc)
+            {
+                _activeGraphModifiedUtc = graph.ModifiedUtc;
+                OnPropertyChanged(nameof(ActiveGraphScene));
+            }
+        };
         foreach (var file in Settings.RecentFiles)
         {
             RecentFiles.Add(file);
@@ -378,6 +383,10 @@ public class MainViewModel : INotifyPropertyChanged
         ResetZoomCommand = new RelayCommand(ResetPlotZoom);
         OpenPlotSetupCommand = new RelayCommand(OpenPlotSetup);
         OpenPlotGalleryCommand = new RelayCommand(OpenPlotGallery);
+        CreateWorksheetPlotCommand = new RelayCommand(kind =>
+        {
+            if (kind is PlotKind plotKind) CreatePlotFromActiveWorksheet(plotKind);
+        }, kind => kind is PlotKind && ActiveWorksheet?.Columns.OfType<NativeColumn<double>>().Any(column => column.RowCount > 0) == true);
         CopyGraphCommand = new RelayCommand(CopyActiveGraphToClipboard, () => ActiveGraph != null);
         ExportGraphCommand = new RelayCommand(ExportActiveGraph, () => ActiveGraph != null);
         OpenTourCommand = new RelayCommand(OpenTour);
@@ -674,6 +683,8 @@ public class MainViewModel : INotifyPropertyChanged
         if (Commands.CanUndo)
         {
             Commands.Undo();
+            if (ActiveGraph is { Parent: null }) ActiveGraph = null;
+            Explorer.LoadProject(CurrentProject);
             Properties.InspectObject(Properties.CurrentTarget);
             StatusText = "Undo performed.";
             Log.AddInfo("Undo performed.");
@@ -685,6 +696,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (Commands.CanRedo)
         {
             Commands.Redo();
+            Explorer.LoadProject(CurrentProject);
             Properties.InspectObject(Properties.CurrentTarget);
             StatusText = "Redo performed.";
             Log.AddInfo("Redo performed.");
@@ -878,71 +890,30 @@ public class MainViewModel : INotifyPropertyChanged
         Registry.Register(new PaletteAction("help.sample.doseresponse", "Load Sample: Dose-Response Assay (Sigmoidal)", "Help", () => LoadSampleProject(SampleProjectType.DoseResponse), "", ["sample", "dose", "response", "assay", "biology"]));
     }
 
-    public void CreatePlotFromActiveWorksheet(PlotKind plotKind)
+    /// <summary>Creates a plot using selected numeric columns or worksheet X/Y designations.</summary>
+    public void CreatePlotFromActiveWorksheet(PlotKind plotKind) => TryCreateWorksheetPlot(plotKind);
+
+    /// <summary>Creates a plot and reports whether a graph was added.</summary>
+    public bool TryCreateWorksheetPlot(PlotKind plotKind)
     {
-        if (ActiveWorksheet == null)
+        var sheet = ActiveWorksheet;
+        var columns = sheet?.Columns.OfType<NativeColumn<double>>().Where(column => column.RowCount > 0).ToArray() ?? [];
+        if (sheet == null || columns.Length == 0)
         {
-            Log.AddWarning("Cannot create plot: no active worksheet available.");
-            return;
+            StatusText = "Open a worksheet with numeric data before creating a plot.";
+            return false;
         }
 
-        IColumn? xCol = null;
-        IColumn? yCol = null;
-
-        for (int i = 0; i < ActiveWorksheet.ColumnCount; i++)
-        {
-            var col = ActiveWorksheet.Columns[i];
-            if (col.Designation == ColumnDesignation.X && xCol == null)
-            {
-                xCol = col;
-            }
-            else if (col.Designation == ColumnDesignation.Y && yCol == null)
-            {
-                yCol = col;
-            }
-        }
-
-        if (yCol == null && ActiveWorksheet.ColumnCount > 0)
-        {
-            if (ActiveWorksheet.ColumnCount >= 2)
-            {
-                xCol ??= ActiveWorksheet.Columns[0];
-                yCol = ActiveWorksheet.Columns[1];
-            }
-            else
-            {
-                yCol = ActiveWorksheet.Columns[0];
-            }
-        }
-
-        if (yCol == null)
-        {
-            Log.AddWarning("Cannot create plot: worksheet contains no valid data columns.");
-            return;
-        }
-
-        string graphName = $"Graph{_currentProject.RootFolder.Items.Count + 1}";
-        string titleX = !string.IsNullOrEmpty(xCol?.LongName) ? xCol.LongName : (xCol?.Name ?? "Index");
-        string titleY = !string.IsNullOrEmpty(yCol.LongName) ? yCol.LongName : yCol.Name;
-        var graph = new GraphModel(graphName)
-        {
-            Title = $"{titleY} vs {titleX}"
-        };
-
-        string seriesName = !string.IsNullOrEmpty(yCol.LongName) ? yCol.LongName : yCol.Name;
-        IPlotSeries series = plotKind switch
-        {
-            PlotKind.Scatter => new ScatterSeries { XColumn = xCol, YColumn = yCol, Name = seriesName },
-            PlotKind.Bar => new BarSeries { XColumn = xCol, YColumn = yCol, Name = seriesName },
-            _ => new LineSeries { XColumn = xCol, YColumn = yCol, Name = seriesName }
-        };
-
-        graph.AddSeries(series);
-        graph.AutoFitBounds();
-        _currentProject.RootFolder.AddItem(graph);
-
-        ActiveGraph = graph;
-        Log.AddInfo($"Created {plotKind} plot '{graph.Name}' from worksheet '{ActiveWorksheet.Name}'.");
+        var selected = sheet.Selection.GetSelectedColumns().Where(index => index >= 0 && index < sheet.ColumnCount)
+            .Select(index => sheet.Columns[index]).OfType<NativeColumn<double>>().Where(column => column.RowCount > 0).ToArray();
+        var x = selected.Length > 1 ? selected[0] : columns.FirstOrDefault(column => column.Designation == ColumnDesignation.X);
+        var y = selected.LastOrDefault() ?? columns.FirstOrDefault(column => column.Designation == ColumnDesignation.Y)
+            ?? columns.LastOrDefault(column => column != x) ?? columns[0];
+        if (x == y) x = null;
+        ActiveGraph = AnalysisSession.CreateWorksheetPlot(plotKind, y, x);
+        Explorer.LoadProject(CurrentProject);
+        StatusText = $"Created {plotKind} from '{sheet.Name}'.";
+        return true;
     }
 
     public void SetPlotTool(GraphToolMode mode)
@@ -976,10 +947,11 @@ public class MainViewModel : INotifyPropertyChanged
     public void OpenPlotSetup()
     {
         var vm = new PlotSetupViewModel(
-            CurrentProject,
+            AnalysisSession,
             createdGraph =>
             {
                 ActiveGraph = createdGraph;
+                Explorer.LoadProject(CurrentProject);
                 Log.AddInfo($"Created graph '{createdGraph.Name}' via Plot Setup.");
             },
             () => ActiveGraph);

@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Pf.Core\Pf.Core.csproj" />
     <ProjectReference Include="..\Pf.Data\Pf.Data.csproj" />
+    <ProjectReference Include="..\Pf.Plot\Pf.Plot.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

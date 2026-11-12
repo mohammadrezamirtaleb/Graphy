@@ -2,10 +2,12 @@ using System;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
+using Pf.Api;
 using Pf.Core;
 using Pf.Data;
 using Pf.IO;
 using Pf.Plot;
+using SkiaSharp;
 using Xunit;
 
 namespace Pf.UnitTests;
@@ -41,7 +43,9 @@ public class ProjectStorageTests
             ProjectStorage.Save(project, path, folderMode);
             string beforeName = project.Name;
             project.Name = "Changed";
-            project.RootFolder.AddItem(new GraphModel("Important figure"));
+            var unsupported = new GraphModel("Important figure");
+            unsupported.BottomAxis.Linkage = AxisLinkage.CreateFormula(unsupported.LeftAxis, value => value);
+            project.RootFolder.AddItem(unsupported);
             var error = Assert.Throws<NotSupportedException>(() => ProjectStorage.Save(project, path, folderMode));
             Assert.Contains("Important figure", error.Message, StringComparison.Ordinal);
             Assert.Equal(beforeName, ProjectStorage.Load(path).Name);
@@ -51,6 +55,115 @@ public class ProjectStorageTests
             if (folderMode && Directory.Exists(path)) Directory.Delete(path, true);
             else if (File.Exists(path)) File.Delete(path);
         }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GraphRoundTrip_RestoresEditableSettingsAndLinksToWorkbookColumns(bool folderMode)
+    {
+        var project = CreateTestProject();
+        var session = new PlotforgeSession(project);
+        var sheet = Assert.IsType<Workbook>(project.RootFolder.Subfolders[0].Items[0])[0];
+        var x = Assert.IsType<NativeColumn<double>>(sheet[0]);
+        var y = Assert.IsType<NativeColumn<double>>(sheet[1]);
+        var graph = session.CreateWorksheetPlot(PlotKind.Scatter, y, x);
+        graph.Title = "Editable spectrum";
+        graph.Legend.FontSize = 17;
+        graph.BottomAxis.Scale = new Log10Scale(1, 100);
+        graph.BottomAxis.Formatter.Precision = 5;
+        graph.PrimaryLayer.NormalizedBounds = new SKRect(0.1f, 0.2f, 0.8f, 0.9f);
+        Assert.IsType<ScatterSeries>(graph.Series[0]).FillColor = SKColors.Orange;
+        var inset = graph.CreateInsetLayer(new SKRect(0.5f, 0.5f, 1, 1));
+        inset.AddSeries(new HistogramPlotSeries { YColumn = y, BinCount = 12 });
+        inset.BottomAxis.Linkage = AxisLinkage.CreateOffset(graph.BottomAxis, 2);
+        graph.Annotations.Add(new TextAnnotation { Text = "Peak" });
+        graph.LeftAxis.Context = new LiveFieldContext { Graph = graph, Worksheet = sheet, Column = y };
+        string path = Path.Combine(Path.GetTempPath(), $"graph_roundtrip_{Guid.NewGuid():N}.pfp");
+        try
+        {
+            ProjectStorage.Save(project, path, folderMode);
+            var loaded = ProjectStorage.Load(path);
+            var reopened = Assert.IsType<GraphModel>(Assert.Single(loaded.RootFolder.Items));
+            var loadedSheet = Assert.IsType<Workbook>(loaded.RootFolder.Subfolders[0].Items[0])[0];
+            Assert.Equal(graph.Id, reopened.Id);
+            Assert.Equal(graph.Title, reopened.Title);
+            Assert.Equal(17, reopened.Legend.FontSize);
+            Assert.Equal(5, reopened.BottomAxis.Formatter.Precision);
+            Assert.IsType<Log10Scale>(reopened.BottomAxis.Scale);
+            Assert.Equal(graph.PrimaryLayer.NormalizedBounds, reopened.PrimaryLayer.NormalizedBounds);
+            var scatter = Assert.IsType<ScatterSeries>(Assert.Single(reopened.Series));
+            Assert.Equal(SKColors.Orange, scatter.FillColor);
+            Assert.Same(loadedSheet[0], scatter.XColumn);
+            Assert.Same(loadedSheet[1], scatter.YColumn);
+            var histogram = Assert.IsType<HistogramPlotSeries>(Assert.Single(reopened.Layers[1].Series));
+            Assert.Equal(12, histogram.BinCount);
+            Assert.Same(reopened.BottomAxis, reopened.Layers[1].BottomAxis.Linkage!.MasterAxis);
+            Assert.Equal(2, reopened.Layers[1].BottomAxis.Linkage!.Offset);
+            Assert.Equal("Peak", Assert.IsType<TextAnnotation>(Assert.Single(reopened.Annotations)).Text);
+            Assert.Same(loadedSheet[1], histogram.YColumn);
+        }
+        finally
+        {
+            if (folderMode && Directory.Exists(path)) Directory.Delete(path, true);
+            else if (File.Exists(path)) File.Delete(path);
+        }
+    }
+
+    [Theory]
+    [InlineData(PlotKind.Line, typeof(LineSeries))]
+    [InlineData(PlotKind.Scatter, typeof(ScatterSeries))]
+    [InlineData(PlotKind.LineAndSymbol, typeof(LineAndSymbolSeries))]
+    [InlineData(PlotKind.Column, typeof(BarSeries))]
+    [InlineData(PlotKind.Bar, typeof(BarSeries))]
+    [InlineData(PlotKind.Histogram, typeof(HistogramPlotSeries))]
+    [InlineData(PlotKind.Box, typeof(BoxPlotSeries))]
+    [InlineData(PlotKind.Violin, typeof(ViolinPlotSeries))]
+    public void CreateWorksheetPlot_UsesCorrectSeriesAndSupportsUndoRedo(PlotKind kind, Type expected)
+    {
+        var project = CreateTestProject();
+        var session = new PlotforgeSession(project);
+        var sheet = Assert.IsType<Workbook>(project.RootFolder.Subfolders[0].Items[0])[0];
+        var graph = session.CreateWorksheetPlot(kind, Assert.IsType<NativeColumn<double>>(sheet[1]),
+            kind is PlotKind.Column or PlotKind.Bar ? null : Assert.IsType<NativeColumn<double>>(sheet[0]));
+        var series = Assert.Single(graph.Series);
+        Assert.IsType(expected, series);
+        Assert.Same(sheet[1], series.YColumn);
+        Assert.Same(kind is PlotKind.Histogram or PlotKind.Box or PlotKind.Violin or PlotKind.Column or PlotKind.Bar ? null : sheet[0], series.XColumn);
+        if (series is BarSeries bar)
+        {
+            Assert.Equal(kind == PlotKind.Bar ? BarOrientation.Horizontal : BarOrientation.Vertical, bar.Orientation);
+            var (minX, maxX, minY, maxY) = bar.GetDataBounds();
+            Assert.Equal(0, minX);
+            Assert.Equal(0, minY);
+            Assert.Equal(kind == PlotKind.Bar ? 0 : 49, maxX);
+            Assert.Equal(kind == PlotKind.Bar ? 49 : 0, maxY);
+        }
+        session.Commands.Undo();
+        Assert.Empty(project.RootFolder.Items);
+        session.Commands.Redo();
+        Assert.Same(graph, Assert.Single(project.RootFolder.Items));
+    }
+
+    [Fact]
+    public void ConfiguredPlot_AppendUsesSelectedTypeAndUndoRestoresBounds()
+    {
+        var project = CreateTestProject();
+        var session = new PlotforgeSession(project);
+        var sheet = Assert.IsType<Workbook>(project.RootFolder.Subfolders[0].Items[0])[0];
+        var source = Assert.IsType<NativeColumn<double>>(sheet[1]);
+        var graph = session.CreateWorksheetPlot(PlotKind.Line, source);
+        graph.BottomAxis.Scale.Min = -10;
+        var suggestion = new PlotSuggestion { PlotType = SuggestedPlotType.Histogram };
+        suggestion.YColumns.Add(source);
+
+        session.AppendConfiguredPlot(graph, suggestion);
+        Assert.IsType<HistogramPlotSeries>(graph.Series[1]);
+        session.Commands.Undo();
+        Assert.IsType<LineSeries>(Assert.Single(graph.Series));
+        Assert.Equal(-10, graph.BottomAxis.Scale.Min);
+        session.Commands.Redo();
+        Assert.IsType<HistogramPlotSeries>(graph.Series[1]);
     }
 
     [Fact]

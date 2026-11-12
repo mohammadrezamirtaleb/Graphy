@@ -6,6 +6,7 @@
         xmlns:dock="clr-namespace:AvalonDock;assembly=AvalonDock"
         xmlns:ad="clr-namespace:AvalonDock.Controls;assembly=AvalonDock"
         xmlns:layout="clr-namespace:AvalonDock.Layout;assembly=AvalonDock"
+        xmlns:api="clr-namespace:Pf.Api;assembly=Pf.Api"
         xmlns:analysis="clr-namespace:Pf.Analysis;assembly=Pf.Analysis"
         xmlns:vm="clr-namespace:Pf.App.ViewModels"
         xmlns:views="clr-namespace:Pf.App.Views"
@@ -188,130 +189,130 @@
                 <Separator />
                 <MenuItem Header="No recent data sources" IsEnabled="False" ToolTip="Data-source history is not tracked yet. Project-file history is available under File." />
             </MenuItem>
-            <MenuItem Header="_Plot">
+            <MenuItem x:Name="PlotMenu" Header="_Plot">
                 <MenuItem Header="_Plot Gallery &amp; Tabs..." Command="{Binding OpenPlotGalleryCommand}" InputGestureText="Ctrl+Shift+G" FontWeight="SemiBold" ToolTip="Open the visual Plot Tabs gallery matching OriginPro." />
                 <Separator Background="{DynamicResource StudioBorder}" />
                 
                 <!-- 1. Scatter, Line -->
                 <MenuItem Header="Scatter, Line">
-                    <MenuItem Header="Scatter" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Scatter Central" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Scatter + Rug" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Bubble + Color Mapped" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Ternary" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Scatter" Command="{Binding CreateWorksheetPlotCommand}" CommandParameter="{x:Static api:PlotKind.Scatter}" />
+                    <MenuItem Header="Scatter Central" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Scatter + Rug" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Bubble + Color Mapped" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Ternary" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                     <Separator />
-                    <MenuItem Header="Line" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Spline" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Spline Connected" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Line + Symbol" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Y Error" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Error Band" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Line" Command="{Binding CreateWorksheetPlotCommand}" CommandParameter="{x:Static api:PlotKind.Line}" />
+                    <MenuItem Header="Spline" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Spline Connected" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Line + Symbol" Command="{Binding CreateWorksheetPlotCommand}" CommandParameter="{x:Static api:PlotKind.LineAndSymbol}" />
+                    <MenuItem Header="Y Error" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Error Band" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                     <Separator />
-                    <MenuItem Header="Lollipop Plot" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Row-wise..." Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Line Series" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Before - After" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Lollipop Plot" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Row-wise..." IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Line Series" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Before - After" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                     <Separator />
-                    <MenuItem Header="Double-Y" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Double-Y Column - Line" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Double-Y" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Double-Y Column - Line" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                 </MenuItem>
 
                 <!-- 2. Column, Bar, Pie, Area -->
                 <MenuItem Header="Column, Bar, Pie, Area">
-                    <MenuItem Header="Column" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Bar" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Stacked Column" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Stacked Bar" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="100% Stacked Column" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Floating Column" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Column" Command="{Binding CreateWorksheetPlotCommand}" CommandParameter="{x:Static api:PlotKind.Column}" />
+                    <MenuItem Header="Bar" Command="{Binding CreateWorksheetPlotCommand}" CommandParameter="{x:Static api:PlotKind.Bar}" />
+                    <MenuItem Header="Stacked Column" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Stacked Bar" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="100% Stacked Column" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Floating Column" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                     <Separator />
-                    <MenuItem Header="Pie Chart" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Doughnut" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Pie Chart" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Doughnut" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                     <Separator />
-                    <MenuItem Header="Area" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Stacked Area" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Area" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Stacked Area" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                 </MenuItem>
 
                 <!-- 3. Box, Histogram, Violin -->
                 <MenuItem Header="Box, Histogram, Violin">
-                    <MenuItem Header="Box Plot" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Grouped Box Plot" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Histogram" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Stacked Histogram" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Violin Plot" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Half Violin + Data" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Box + Dot" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Box Plot" Command="{Binding CreateWorksheetPlotCommand}" CommandParameter="{x:Static api:PlotKind.Box}" />
+                    <MenuItem Header="Grouped Box Plot" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Histogram" Command="{Binding CreateWorksheetPlotCommand}" CommandParameter="{x:Static api:PlotKind.Histogram}" />
+                    <MenuItem Header="Stacked Histogram" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Violin Plot" Command="{Binding CreateWorksheetPlotCommand}" CommandParameter="{x:Static api:PlotKind.Violin}" />
+                    <MenuItem Header="Half Violin + Data" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Box + Dot" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                 </MenuItem>
 
                 <!-- 4. Distribution, Correlation -->
                 <MenuItem Header="Distribution, Correlation">
-                    <MenuItem Header="2D Kernel Density" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Scatter Matrix" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Correlation Matrix" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Q-Q Plot" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Bland-Altman" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="2D Kernel Density" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Scatter Matrix" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Correlation Matrix" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Q-Q Plot" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Bland-Altman" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                 </MenuItem>
 
                 <!-- 5. Contour, Heatmap, 3D -->
                 <MenuItem Header="Contour, Heatmap, 3D">
-                    <MenuItem Header="Heatmap" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Contour - Color Fill" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Contour - Lines" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Heatmap" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Contour - Color Fill" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Contour - Lines" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                     <Separator />
-                    <MenuItem Header="3D Surface" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="3D Scatter" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="3D Col / Bar" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="3D Surface" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="3D Scatter" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="3D Col / Bar" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                 </MenuItem>
 
                 <!-- 6. Quality Charts -->
                 <MenuItem Header="Quality Charts">
-                    <MenuItem Header="Pareto Chart" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Probability Plot" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Gage R&amp;R" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Process Capability" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Pareto Chart" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Probability Plot" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Gage R&amp;R" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Process Capability" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                 </MenuItem>
 
                 <!-- 7. Control Charts -->
                 <MenuItem Header="Control Charts">
-                    <MenuItem Header="X-bar &amp; R Chart" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="X-bar &amp; S Chart" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="I-MR Chart" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="p-Chart" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="X-bar &amp; R Chart" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="X-bar &amp; S Chart" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="I-MR Chart" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="p-Chart" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                 </MenuItem>
 
                 <!-- 8. Time Series -->
                 <MenuItem Header="Time Series">
-                    <MenuItem Header="Time Series Line" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Stacked Time Series" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Candlestick" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Time Series Line" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Stacked Time Series" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Candlestick" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                 </MenuItem>
 
                 <!-- 9. Hierarchical -->
                 <MenuItem Header="Hierarchical">
-                    <MenuItem Header="Treemap" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Sunburst" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Dendrogram" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Treemap" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Sunburst" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Dendrogram" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                 </MenuItem>
 
                 <!-- 10. Relational, Flow Diagram -->
                 <MenuItem Header="Relational, Flow Diagram">
-                    <MenuItem Header="Sankey Diagram" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Alluvial" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Chord Diagram" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Sankey Diagram" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Alluvial" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Chord Diagram" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                 </MenuItem>
 
                 <!-- 11. Extended Templates -->
                 <MenuItem Header="Extended Templates">
-                    <MenuItem Header="Nature Preset" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Science Preset" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="IEEE Preset" Command="{Binding OpenPlotGalleryCommand}" />
-                    <MenuItem Header="Multi-Panel 2x2" Command="{Binding OpenPlotGalleryCommand}" />
+                    <MenuItem Header="Nature Preset" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Science Preset" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="IEEE Preset" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
+                    <MenuItem Header="Multi-Panel 2x2" IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                 </MenuItem>
 
                 <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="Graph Maker..." Command="{Binding OpenPlotSetupCommand}" />
                 <MenuItem Header="Template Library..." Command="{Binding OpenPlotGalleryCommand}" />
-                <MenuItem Header="Template Center..." Command="{Binding OpenPlotGalleryCommand}" />
+                <MenuItem Header="Template Center..." IsEnabled="False" ToolTipService.ShowOnDisabled="True" ToolTip="This option is not available yet." />
                 
                 <Separator Background="{DynamicResource StudioBorder}" />
                 <MenuItem Header="_Graph Customization &amp; Inspector..." Command="{Binding OpenElementPropertiesCommand}" InputGestureText="Ctrl+G" />

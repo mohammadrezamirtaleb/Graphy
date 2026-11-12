@@ -24,7 +24,9 @@ public static partial class ProjectStorage
 {
     private static MigrationRegistry DefaultMigrations()
     {
-        var registry = new MigrationRegistry(); registry.Register(new ProjectV1ToV2Migration()); return registry;
+        var registry = new MigrationRegistry(); registry.Register(new ProjectV1ToV2Migration());
+        registry.Register(new ProjectV2ToV3Migration());
+        return registry;
     }
 
     private static string StorageKind(ColumnBase column) => column switch

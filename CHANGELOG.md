@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Save and reopen editable worksheet plots in project schema 3 with linked source columns, layers, axes, styles and annotations.
 - Added OriginPro-matching visual Plot Gallery & Tabs (`Ctrl+Shift+G`) containing all 11 categories (`Scatter, Line`, `Column, Bar, Pie, Area`, `Box, Histogram, Violin`, `Distribution, Correlation`, `Contour, Heatmap, 3D`, `Quality Charts`, `Control Charts`, `Time Series`, `Hierarchical`, `Relational, Flow Diagram`, `Extended Templates`), quick actions (`Graph Maker`, `Template Library`, `Template Center`), vector chart thumbnail icons, search filtering, and direct `_Plot` menu navigation.
 - Added Run Graphy.bat to launch the Release application, building it on first use with actionable failure messages.
 
@@ -24,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
 
 ### Fixed
+- Route supported Plot menu and gallery entries to the correct series through undoable API commands.
+- Fit horizontal bars to the displayed axes and include the baseline in the plot bounds.
 - Fixed scatter marker clipping on bitmaps smaller than the marker and on bitmaps with padded rows.
 - Fixed analysis previews being blocked by unused parameters and saved recalculations picking up unrelated columns from the current dialog.
 - Replaced native menu-item, popup and tooltip frames with stroke-free rounded surfaces; menu groups use spacing instead of bright separator lines.

@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Pf.Core;
 using Pf.Data;
+using Pf.Plot;
 
 namespace Pf.App.ViewModels;
 
@@ -136,6 +137,8 @@ public class ProjectExplorerViewModel : INotifyPropertyChanged
                 }
                 parentNode.Children.Add(wbNode);
             }
+            else if (item is GraphModel graph)
+                parentNode.Children.Add(new ProjectNodeViewModel(graph, "Graph"));
         }
     }
 

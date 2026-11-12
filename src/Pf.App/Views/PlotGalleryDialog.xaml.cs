@@ -57,7 +57,7 @@ public partial class PlotGalleryDialog : Window
                 PlotsItemsControl.ItemsSource = selectedCat.Plots;
                 if (StatusInfoText != null)
                 {
-                    StatusInfoText.Text = $"{selectedCat.Name}: {selectedCat.Plots.Count} plot types available.";
+                    StatusInfoText.Text = $"{selectedCat.Name}: {selectedCat.Plots.Count(plot => plot.IsAvailable)} supported plot types.";
                 }
             }
         }
@@ -86,26 +86,14 @@ public partial class PlotGalleryDialog : Window
 
     private void OnPlotTileClicked(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is PlotTypeEntry entry)
+        if (sender is not Button { Tag: PlotTypeEntry { Kind: { } kind } entry }) return;
+        if (!_mainViewModel.TryCreateWorksheetPlot(kind))
         {
-            SelectedPlot = entry;
-            ApplyPlotSelection(entry);
-            DialogResult = true;
-            Close();
+            StatusInfoText.Text = _mainViewModel.StatusText;
+            return;
         }
-    }
-
-    private void ApplyPlotSelection(PlotTypeEntry entry)
-    {
-        // Map to PlotKind or trigger appropriate plot creation in MainViewModel
-        PlotKind kind = entry.Id switch
-        {
-            "scatter" or "scatter_central" or "scatter_rug" or "bubble_colormapped" or "ternary" => PlotKind.Scatter,
-            "column" or "bar" or "stacked_column" or "stacked_bar" or "stacked_col_100" or "floating_col" => PlotKind.Bar,
-            _ => PlotKind.Line
-        };
-
-        _mainViewModel.CreatePlotFromActiveWorksheet(kind);
+        SelectedPlot = entry;
+        DialogResult = true;
     }
 
     private void OnGraphMakerClicked(object sender, RoutedEventArgs e)
@@ -118,16 +106,6 @@ public partial class PlotGalleryDialog : Window
     {
         // Select Extended Templates tab
         CategoryListBox.SelectedIndex = PlotGalleryCatalog.Categories.Count - 1;
-    }
-
-    private void OnTemplateCenterClicked(object sender, RoutedEventArgs e)
-    {
-        MessageBox.Show(
-            this,
-            "Graphy Template Center provides online templates from the community and journal publishers.\nTemplate repository is up to date.",
-            "Graphy Template Center",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
     }
 
     private void OnOpenPlotSetupClicked(object sender, RoutedEventArgs e)

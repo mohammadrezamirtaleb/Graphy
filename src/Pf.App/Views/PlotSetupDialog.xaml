@@ -66,13 +66,13 @@
 
                         <!-- Plot Kind Override -->
                         <TextBlock Text="Plot Kind:" FontWeight="Medium" Foreground="{DynamicResource StudioMuted}" Margin="0,0,0,4" />
-                        <ComboBox SelectedValue="{Binding SelectedPlotType}"
+                        <ComboBox SelectedValue="{Binding SelectedPlotType}" SelectedValuePath="Tag"
                                   Background="{DynamicResource StudioRaised}" Foreground="{DynamicResource StudioText}" Padding="6,4" Margin="0,0,0,8">
-                            <ComboBoxItem Content="Line" Tag="{x:Static plot:SuggestedPlotType.Line}" IsSelected="True" />
+                            <ComboBoxItem Content="Line" Tag="{x:Static plot:SuggestedPlotType.Line}" />
                             <ComboBoxItem Content="Scatter" Tag="{x:Static plot:SuggestedPlotType.Scatter}" />
                             <ComboBoxItem Content="Line + Symbol" Tag="{x:Static plot:SuggestedPlotType.LineAndSymbol}" />
                             <ComboBoxItem Content="Grouped Bar" Tag="{x:Static plot:SuggestedPlotType.BarGrouped}" />
-                            <ComboBoxItem Content="Stacked Bar" Tag="{x:Static plot:SuggestedPlotType.BarStacked}" />
+                            <ComboBoxItem Content="Histogram" Tag="{x:Static plot:SuggestedPlotType.Histogram}" />
                         </ComboBox>
                     </StackPanel>
                 </ScrollViewer>

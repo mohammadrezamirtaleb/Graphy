@@ -5,6 +5,7 @@
 
 using System;
 using System.Collections.Generic;
+using Pf.Api;
 
 namespace Pf.App.Models;
 
@@ -16,7 +17,22 @@ public record PlotTypeEntry(
     string Name,
     string Category,
     string Description,
-    string IconType);
+    string IconType)
+{
+    /// <summary>The implemented renderer for this tile, when available.</summary>
+    public PlotKind? Kind => Id switch
+    {
+        "line" => PlotKind.Line, "scatter" => PlotKind.Scatter, "line_symbol" => PlotKind.LineAndSymbol,
+        "column" => PlotKind.Column, "bar" => PlotKind.Bar, "histogram" => PlotKind.Histogram,
+        "box_plot" => PlotKind.Box, "violin" => PlotKind.Violin, _ => null
+    };
+
+    /// <summary>Indicates that the tile has a matching renderer.</summary>
+    public bool IsAvailable => Kind.HasValue;
+
+    /// <summary>Explains the tile and its availability.</summary>
+    public string AvailabilityDescription => IsAvailable ? Description : "This plot type is not available yet.";
+}
 
 /// <summary>
 /// Represents a category tab in the Plot Gallery matching OriginPro's plot tabs.

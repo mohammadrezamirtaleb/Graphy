@@ -20,6 +20,39 @@ namespace Pf.UiTests;
 public sealed class StudioNavigationTests
 {
     [Fact]
+    public void PlotMenu_HistogramCreatesEditableGraphAndUnsupportedPlotIsDisabled()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var window = new MainWindow();
+                var plot = Assert.IsType<MenuItem>(window.FindName("PlotMenu"));
+                var distributions = Assert.Single(plot.Items.OfType<MenuItem>(), item => Equals(item.Header, "Box, Histogram, Violin"));
+                var histogram = Assert.Single(distributions.Items.OfType<MenuItem>(), item => Equals(item.Header, "Histogram"));
+                var stacked = Assert.Single(distributions.Items.OfType<MenuItem>(), item => Equals(item.Header, "Stacked Histogram"));
+                Assert.False(stacked.IsEnabled);
+                window.Dispatcher.Invoke(static () => { }, System.Windows.Threading.DispatcherPriority.ContextIdle);
+                var command = Assert.IsAssignableFrom<ICommand>(histogram.Command);
+                Assert.True(command.CanExecute(histogram.CommandParameter));
+                command.Execute(histogram.CommandParameter);
+                var graph = Assert.IsType<Pf.Plot.GraphModel>(window.ViewModel.ActiveGraph);
+                Assert.IsType<Pf.Plot.HistogramPlotSeries>(Assert.Single(graph.Series));
+                Assert.Contains(window.ViewModel.Explorer.RootNodes[0].Children, node => ReferenceEquals(graph, node.Model));
+                window.ViewModel.Undo();
+                Assert.Null(window.ViewModel.ActiveGraph);
+                Assert.DoesNotContain(window.ViewModel.Explorer.RootNodes[0].Children, node => ReferenceEquals(graph, node.Model));
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { failure = error; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(20)));
+        if (failure != null) throw new AggregateException(failure);
+    }
+
+    [Fact]
     public void CapabilityMenus_ExposeExistingCommandsWithoutEmptyPlaceholders()
     {
         var shell = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "Shell.xaml"));

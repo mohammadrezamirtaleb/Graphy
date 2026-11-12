@@ -452,6 +452,16 @@ public class BarSeries : PlotSeriesBase
     public int TotalSeriesCount { get; set; } = 1;
     public bool IsStacked { get; set; }
 
+    public override (double MinX, double MaxX, double MinY, double MaxY) GetDataBounds()
+    {
+        var (minX, maxX, minY, maxY) = base.GetDataBounds();
+        minY = Math.Min(minY, BaseValue);
+        maxY = Math.Max(maxY, BaseValue);
+        return Orientation == BarOrientation.Horizontal
+            ? (minY, maxY, minX, maxX)
+            : (minX, maxX, minY, maxY);
+    }
+
     public override SceneNode GenerateSceneNodes(CoordinateTransform transform)
     {
         ArgumentNullException.ThrowIfNull(transform);
@@ -478,6 +488,8 @@ public class BarSeries : PlotSeriesBase
 
                 double xVal = xSpan.IsEmpty ? i : (i < xSpan.Length ? xSpan[i] : i);
                 double yVal = ySpan[i];
+
+                if (!double.IsFinite(xVal) || !double.IsFinite(yVal)) continue;
 
                 SKRect barRect;
                 if (Orientation == BarOrientation.Vertical)

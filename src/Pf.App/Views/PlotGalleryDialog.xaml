@@ -104,7 +104,7 @@
                         </Button>
 
                         <!-- Template Center -->
-                        <Button Grid.Column="2" Click="OnTemplateCenterClicked" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Online &amp; Cloud Template Center">
+                        <Button Grid.Column="2" IsEnabled="False" ToolTipService.ShowOnDisabled="True" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Online templates are not available yet.">
                             <StackPanel HorizontalAlignment="Center">
                                 <Border Width="22" Height="18" Background="#2196F3" CornerRadius="2" HorizontalAlignment="Center">
                                     <TextBlock Text="☁️" FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -166,7 +166,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Button Click="OnPlotTileClicked" Tag="{Binding}" Background="Transparent" BorderThickness="0" Margin="6" Cursor="Hand" ToolTip="{Binding Description}">
+                            <Button Click="OnPlotTileClicked" Tag="{Binding}" Background="Transparent" BorderThickness="0" Margin="6" Cursor="Hand" IsEnabled="{Binding IsAvailable}" ToolTipService.ShowOnDisabled="True" ToolTip="{Binding AvailabilityDescription}">
                                 <Button.Template>
                                     <ControlTemplate TargetType="Button">
                                         <Border x:Name="TileBorder" Background="#FFFFFF" BorderBrush="Transparent" BorderThickness="1" CornerRadius="3" Padding="6" Width="92" Height="96">

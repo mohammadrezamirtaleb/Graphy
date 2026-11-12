@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using Pf.Api;
 using Pf.Core;
 using Pf.Data;
 using Pf.Plot;
@@ -13,6 +14,7 @@ namespace Pf.App.ViewModels;
 public class PlotSetupViewModel : INotifyPropertyChanged
 {
     private readonly Project _project;
+    private readonly PlotforgeSession _session;
     private readonly Action<GraphModel> _onGraphCreated;
     private readonly Func<GraphModel?> _getActiveGraph;
 
@@ -105,16 +107,17 @@ public class PlotSetupViewModel : INotifyPropertyChanged
     public WpfCommand ToggleYColumnCommand { get; }
 
     public PlotSetupViewModel(
-        Project project,
+        PlotforgeSession session,
         Action<GraphModel> onGraphCreated,
         Func<GraphModel?> getActiveGraph)
     {
-        _project = project ?? throw new ArgumentNullException(nameof(project));
+        _session = session ?? throw new ArgumentNullException(nameof(session));
+        _project = session.Project;
         _onGraphCreated = onGraphCreated ?? throw new ArgumentNullException(nameof(onGraphCreated));
         _getActiveGraph = getActiveGraph ?? throw new ArgumentNullException(nameof(getActiveGraph));
 
-        CreatePlotCommand = new RelayCommand(CreatePlot);
-        AddToActiveGraphCommand = new RelayCommand(AddToActiveGraph, () => _getActiveGraph() != null);
+        CreatePlotCommand = new RelayCommand(CreatePlot, () => SelectedYColumns.Count > 0);
+        AddToActiveGraphCommand = new RelayCommand(AddToActiveGraph, () => _getActiveGraph() != null && SelectedYColumns.Count > 0);
         ToggleYColumnCommand = new RelayCommand(p => ToggleYColumn(p as IColumn));
 
         RefreshWorksheets();
@@ -164,6 +167,7 @@ public class PlotSetupViewModel : INotifyPropertyChanged
             for (int i = 0; i < SelectedWorksheet.ColumnCount; i++)
             {
                 var col = SelectedWorksheet.Columns[i];
+                if (col is not NativeColumn<double> { RowCount: > 0 }) continue;
                 AvailableColumns.Add(col);
 
                 if (col.Designation == ColumnDesignation.X && SelectedXColumn == null)
@@ -185,10 +189,11 @@ public class PlotSetupViewModel : INotifyPropertyChanged
             {
                 SelectedXColumn = AvailableColumns[0];
             }
-            if (SelectedYColumns.Count == 0 && AvailableColumns.Count > 1)
+            if (SelectedYColumns.Count == 0 && AvailableColumns.Count > 0)
             {
-                SelectedYColumns.Add(AvailableColumns[1]);
+                SelectedYColumns.Add(AvailableColumns.FirstOrDefault(column => column != SelectedXColumn) ?? AvailableColumns[0]);
             }
+            if (SelectedXColumn != null && SelectedYColumns.Contains(SelectedXColumn)) SelectedXColumn = null;
         }
 
         UpdateSuggestions();
@@ -214,7 +219,7 @@ public class PlotSetupViewModel : INotifyPropertyChanged
         var ranked = SmartPlotEngine.Suggest(cols);
         foreach (var s in ranked)
         {
-            Suggestions.Add(s);
+            if (s.PlotType != SuggestedPlotType.BarStacked) Suggestions.Add(s);
         }
 
         if (Suggestions.Count > 0 && SelectedSuggestion == null)
@@ -239,40 +244,26 @@ public class PlotSetupViewModel : INotifyPropertyChanged
     {
         if (SelectedYColumns.Count == 0) return;
 
+        _onGraphCreated(_session.CreateConfiguredPlot(BuildSuggestion()));
+    }
+
+    public void AddToActiveGraph()
+    {
+        var graph = _getActiveGraph();
+        if (graph == null || SelectedYColumns.Count == 0) return;
+        _session.AppendConfiguredPlot(graph, BuildSuggestion());
+    }
+
+    private PlotSuggestion BuildSuggestion()
+    {
         var suggestion = new PlotSuggestion
         {
             PlotType = SelectedPlotType,
             XColumn = SelectedXColumn,
             YErrorColumn = SelectedYErrorColumn
         };
-        foreach (var y in SelectedYColumns)
-        {
-            suggestion.YColumns.Add(y);
-        }
-
-        var graph = suggestion.CreateGraph($"Graph{_project.RootFolder.Items.Count + 1}");
-        _project.RootFolder.AddItem(graph);
-        _onGraphCreated(graph);
-    }
-
-    public void AddToActiveGraph()
-    {
-        var activeGraph = _getActiveGraph();
-        if (activeGraph == null || SelectedYColumns.Count == 0) return;
-
-        foreach (var y in SelectedYColumns)
-        {
-            var series = new LineSeries
-            {
-                Name = !string.IsNullOrEmpty(y.LongName) ? y.LongName : y.Name,
-                XColumn = SelectedXColumn,
-                YColumn = y
-            };
-            activeGraph.AddSeries(series);
-        }
-
-        activeGraph.AutoFitBounds();
-        activeGraph.Touch();
+        foreach (var y in SelectedYColumns) suggestion.YColumns.Add(y);
+        return suggestion;
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)

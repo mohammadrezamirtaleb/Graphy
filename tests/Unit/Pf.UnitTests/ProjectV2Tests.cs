@@ -44,8 +44,10 @@ public sealed class ProjectV2Tests
         finally { if (Directory.Exists(path)) Directory.Delete(path, true); else if (File.Exists(path)) File.Delete(path); }
     }
 
-    [Fact]
-    public void Version1_MigratesAutomaticallyAndRejectsFutureVersions()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void LegacyWorkbook_MigratesAutomaticallyAndRejectsFutureVersions(int version)
     {
         string path = Path.Combine(Path.GetTempPath(), "pfv1-" + Guid.NewGuid().ToString("N") + ".pfp");
         Guid columnId = Guid.NewGuid();
@@ -53,7 +55,7 @@ public sealed class ProjectV2Tests
         {
             using (var archive = ZipFile.Open(path, ZipArchiveMode.Create))
             {
-                WriteText(archive, "manifest.json", "{\"Format\":\"PlotforgeProject\",\"SchemaVersion\":1}");
+                WriteText(archive, "manifest.json", JsonSerializer.Serialize(new { Format = "PlotforgeProject", SchemaVersion = version }));
                 WriteText(archive, "project.json", JsonSerializer.Serialize(new
                 {
                     Name = "Legacy", Workbooks = new[] { new { Name = "Book", Sheets = new[] { new { Name = "Data", Columns = new[] { new { Name = "X", Id = columnId, RowCount = 3 } } } } } }

@@ -7,13 +7,14 @@ using System.Text;
 using System.Text.Json;
 using Pf.Core;
 using Pf.Data;
+using Pf.Plot;
 
 namespace Pf.IO;
 
 public class ProjectManifest
 {
     public string Format { get; set; } = "PlotforgeProject";
-    public int SchemaVersion { get; set; } = 2;
+    public int SchemaVersion { get; set; } = 3;
     public string AppVersion { get; set; } = "0.1.0";
     public string Title { get; set; } = string.Empty;
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
@@ -65,7 +66,7 @@ public class MigrationRegistry
 
 public static partial class ProjectStorage
 {
-    public const int CurrentSchemaVersion = 2;
+    public const int CurrentSchemaVersion = 3;
     public const long MaxDecompressedBytes = 2L * 1024 * 1024 * 1024; // 2 GB
     public const int MaxCompressionRatio = 100;
 
@@ -297,11 +298,11 @@ public static partial class ProjectStorage
             Variables = new Dictionary<string, string>(project.Variables, StringComparer.Ordinal),
             Settings = new Dictionary<string, string>(project.Settings, StringComparer.Ordinal),
             Id = project.Id,
-            RootFolder = BuildFolderDto(project.RootFolder)
+            RootFolder = BuildFolderDto(project.RootFolder, CreateGraphOptions(project.RootFolder))
         };
     }
 
-    private static FolderDto BuildFolderDto(Folder folder)
+    private static FolderDto BuildFolderDto(Folder folder, JsonSerializerOptions graphOptions)
     {
         var dto = new FolderDto
         {
@@ -311,7 +312,7 @@ public static partial class ProjectStorage
 
         foreach (var sub in folder.Subfolders)
         {
-            dto.Subfolders.Add(BuildFolderDto(sub));
+            dto.Subfolders.Add(BuildFolderDto(sub, graphOptions));
         }
 
         foreach (var item in folder.Items)
@@ -352,6 +353,10 @@ public static partial class ProjectStorage
                     wbDto.Sheets.Add(sheetDto);
                 }
                 dto.Workbooks.Add(wbDto);
+            }
+            else if (item is GraphModel graph)
+            {
+                dto.Graphs.Add(CaptureGraph(graph, graphOptions));
             }
             else
             {
@@ -455,7 +460,7 @@ public static partial class ProjectStorage
         foreach (var pair in dto.Variables) project.Variables[pair.Key] = pair.Value;
         foreach (var pair in dto.Settings) project.Settings[pair.Key] = pair.Value;
         var mirrors = new List<(Worksheet Sheet, ColumnBase Placeholder, Guid Source)>();
-        if (dto.RootFolder != null && (dto.RootFolder.Subfolders.Count > 0 || dto.RootFolder.Workbooks.Count > 0))
+        if (dto.RootFolder != null && (dto.RootFolder.Subfolders.Count > 0 || dto.RootFolder.Workbooks.Count > 0 || dto.RootFolder.Graphs.Count > 0))
         {
             RestoreFolder(project.RootFolder, dto.RootFolder, dataBuffers, mirrors);
         }
@@ -465,6 +470,8 @@ public static partial class ProjectStorage
             RestoreFolder(project.RootFolder, dummyDto, dataBuffers, mirrors);
         }
         RestoreMirrors(project, mirrors);
+        if (dto.RootFolder != null)
+            RestoreGraphs(project.RootFolder, dto.RootFolder, CreateGraphOptions(project.RootFolder));
         return project;
     }
 
@@ -483,6 +490,7 @@ public static partial class ProjectStorage
         public string Name { get; set; } = string.Empty;
         public Guid Id { get; set; }
         public List<FolderDto> Subfolders { get; set; } = [];
+        public List<GraphDto> Graphs { get; set; } = [];
         public List<WorkbookDto> Workbooks { get; set; } = [];
     }
 

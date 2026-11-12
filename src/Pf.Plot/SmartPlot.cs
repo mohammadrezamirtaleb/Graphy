@@ -41,6 +41,17 @@ public class PlotSuggestion
         string titleX = XColumn != null ? XColumn.Name : "Index";
         graph.Title = $"{titleY} vs {titleX}";
 
+        foreach (var series in CreateSeries())
+            graph.AddSeries(series);
+
+        graph.AutoFitBounds();
+        return graph;
+    }
+
+    /// <summary>Creates new series for the selected plot and source columns.</summary>
+    public IReadOnlyList<IPlotSeries> CreateSeries()
+    {
+        var result = new List<IPlotSeries>();
         SKColor[] defaultColors =
         [
             SKColors.SteelBlue,
@@ -57,7 +68,7 @@ public class PlotSuggestion
             var color = defaultColors[colorIdx % defaultColors.Length];
             colorIdx++;
 
-            IPlotSeries series = PlotType switch
+            PlotSeriesBase series = PlotType switch
             {
                 SuggestedPlotType.Scatter => new ScatterSeries
                 {
@@ -82,6 +93,8 @@ public class PlotSuggestion
                     XColumn = XColumn,
                     YColumn = yCol,
                     FillColor = color,
+                    SeriesIndex = colorIdx - 1,
+                    TotalSeriesCount = YColumns.Count,
                     IsStacked = false
                 },
                 SuggestedPlotType.BarStacked => new BarSeries
@@ -92,6 +105,12 @@ public class PlotSuggestion
                     FillColor = color,
                     IsStacked = true
                 },
+                SuggestedPlotType.Histogram => new HistogramPlotSeries
+                {
+                    Name = !string.IsNullOrEmpty(yCol.LongName) ? yCol.LongName : yCol.Name,
+                    YColumn = yCol,
+                    FillColor = color
+                },
                 _ => new LineSeries
                 {
                     Name = !string.IsNullOrEmpty(yCol.LongName) ? yCol.LongName : yCol.Name,
@@ -101,11 +120,12 @@ public class PlotSuggestion
                 }
             };
 
-            graph.AddSeries(series);
+            if (PlotType != SuggestedPlotType.Histogram && YErrorColumn != null)
+                series.ErrorBars = new ErrorBarConfig { Direction = ErrorBarDirection.Y, UpperYErrorColumn = YErrorColumn };
+            result.Add(series);
         }
 
-        graph.AutoFitBounds();
-        return graph;
+        return result;
     }
 }
 
