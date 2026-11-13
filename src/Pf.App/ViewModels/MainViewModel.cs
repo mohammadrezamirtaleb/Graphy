@@ -346,7 +346,7 @@ public class MainViewModel : INotifyPropertyChanged
 
         _currentProject = CreateDefaultProject();
         Explorer.LoadProject(_currentProject);
-        Properties.SetContext(Commands, FormatPainter);
+        Properties.SetContext(Commands, FormatPainter, (target, property, value) => AnalysisSession.SetObjectProperty(target, property, value));
 
         var firstSheet = FindFirstWorksheet(_currentProject.RootFolder);
         if (firstSheet != null)

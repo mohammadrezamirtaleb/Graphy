@@ -20,6 +20,37 @@ namespace Pf.UiTests;
 public sealed class StudioNavigationTests
 {
     [Fact]
+    public void FigurePicker_SelectsAxisAndInspectorEditsThroughSession()
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                var window = new MainWindow();
+                var vm = window.ViewModel;
+                vm.LoadSpectroscopySampleCommand.Execute(null);
+                var graph = Assert.IsType<Pf.Plot.GraphModel>(vm.ActiveGraph);
+                var picker = Assert.IsType<ComboBox>(window.FindName("FigureElementPicker"));
+                picker.SelectedIndex = 1;
+                Assert.Same(graph.BottomAxis, vm.Properties.CurrentTarget);
+                var title = Assert.Single(vm.Properties.AllProperties, item => item.DisplayName == "Axis Title");
+                string original = graph.BottomAxis.Title;
+                title.Value = "Wavelength";
+                Assert.Equal("Wavelength", graph.BottomAxis.Title);
+                Assert.Contains(vm.Audit.Entries, entry => entry.ActionDescription == "SetObjectProperty");
+                vm.Undo();
+                Assert.Equal(original, graph.BottomAxis.Title);
+            }
+            catch (Exception error) when (error is not OutOfMemoryException) { failure = error; }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        Assert.True(thread.Join(TimeSpan.FromSeconds(20)));
+        if (failure != null) throw new AggregateException(failure);
+    }
+
+    [Fact]
     public void Shell_OpensEntirelyInsideTheWorkAreaOnAScaledDisplay()
     {
         Exception? failure = null;

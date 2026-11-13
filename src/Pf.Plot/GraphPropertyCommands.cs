@@ -37,6 +37,14 @@ public sealed class SetObjectPropertyCommand : IRepeatableCommand
         _propInfo = prop;
         _oldValue = prop.GetValue(target);
         _newValue = ConvertToTargetType(newValue, prop.PropertyType);
+        if (_newValue is double d && !double.IsFinite(d) || _newValue is float f && !float.IsFinite(f))
+            throw new ArgumentOutOfRangeException(nameof(newValue), "Enter a finite value.");
+        if (target is IScale scale && _newValue is double bound &&
+            (propertyName == nameof(IScale.Min) && bound >= scale.Max || propertyName == nameof(IScale.Max) && bound <= scale.Min))
+            throw new ArgumentOutOfRangeException(nameof(newValue), "The minimum must be below the maximum.");
+        if (target is HistogramPlotSeries && propertyName == nameof(HistogramPlotSeries.BinCount) &&
+            _newValue is int bins && (bins < 1 || bins > 10_000))
+            throw new ArgumentOutOfRangeException(nameof(newValue), "Enter a bin count from 1 to 10,000.");
     }
 
     public void Do()
@@ -100,6 +108,7 @@ public sealed class SetObjectPropertyCommand : IRepeatableCommand
     private static object? ConvertToTargetType(object? value, Type targetType)
     {
         if (value == null) return null;
+        targetType = Nullable.GetUnderlyingType(targetType) ?? targetType;
         if (targetType.IsAssignableFrom(value.GetType())) return value;
 
         if (targetType == typeof(SKColor) && value is string hex)

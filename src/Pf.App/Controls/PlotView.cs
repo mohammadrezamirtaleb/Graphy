@@ -21,6 +21,10 @@ public class PlotView : SKElement
 {
     private bool _isHookedToCompositionTarget;
     private bool _forceRedraw = true;
+    private readonly List<(object Target, SceneNode Node, SKRect? Clip)> _figureElements = [];
+
+    internal object? SelectedFigureElement { get; set; }
+    internal Action<object, bool>? SelectFigureElement { get; set; }
 
     public static readonly DependencyProperty SceneProperty =
         DependencyProperty.Register(
@@ -99,6 +103,8 @@ public class PlotView : SKElement
     {
         if (d is PlotView plotView)
         {
+            plotView._figureElements.Clear();
+            plotView.SelectedFigureElement = null;
             plotView.UpdateCursorShape();
             plotView._forceRedraw = true;
             plotView.InvalidateVisual();
@@ -123,7 +129,16 @@ public class PlotView : SKElement
         if (InteractionController != null)
         {
             var pos = e.GetPosition(this);
-            if (e.ClickCount == 2)
+            if (e.ChangedButton == MouseButton.Left && InteractionController.ActiveTool == GraphToolMode.Select)
+            {
+                var graph = InteractionController.Graph;
+                var point = new SKPoint((float)pos.X, (float)pos.Y);
+                SelectFigureElement?.Invoke(FindFigureElement(graph, point), e.ClickCount == 2);
+                InvalidateVisual();
+                e.Handled = true;
+                return;
+            }
+            if (e.ChangedButton == MouseButton.Left && e.ClickCount == 2)
             {
                 InteractionController.ResetZoom();
                 InvalidateVisual();
@@ -141,6 +156,33 @@ public class PlotView : SKElement
                 e.Handled = true;
             }
         }
+    }
+
+    private object FindFigureElement(GraphModel graph, SKPoint point)
+    {
+        for (int i = _figureElements.Count - 1; i >= 0; i--)
+        {
+            var (target, node, clip) = _figureElements[i];
+            if ((!clip.HasValue || clip.Value.Contains(point)) && FigureHitTesting.Contains(node, point))
+                return target;
+        }
+
+        foreach (var layer in graph.Layers.Reverse())
+        {
+            if (!layer.IsVisible || layer.LastTransform == null) continue;
+            var area = layer.LastDataArea;
+            if (point.X >= area.Left && point.X <= area.Right)
+            {
+                if (point.Y >= area.Bottom - 4 && point.Y <= area.Bottom + 36 && layer.BottomAxis.ShowLine) return layer.BottomAxis;
+                if (Math.Abs(point.Y - area.Top) <= 16 && layer.TopAxis is { ShowLine: true } top) return top;
+            }
+            if (point.Y >= area.Top && point.Y <= area.Bottom)
+            {
+                if (point.X >= area.Left - 36 && point.X <= area.Left + 4 && layer.LeftAxis.ShowLine) return layer.LeftAxis;
+                if (Math.Abs(point.X - area.Right) <= 16 && layer.RightAxis is { ShowLine: true } right) return right;
+            }
+        }
+        return graph;
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -323,8 +365,11 @@ public class PlotView : SKElement
 
         if (InteractionController?.Graph != null)
         {
-            var scene = InteractionController.Graph.BuildScene(viewWidth, viewHeight);
+            _figureElements.Clear();
+            var scene = InteractionController.Graph.BuildScene(viewWidth, viewHeight,
+                (target, node) => _figureElements.Add((target, node, node.Parent?.ClipBounds)));
             scene.Render(canvas);
+            DrawFigureSelection(canvas);
         }
         else if (Scene != null)
         {
@@ -340,4 +385,31 @@ public class PlotView : SKElement
         canvas.RestoreToCount(saveCount);
         _forceRedraw = false;
     }
+    private void DrawFigureSelection(SKCanvas canvas)
+    {
+        if (SelectedFigureElement == null || InteractionController?.ActiveTool != GraphToolMode.Select) return;
+        using var paint = new SKPaint { IsAntialias = true, IsStroke = true, StrokeWidth = 1.5f, Color = new SKColor(251, 133, 0) };
+        foreach (var (target, node, clip) in _figureElements)
+        {
+            if (!ReferenceEquals(SelectedFigureElement, target)) continue;
+            var bounds = FigureHitTesting.GetSelectionBounds(node);
+            if (clip.HasValue) bounds = SKRect.Intersect(bounds, clip.Value);
+            if (bounds.IsEmpty) continue;
+            bounds.Inflate(3, 3);
+            canvas.DrawRoundRect(bounds, 4, 4, paint);
+        }
+        if (SelectedFigureElement is Axis axis && InteractionController.Graph.Layers.FirstOrDefault(layer =>
+            axis == layer.BottomAxis || axis == layer.LeftAxis || axis == layer.TopAxis || axis == layer.RightAxis) is { } owner)
+        {
+            var bounds = owner.LastDataArea;
+            switch (axis.Position)
+            {
+                case AxisPosition.Bottom: canvas.DrawLine(bounds.Left, bounds.Bottom, bounds.Right, bounds.Bottom, paint); break;
+                case AxisPosition.Left: canvas.DrawLine(bounds.Left, bounds.Top, bounds.Left, bounds.Bottom, paint); break;
+                case AxisPosition.Top: canvas.DrawLine(bounds.Left, bounds.Top, bounds.Right, bounds.Top, paint); break;
+                case AxisPosition.Right: canvas.DrawLine(bounds.Right, bounds.Top, bounds.Right, bounds.Bottom, paint); break;
+            }
+        }
+    }
+
 }

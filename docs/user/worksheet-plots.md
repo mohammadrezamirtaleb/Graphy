@@ -7,3 +7,9 @@ Choose Line, Scatter, Line + Symbol, Column, Bar, Histogram, Box Plot or Violin 
 Use File → Save Project and reopen the project. Select its graph in Project Browser to edit it. Graph settings, layers, axis styles and bounds, ordinary axis links, annotations and the supported series are stored in schema 3. Graphs reference the original worksheet columns inside the project. Graphy opens schema 1 and 2 workbook projects.
 
 Save reports an error before writing if a graph contains unsupported settings, such as formula axis links, axis breaks, advanced scatter colormaps or series types outside the supported set. Figure export is available from the Plot menu.
+
+## Edit an existing figure
+
+Choose **Pointer** and click a plotted series, title, axis or legend. Graphy highlights the selection on the canvas and opens its properties in the Inspector. Double-click to start editing in the Inspector. The **Figure elements** picker also lists hidden series and lets you select objects in overlapping panels. Use **Reset View** to reset zoom.
+
+Edit labels, visibility, styles and axis ranges in the Inspector. Histogram series also expose bin count and cumulative mode. Undo and redo work through the same history as worksheet changes. The selection outline is only drawn in the canvas view.

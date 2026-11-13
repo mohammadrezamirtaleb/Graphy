@@ -501,6 +501,9 @@
                                     <!-- Graph Interaction Toolbar -->
                                     <Border Grid.Row="0" Visibility="{Binding HasActiveGraph, Converter={StaticResource BoolToVisibilityConverter}}" Background="{DynamicResource StudioRaised}" BorderBrush="{DynamicResource StudioBorder}" BorderThickness="0" Padding="8,6" CornerRadius="14">
                                         <WrapPanel>
+                                            <ComboBox x:Name="FigureElementPicker" Width="184" Margin="2,0,6,0" DisplayMemberPath="Label"
+                                                      AutomationProperties.Name="Figure elements" ToolTip="Select a figure element to edit in the Inspector"
+                                                      DropDownOpened="OnFigureElementsOpened" SelectionChanged="OnFigureElementChanged" />
                                             <Button Command="{Binding SelectToolCommand}" ToolTip="Select Tool (Ctrl+1)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Pointer" />
                                             <Button Command="{Binding ZoomToolCommand}" ToolTip="Zoom Rectangle (Ctrl+2)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Zoom" />
                                             <Button Command="{Binding PanToolCommand}" ToolTip="Pan Tool (Ctrl+3)" Padding="8,3" Margin="2,0" BorderThickness="0" Content="Pan" />
@@ -545,7 +548,7 @@
 
                         <!-- Right Panel: Properties / Inspector -->
                         <layout:LayoutAnchorablePane DockWidth="290">
-                            <layout:LayoutAnchorable Title="Inspector" ContentId="PropertiesInspector" CanClose="False" CanHide="True">
+                            <layout:LayoutAnchorable x:Name="FigureInspectorPane" Title="Inspector" ContentId="PropertiesInspector" CanClose="False" CanHide="True">
                                 <Grid Background="{DynamicResource StudioPanel}" Margin="8">
                                     <Grid x:Name="InspectorDetails" Visibility="{Binding Properties.HasSelection, Converter={StaticResource BoolToVisibilityConverter}}">
                                         <Grid.RowDefinitions>
@@ -577,7 +580,7 @@
                                                 <DataTrigger Binding="{Binding Properties.ValidationMessage}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
                                             </Style.Triggers></Style></TextBlock.Style>
                                         </TextBlock>
-                                        <DataGrid Grid.Row="4" ItemsSource="{Binding Properties.Properties}" AutoGenerateColumns="False"
+                                        <DataGrid x:Name="InspectorPropertyGrid" Grid.Row="4" ItemsSource="{Binding Properties.Properties}" AutoGenerateColumns="False"
                                                   CanUserAddRows="False" CanUserDeleteRows="False" GridLinesVisibility="None" BorderThickness="0">
                                             <DataGrid.Columns>
                                                 <DataGridTextColumn Header="Property" Binding="{Binding DisplayName}" Width="*" IsReadOnly="True" />

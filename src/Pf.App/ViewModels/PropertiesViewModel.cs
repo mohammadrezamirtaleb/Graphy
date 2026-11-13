@@ -133,10 +133,13 @@ public class PropertiesViewModel : INotifyPropertyChanged
         PasteFormatCommand = new RelayCommand(PasteFormat, () => _currentTarget != null && _formatPainter != null && _formatPainter.CanApplyTo(_currentTarget));
     }
 
-    public void SetContext(CommandManager commands, FormatPainter formatPainter)
+    private Action<object, string, object?>? _setProperty;
+
+    public void SetContext(CommandManager commands, FormatPainter formatPainter, Action<object, string, object?>? setProperty = null)
     {
         _commands = commands;
         _formatPainter = formatPainter;
+        _setProperty = setProperty;
     }
 
     public void CopyFormat()
@@ -237,6 +240,10 @@ public class PropertiesViewModel : INotifyPropertyChanged
         AddProperty("Axis", nameof(Axis.TitleFontFamily), "Title Font Family", axis.TitleFontFamily, typeof(string), axis);
         AddProperty("Axis", nameof(Axis.TitleColor), "Title Color", FormatColor(axis.TitleColor), typeof(SKColor), axis);
 
+        AddProperty("Range", nameof(IScale.Min), "Minimum", axis.Scale.Min.ToString(CultureInfo.InvariantCulture), typeof(double), axis.Scale);
+        AddProperty("Range", nameof(IScale.Max), "Maximum", axis.Scale.Max.ToString(CultureInfo.InvariantCulture), typeof(double), axis.Scale);
+        AddProperty("Range", nameof(IScale.IsInverted), "Reverse Axis", axis.Scale.IsInverted.ToString(), typeof(bool), axis.Scale);
+
         AddProperty("Line", nameof(Axis.ShowLine), "Show Line", axis.ShowLine.ToString(), typeof(bool), axis);
         AddProperty("Line", nameof(Axis.LineColor), "Line Color", FormatColor(axis.LineColor), typeof(SKColor), axis);
         AddProperty("Line", nameof(Axis.LineWidth), "Line Width", axis.LineWidth.ToString(CultureInfo.InvariantCulture), typeof(float), axis);
@@ -278,6 +285,22 @@ public class PropertiesViewModel : INotifyPropertyChanged
             AddProperty("Symbol", nameof(LineAndSymbolSeries.SymbolFillColor), "Symbol Fill", FormatColor(ls.SymbolFillColor), typeof(SKColor), ls);
             AddProperty("Symbol", nameof(LineAndSymbolSeries.SymbolSize), "Symbol Size", ls.SymbolSize.ToString(CultureInfo.InvariantCulture), typeof(float), ls);
             AddProperty("Symbol", nameof(LineAndSymbolSeries.SymbolShape), "Symbol Shape", ls.SymbolShape.ToString(), typeof(MarkerShape), ls);
+        }
+        else if (series is HistogramPlotSeries histogram)
+        {
+            AddProperty("Histogram", nameof(HistogramPlotSeries.BinCount), "Bin Count", histogram.BinCount.ToString(CultureInfo.InvariantCulture), typeof(int), histogram);
+            AddProperty("Histogram", nameof(HistogramPlotSeries.FillColor), "Fill Color", FormatColor(histogram.FillColor), typeof(SKColor), histogram);
+            AddProperty("Histogram", nameof(HistogramPlotSeries.IsCumulative), "Cumulative", histogram.IsCumulative.ToString(), typeof(bool), histogram);
+        }
+        else if (series is BoxPlotSeries box)
+        {
+            AddProperty("Box", nameof(BoxPlotSeries.BoxColor), "Box Color", FormatColor(box.BoxColor), typeof(SKColor), box);
+            AddProperty("Box", nameof(BoxPlotSeries.ShowOutliers), "Show Outliers", box.ShowOutliers.ToString(), typeof(bool), box);
+        }
+        else if (series is ViolinPlotSeries violin)
+        {
+            AddProperty("Violin", nameof(ViolinPlotSeries.BodyColor), "Fill Color", FormatColor(violin.BodyColor), typeof(SKColor), violin);
+            AddProperty("Violin", nameof(ViolinPlotSeries.OutlineColor), "Outline Color", FormatColor(violin.OutlineColor), typeof(SKColor), violin);
         }
         else if (series is BarSeries bar)
         {
@@ -339,8 +362,8 @@ public class PropertiesViewModel : INotifyPropertyChanged
             try
             {
                 if (_commands == null) throw new InvalidOperationException("Editing is unavailable without a command context.");
-                var cmd = new SetObjectPropertyCommand(target, propToSet, newValue);
-                _commands.Execute(cmd);
+                if (_setProperty != null) _setProperty(target, propToSet, newValue);
+                else _commands.Execute(new SetObjectPropertyCommand(target, propToSet, newValue));
                 ValidationMessage = string.Empty;
             }
             catch (Exception error) when (error is ArgumentException or FormatException or OverflowException or InvalidOperationException or TargetInvocationException)

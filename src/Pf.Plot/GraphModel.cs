@@ -203,8 +203,11 @@ public class GraphModel : ProjectObject
         return !string.IsNullOrEmpty(col.Units) ? $"{name} ({col.Units})" : name;
     }
 
+    public Scene BuildScene(float width, float height) => BuildScene(width, height, null);
+
+    /// <summary>Builds a figure and optionally reports rendered elements for canvas selection.</summary>
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "Scene and nodes are transferred to caller.")]
-    public Scene BuildScene(float width, float height)
+    public Scene BuildScene(float width, float height, Action<object, SceneNode>? registerElement)
     {
         SyncLinkedAxes();
         UpdateAutoAxisTitles();
@@ -322,7 +325,9 @@ public class GraphModel : ProjectObject
             {
                 if (s.IsVisible)
                 {
-                    dataGroup.AddChild(s.GenerateSceneNodes(transform));
+                    var node = s.GenerateSceneNodes(transform);
+                    dataGroup.AddChild(node);
+                    registerElement?.Invoke(s, node);
                 }
             }
             scene.Root.AddChild(dataGroup);
@@ -330,7 +335,9 @@ public class GraphModel : ProjectObject
             // Inset legend if visible
             if (isInset && layer.Legend.IsVisible && layer.Series.Count > 0)
             {
-                scene.Root.AddChild(layer.Legend.GenerateSceneNode([.. layer.Series], layerDataArea));
+                var legend = layer.Legend.GenerateSceneNode([.. layer.Series], layerDataArea);
+                scene.Root.AddChild(legend);
+                registerElement?.Invoke(layer.Legend, legend);
             }
 
             // Panel Label (e.g. "(a)", "(b)", "A")
@@ -359,7 +366,7 @@ public class GraphModel : ProjectObject
         // 4. Title
         if (!string.IsNullOrEmpty(Title))
         {
-            scene.Root.AddChild(new TextNode
+            var title = new TextNode
             {
                 Text = Title,
                 Position = new SKPoint(primaryDataArea.MidX, 16f),
@@ -367,7 +374,9 @@ public class GraphModel : ProjectObject
                 TextSize = TitleFontSize,
                 Color = TitleColor,
                 Alignment = SKTextAlign.Center
-            });
+            };
+            scene.Root.AddChild(title);
+            registerElement?.Invoke(this, title);
         }
 
         // 5. Global / Primary Legend (collects series from all full-extent layers)
@@ -380,7 +389,9 @@ public class GraphModel : ProjectObject
 
             if (fullSeries.Count > 0)
             {
-                scene.Root.AddChild(PrimaryLayer.Legend.GenerateSceneNode(fullSeries, primaryDataArea));
+                var legend = PrimaryLayer.Legend.GenerateSceneNode(fullSeries, primaryDataArea);
+                scene.Root.AddChild(legend);
+                registerElement?.Invoke(PrimaryLayer.Legend, legend);
             }
         }
 

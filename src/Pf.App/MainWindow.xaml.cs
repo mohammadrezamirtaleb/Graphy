@@ -25,6 +25,7 @@ public partial class MainWindow : Window
 
         var vm = new MainViewModel();
         DataContext = vm;
+        GraphPlotView.SelectFigureElement = InspectFigureElement;
         SheetViewportControl.EditCell = vm.EditWorksheetCell;
         SheetViewportControl.PasteCells = vm.PasteWorksheetCells;
         CommandBindings.Add(new CommandBinding(NavigationCommands.BrowseHome,
@@ -58,8 +59,11 @@ public partial class MainWindow : Window
             }
             if (e.PropertyName == nameof(MainViewModel.ActiveWorksheet) && vm.ActiveWorksheet != null)
                 SelectWorkspace("Doc_ActiveWorksheet");
-            else if (e.PropertyName == nameof(MainViewModel.ActiveGraph) && vm.ActiveGraph != null)
-                SelectWorkspace("Doc_ActiveGraph");
+            else if (e.PropertyName == nameof(MainViewModel.ActiveGraph))
+            {
+                RefreshFigureElements();
+                if (vm.ActiveGraph != null) SelectWorkspace("Doc_ActiveGraph");
+            }
         };
         vm.Palette.PropertyChanged += (s, e) =>
         {
@@ -75,6 +79,71 @@ public partial class MainWindow : Window
 
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
+    }
+
+    private sealed record FigureElement(string Label, object Target);
+
+    private bool _refreshingFigureElements;
+
+    private void OnFigureElementsOpened(object sender, EventArgs e) => RefreshFigureElements();
+
+    private void RefreshFigureElements()
+    {
+        var graph = ViewModel.ActiveGraph;
+        var items = new List<FigureElement>();
+        if (graph != null)
+        {
+            items.Add(new("Figure and title", graph));
+            foreach (var layer in graph.Layers)
+            {
+                string prefix = graph.Layers.Count > 1 ? layer.Name + " / " : string.Empty;
+                items.Add(new(prefix + "X axis", layer.BottomAxis));
+                items.Add(new(prefix + "Y axis", layer.LeftAxis));
+                if (layer.TopAxis is { } top) items.Add(new(prefix + "Top axis", top));
+                if (layer.RightAxis is { } right) items.Add(new(prefix + "Right axis", right));
+                items.Add(new(prefix + "Legend", layer.Legend));
+                foreach (var series in layer.Series)
+                {
+                    string name = string.IsNullOrWhiteSpace(series.Name) ? series.GetType().Name : series.Name;
+                    items.Add(new(prefix + name + (series.IsVisible ? string.Empty : " (hidden)"), series));
+                }
+            }
+        }
+        _refreshingFigureElements = true;
+        try
+        {
+            FigureElementPicker.ItemsSource = items;
+            FigureElementPicker.SelectedItem = items.FirstOrDefault(item =>
+                ReferenceEquals(item.Target, GraphPlotView.SelectedFigureElement)) ?? items.FirstOrDefault();
+        }
+        finally { _refreshingFigureElements = false; }
+    }
+
+    private void OnFigureElementChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (!_refreshingFigureElements && FigureElementPicker.SelectedItem is FigureElement item)
+            InspectFigureElement(item.Target, false);
+    }
+
+    private void InspectFigureElement(object target, bool focusEditor)
+    {
+        ViewModel.Properties.InspectObject(target);
+        GraphPlotView.SelectedFigureElement = target;
+        GraphPlotView.InvalidatePlot();
+        RefreshFigureElements();
+        if (FigureInspectorPane.IsHidden) FigureInspectorPane.Show();
+        if (focusEditor)
+        {
+            FigureInspectorPane.IsActive = true;
+            InspectorPropertyGrid.Focus();
+            if (InspectorPropertyGrid.Items.Count > 0)
+            {
+                var first = InspectorPropertyGrid.Items[0];
+                InspectorPropertyGrid.ScrollIntoView(first);
+                InspectorPropertyGrid.CurrentCell = new System.Windows.Controls.DataGridCellInfo(first, InspectorPropertyGrid.Columns[1]);
+                InspectorPropertyGrid.BeginEdit();
+            }
+        }
     }
 
     internal void FitStartupBounds(Rect workArea)
