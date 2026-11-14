@@ -24,3 +24,5 @@ $RECYCLE.BIN/
 *.log
 *.pfp.tmp
 scratch/
+
+/artifacts/portable/

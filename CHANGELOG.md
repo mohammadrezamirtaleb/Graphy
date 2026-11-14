@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Added a script to build self-contained Windows ZIP packages with SHA-256 checksums.
 - Select and edit figure elements directly on the canvas or from the Figure elements picker.
 - Import tables and views from Windows ODBC data sources as undoable worksheet snapshots.
 - Save and reopen editable worksheet plots in project schema 3 with linked source columns, layers, axes, styles and annotations.

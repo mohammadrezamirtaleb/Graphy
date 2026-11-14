@@ -19,6 +19,16 @@ You can also double-click **Run Graphy.bat** from the checkout. It builds the ap
 
 On the Start page, import a dataset, open a project, or try the spectroscopy, sensor kinetics, or dose response sample. Use **Ctrl+K** to search commands. To switch themes, choose **Preferences → Toggle Light/Dark Theme**.
 
+## Build a portable Windows package
+
+Run the packaging script from the checkout with the .NET 10 SDK installed.
+
+```powershell
+./packaging/Build-Portable.ps1 -Runtime win-x64 -Version 0.1.0
+```
+
+The script creates a ZIP and SHA-256 checksum under `artifacts/portable`. Extract the ZIP and run `Pf.App.exe`. The package includes the .NET runtime. Use `win-arm64` for Windows on ARM. Maintainers can also run **Build portable Windows packages** in GitHub Actions and download both archives from the run.
+
 ## Desktop workflows
 
 | Task | Where to start |
