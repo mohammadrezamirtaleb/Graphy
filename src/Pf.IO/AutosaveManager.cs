@@ -42,11 +42,7 @@ public class AutosaveManager
         ArgumentNullException.ThrowIfNull(project);
 
         string snapshotPath = GetSnapshotPath(project.Id);
-        string tempPath = $"{snapshotPath}.tmp";
-
-        ProjectStorage.Save(project, tempPath);
-        File.Move(tempPath, snapshotPath, overwrite: true);
-
+        ProjectStorage.Save(project, snapshotPath);
         return snapshotPath;
     }
 

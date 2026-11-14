@@ -454,18 +454,16 @@ public sealed class RichTextLayout : IDisposable
         ArgumentNullException.ThrowIfNull(canvas);
         if (_cachedRuns.Count == 0) return;
 
+        if (RotationDegrees == 0f)
+        {
+            foreach (var run in _cachedRuns)
+                canvas.DrawText(run.Blob, origin.X + run.RelativeX, origin.Y + run.RelativeY, _paint);
+            return;
+        }
+
         int saveCount = canvas.Save();
-
-        if (RotationDegrees != 0f)
-        {
-            canvas.Translate(origin.X, origin.Y);
-            canvas.RotateDegrees(RotationDegrees);
-        }
-        else
-        {
-            canvas.Translate(origin.X, origin.Y);
-        }
-
+        canvas.Translate(origin.X, origin.Y);
+        canvas.RotateDegrees(RotationDegrees);
         for (int i = 0; i < _cachedRuns.Count; i++)
         {
             var run = _cachedRuns[i];

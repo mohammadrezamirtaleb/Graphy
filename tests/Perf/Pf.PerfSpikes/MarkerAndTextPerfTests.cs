@@ -40,8 +40,8 @@ public class MarkerAndTextPerfTests
 
         using var bitmap = new SKBitmap(1000, 1000, SKColorType.Bgra8888, SKAlphaType.Premul);
 
-        // Warmup
-        MarkerAtlas.RenderScatterToBitmap(bitmap, points.AsSpan(0, 10000), shape, 5f, SKColors.SteelBlue);
+        // Warm up the parallel path that the timed run uses.
+        MarkerAtlas.RenderScatterToBitmap(bitmap, points, shape, 5f, SKColors.SteelBlue);
 
         // Timed run
         var sw = Stopwatch.StartNew();

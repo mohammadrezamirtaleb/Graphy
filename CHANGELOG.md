@@ -31,6 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
 
 ### Fixed
+- Make dropping worksheet columns on the figure canvas undoable and auditable through the shared API.
+- Reduce native canvas calls when drawing unrotated plot labels.
+- Reopen a project from its latest saved contents and publish recovery snapshots through the same atomic save path as project files.
 - Protect unsaved projects when closing or switching projects and retain recovery files until an explicit save.
 - Validate worksheet pastes before editing and preserve missing cells, row alignment and undo history.
 - Detect Excel workbooks in Import Data and preserve numeric, missing and text cells in imported worksheets.

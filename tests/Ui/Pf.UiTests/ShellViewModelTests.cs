@@ -155,6 +155,57 @@ public class ShellViewModelTests
     }
 
     [Fact]
+    public void MainViewModel_ReopeningCurrentFileWithSave_LoadsTheNewlySavedVersion()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"graphy-reopen-{Guid.NewGuid():N}.pfp");
+        try
+        {
+            var vm = new MainViewModel();
+            Assert.True(vm.SaveProjectFile(path));
+            var sheet = Assert.IsType<Worksheet>(vm.ActiveWorksheet);
+            var column = Assert.IsType<NativeColumn<double>>(sheet.Columns[0]);
+            vm.EditWorksheetCell(column, 0, 123);
+            vm.AskAboutUnsavedProject = () => UnsavedProjectDecision.Save;
+
+            vm.OpenProjectFile(path);
+
+            var reopened = Assert.IsType<Worksheet>(vm.ActiveWorksheet);
+            Assert.NotSame(sheet, reopened);
+            Assert.Equal(123, Assert.IsType<NativeColumn<double>>(reopened.Columns[0])[0]);
+            Assert.DoesNotContain(" *", vm.WindowTitle, StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void MainViewModel_DroppingColumns_CreatesAndAppendsUndoablePlots()
+    {
+        var vm = new MainViewModel();
+        var sheet = Assert.IsType<Worksheet>(vm.ActiveWorksheet);
+        var column = Assert.IsType<NativeColumn<double>>(sheet.Columns[0]);
+        vm.EditWorksheetCell(column, 0, 123);
+        vm.HandleColumnDropped(column);
+        var graph = Assert.IsType<Pf.Plot.GraphModel>(vm.ActiveGraph);
+        Assert.Single(graph.Series);
+
+        vm.HandleColumnDropped(column);
+        Assert.Equal(2, graph.Series.Count);
+        vm.Undo();
+        Assert.Single(graph.Series);
+        vm.Undo();
+        Assert.Null(vm.ActiveGraph);
+        Assert.Null(graph.Parent);
+
+        vm.Redo();
+        vm.Redo();
+        Assert.NotNull(graph.Parent);
+        Assert.Equal(2, graph.Series.Count);
+    }
+
+    [Fact]
     public void MainViewModel_ToggleTheme_TogglesAndPersistsTheme()
     {
         var vm = new MainViewModel();

@@ -14,7 +14,10 @@ public class ArchitectureLayeringTests
         typeof(Analysis.DummyAnalysis).Assembly,
         typeof(Plot.DummyPlot).Assembly,
         typeof(Render.DummyRender).Assembly,
-        typeof(IO.DummyIO).Assembly
+        typeof(IO.DummyIO).Assembly,
+        typeof(Api.PlotforgeSession).Assembly,
+        typeof(Scripting.ScriptEngine).Assembly,
+        typeof(Plugins.Abstractions.IPlugin).Assembly
     ];
 
     [Fact]
@@ -31,6 +34,8 @@ public class ArchitectureLayeringTests
 
         foreach (var assembly in NonUiAssemblies)
         {
+            Assert.DoesNotContain(assembly.GetReferencedAssemblies(),
+                reference => forbiddenDependencies.Contains(reference.Name, StringComparer.Ordinal));
             var result = Types.InAssembly(assembly)
                 .ShouldNot()
                 .HaveDependencyOnAny(forbiddenDependencies)

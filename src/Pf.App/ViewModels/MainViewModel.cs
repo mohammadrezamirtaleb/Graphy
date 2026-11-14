@@ -475,8 +475,8 @@ public class MainViewModel : INotifyPropertyChanged
 
         try
         {
-            var loaded = ProjectStorage.Load(filePath);
             if (!CanLeaveProject()) return;
+            var loaded = ProjectStorage.Load(filePath);
             CurrentProject = loaded;
             _currentFilePath = filePath;
             Settings.AddRecentFile(filePath);
@@ -995,33 +995,31 @@ public class MainViewModel : INotifyPropertyChanged
     {
         ArgumentNullException.ThrowIfNull(col);
 
+        if (col is not NativeColumn<double> { RowCount: > 0 } numeric) return;
+
         if (ActiveGraph != null)
         {
-            IColumn? xCol = ActiveGraph.Series.Count > 0 ? ActiveGraph.Series[0].XColumn : null;
-            var series = new LineSeries
+            var suggestion = new PlotSuggestion
             {
-                Name = !string.IsNullOrEmpty(col.LongName) ? col.LongName : col.Name,
-                XColumn = xCol,
-                YColumn = col
+                PlotType = SuggestedPlotType.Line,
+                XColumn = ActiveGraph.Series.FirstOrDefault()?.XColumn is NativeColumn<double> { RowCount: > 0 } x
+                    ? x : null
             };
-            ActiveGraph.AddSeries(series);
-            SetProjectDirty(true);
-            ActiveGraph.AutoFitBounds();
+            suggestion.YColumns.Add(col);
+            AnalysisSession.AppendConfiguredPlot(ActiveGraph, suggestion);
             Log.AddInfo($"Added dropped column '{col.Name}' to active graph '{ActiveGraph.Name}'.");
-            StatusText = $"Added series '{series.Name}' to graph.";
+            StatusText = $"Added series '{ActiveGraph.Series[^1].Name}' to graph.";
         }
         else
         {
-            var suggestions = SmartPlotEngine.Suggest([col]);
-            if (suggestions.Count > 0)
-            {
-                var graph = suggestions[0].CreateGraph();
-                CurrentProject.RootFolder.AddItem(graph);
-                SetProjectDirty(true);
-                ActiveGraph = graph;
-                Log.AddInfo($"Created new graph '{graph.Name}' from dropped column '{col.Name}'.");
-                StatusText = $"Created new graph '{graph.Name}'.";
-            }
+            var suggestion = SmartPlotEngine.Suggest([col]).FirstOrDefault(s => s.YColumns.Count > 0);
+            var graph = suggestion == null
+                ? AnalysisSession.CreateWorksheetPlot(PlotKind.Line, numeric)
+                : AnalysisSession.CreateConfiguredPlot(suggestion);
+            ActiveGraph = graph;
+            Explorer.LoadProject(CurrentProject);
+            Log.AddInfo($"Created new graph '{graph.Name}' from dropped column '{col.Name}'.");
+            StatusText = $"Created new graph '{graph.Name}'.";
         }
     }
 
