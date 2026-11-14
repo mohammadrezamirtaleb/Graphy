@@ -4,6 +4,8 @@ Reviewed 2026-11-01. Competitor features are documented capabilities, not an
 independent performance comparison. Graphy findings refer to the repository and
 current desktop surface; completed PLAN checkboxes do not establish product parity.
 
+See the [OriginPro 2025b desktop audit](originpro-desktop-audit.md) for observed workflows and implementation priorities.
+
 ## Baseline
 
 OriginPro supports constrained, weighted and global fitting, model ranking,
