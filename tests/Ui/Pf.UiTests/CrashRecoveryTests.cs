@@ -40,7 +40,11 @@ public class CrashRecoveryTests
     public void MainViewModel_TriggerAutosaveAndRecover_CoordinatesCleanly()
     {
         var vm = new MainViewModel();
-        vm.CurrentProject.Name = "AutosavedProject";
+        var sheet = Assert.IsType<Pf.Data.Worksheet>(vm.ActiveWorksheet);
+        var column = Assert.IsType<Pf.Data.NativeColumn<double>>(sheet.Columns[0]);
+        vm.EditWorksheetCell(column, 0, 123);
+        string projectName = vm.CurrentProject.Name;
+        string destination = Path.Combine(Path.GetTempPath(), $"graphy-restored-{Guid.NewGuid():N}.pfp");
         string expectedPath = vm.Autosave.GetSnapshotPath(vm.CurrentProject.Id);
 
         try
@@ -51,12 +55,16 @@ public class CrashRecoveryTests
             var candidate = Assert.Single(pending, p => string.Equals(p.SnapshotFilePath, expectedPath, StringComparison.OrdinalIgnoreCase));
 
             vm.RecoverFromCandidate(candidate);
-            Assert.Equal("AutosavedProject", vm.CurrentProject.Name);
+            Assert.Equal(projectName, vm.CurrentProject.Name);
+            Assert.True(File.Exists(expectedPath));
+            Assert.Contains(" *", vm.WindowTitle, StringComparison.Ordinal);
+            Assert.True(vm.SaveProjectFile(destination));
             Assert.False(File.Exists(expectedPath));
         }
         finally
         {
             vm.Autosave.ClearSnapshot(vm.CurrentProject.Id);
+            File.Delete(destination);
         }
     }
 }

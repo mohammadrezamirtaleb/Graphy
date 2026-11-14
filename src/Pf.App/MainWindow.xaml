@@ -120,6 +120,16 @@
                     </Style></MenuItem.ItemContainerStyle>
                 </MenuItem>
                 <Separator />
+                <MenuItem Header="Recover Project" ItemsSource="{Binding PendingRecoveries}">
+                    <MenuItem.Style><Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}"><Style.Triggers>
+                        <DataTrigger Binding="{Binding PendingRecoveries.Count}" Value="0"><Setter Property="IsEnabled" Value="False" /></DataTrigger>
+                    </Style.Triggers></Style></MenuItem.Style>
+                    <MenuItem.ItemContainerStyle><Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                        <Setter Property="Header" Value="{Binding SnapshotTimeUtc, StringFormat='Recovery from {0:u}'}" />
+                        <Setter Property="Command" Value="{Binding DataContext.RecoverProjectCommand, RelativeSource={RelativeSource AncestorType=MenuItem}}" />
+                        <Setter Property="CommandParameter" Value="{Binding}" />
+                    </Style></MenuItem.ItemContainerStyle>
+                </MenuItem>
                 <MenuItem Header="Properties…" Command="{Binding ShowProjectPropertiesCommand}" ToolTip="Show project properties in the Inspector." />
                 <Separator />
                 <MenuItem Header="E_xit" Click="OnFileExit_Click" />

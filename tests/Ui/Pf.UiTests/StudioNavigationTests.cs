@@ -197,7 +197,7 @@ public sealed class StudioNavigationTests
         string[] expected = ["New", "Sample Projects…", "Open…", "Open From Cloud…", "Append…", "Close",
             "Save Project", "Save Project As…", "Save Project to Cloud…", "Save Window As…", "Save Template As…",
             "Save Workbook As Analysis Template…", "Batch Processing…", "Print…", "Print Preview", "Page Setup…",
-            "Export", "Recent Exports", "Recent Books", "Recent Graphs", "Recent Projects", "Properties…", "Exit"];
+            "Export", "Recent Exports", "Recent Books", "Recent Graphs", "Recent Projects", "Recover Project", "Properties…", "Exit"];
         Assert.Equal(expected, entries.Select(entry => ((string?)entry.Attribute("Header") ?? string.Empty).Replace("_", string.Empty, StringComparison.Ordinal)));
         foreach (var entry in entries.Where(entry => (string?)entry.Attribute("IsEnabled") == "False"))
             Assert.False(string.IsNullOrWhiteSpace((string?)entry.Attribute("ToolTip")));

@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
 
 ### Fixed
+- Protect unsaved projects when closing or switching projects and retain recovery files until an explicit save.
 - Validate worksheet pastes before editing and preserve missing cells, row alignment and undo history.
 - Detect Excel workbooks in Import Data and preserve numeric, missing and text cells in imported worksheets.
 - Fit the initial window inside the desktop work area so its title and status bars remain visible on scaled displays.

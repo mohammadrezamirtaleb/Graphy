@@ -14,6 +14,7 @@ namespace Pf.App;
 public partial class MainWindow : Window
 {
     private string? _defaultLayoutXml;
+    private readonly System.Windows.Threading.DispatcherTimer _autosaveTimer = new() { Interval = TimeSpan.FromMinutes(2) };
 
     public MainViewModel ViewModel => (MainViewModel)DataContext;
 
@@ -25,6 +26,14 @@ public partial class MainWindow : Window
 
         var vm = new MainViewModel();
         DataContext = vm;
+        vm.AskAboutUnsavedProject = () => MessageBox.Show(this,
+            "Save changes to the current project before continuing?", "Unsaved project",
+            MessageBoxButton.YesNoCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) switch
+        {
+            MessageBoxResult.Yes => UnsavedProjectDecision.Save,
+            MessageBoxResult.No => UnsavedProjectDecision.Discard,
+            _ => UnsavedProjectDecision.Cancel
+        };
         GraphPlotView.SelectFigureElement = InspectFigureElement;
         SheetViewportControl.EditCell = vm.EditWorksheetCell;
         SheetViewportControl.PasteCells = vm.PasteWorksheetCells;
@@ -79,6 +88,9 @@ public partial class MainWindow : Window
 
         Loaded += MainWindow_Loaded;
         Closing += MainWindow_Closing;
+        _autosaveTimer.Tick += (_, _) => vm.TriggerAutosave();
+        Loaded += (_, _) => _autosaveTimer.Start();
+        Closed += (_, _) => _autosaveTimer.Stop();
     }
 
     private sealed record FigureElement(string Label, object Target);
@@ -205,6 +217,12 @@ public partial class MainWindow : Window
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Layout save is non-fatal.")]
     private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        if (!ViewModel.CanLeaveProject())
+        {
+            e.Cancel = true;
+            return;
+        }
+
         // Serialize current layout into AppSettings
         try
         {

@@ -8,6 +8,46 @@ namespace Pf.UiTests;
 public class CommandPaletteTests
 {
     [Fact]
+    public void UnsavedProject_CancelAndFailedSaveKeepEditsBeforeSuccessfulSave()
+    {
+        var vm = new MainViewModel();
+        var original = vm.CurrentProject;
+        var sheet = Assert.IsType<Pf.Data.Worksheet>(vm.ActiveWorksheet);
+        var data = Assert.IsType<Pf.Data.NativeColumn<double>>(sheet.Columns[0]);
+        vm.EditWorksheetCell(data, 0, 42);
+        Assert.Contains(" *", vm.WindowTitle, StringComparison.Ordinal);
+
+        vm.AskAboutUnsavedProject = () => UnsavedProjectDecision.Cancel;
+        vm.NewProject();
+        Assert.Same(original, vm.CurrentProject);
+
+        vm.AskAboutUnsavedProject = () => UnsavedProjectDecision.Save;
+        vm.PickSavePath = () => null;
+        vm.NewProject();
+        Assert.Same(original, vm.CurrentProject);
+
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"graphy-{Guid.NewGuid():N}.pfp");
+        try
+        {
+            vm.PickSavePath = () => System.IO.Path.Combine(path, "missing.pfp");
+            System.IO.File.WriteAllText(path, "Existing file");
+            vm.NewProject();
+            Assert.Same(original, vm.CurrentProject);
+            Assert.DoesNotContain(path, vm.WindowTitle, StringComparison.Ordinal);
+            Assert.Contains(" *", vm.WindowTitle, StringComparison.Ordinal);
+
+            vm.PickSavePath = () => path;
+            vm.NewProject();
+            Assert.NotSame(original, vm.CurrentProject);
+            var saved = Pf.IO.ProjectStorage.Load(path);
+            var book = Assert.IsType<Pf.Data.Workbook>(Assert.Single(saved.RootFolder.Subfolders[0].Items));
+            Assert.Equal(42, Assert.IsType<Pf.Data.NativeColumn<double>>(book.Sheets[0].Columns[0])[0]);
+            Assert.DoesNotContain(" *", vm.WindowTitle, StringComparison.Ordinal);
+        }
+        finally { System.IO.File.Delete(path); }
+    }
+
+    [Fact]
     public void WorkspaceAndAnalysisCommands_RespectAvailableContext()
     {
         var vm = new MainViewModel();

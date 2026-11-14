@@ -22,6 +22,8 @@ using PfCommandManager = Pf.Core.CommandManager;
 
 namespace Pf.App.ViewModels;
 
+internal enum UnsavedProjectDecision { Cancel, Save, Discard }
+
 public class DocumentViewModel : INotifyPropertyChanged
 {
     private string _title;
@@ -203,6 +205,8 @@ public class MainViewModel : INotifyPropertyChanged
             if (_currentProject != value)
             {
                 _currentProject = value;
+                _currentFilePath = null;
+                SetProjectDirty(false);
                 _analysisSession = null;
                 Commands.Clear();
                 OnPropertyChanged(nameof(UndoMenuHeader));
@@ -217,9 +221,30 @@ public class MainViewModel : INotifyPropertyChanged
         }
     }
 
-    public string WindowTitle => string.IsNullOrWhiteSpace(_currentFilePath)
-        ? $"Graphy — {CurrentProject.Name}"
-        : $"Graphy — {CurrentProject.Name} [{_currentFilePath}]";
+    public string WindowTitle => $"Graphy — {CurrentProject.Name}{(_projectDirty ? " *" : "")}" +
+        (string.IsNullOrWhiteSpace(_currentFilePath) ? "" : $" [{_currentFilePath}]");
+
+    private bool _projectDirty;
+    internal Func<UnsavedProjectDecision>? AskAboutUnsavedProject { get; set; }
+    internal Func<string?>? PickSavePath { get; set; }
+
+    private void SetProjectDirty(bool value)
+    {
+        if (_projectDirty == value) return;
+        _projectDirty = value;
+        OnPropertyChanged(nameof(WindowTitle));
+    }
+
+    internal bool CanLeaveProject()
+    {
+        if (!_projectDirty || AskAboutUnsavedProject == null) return true;
+        return AskAboutUnsavedProject() switch
+        {
+            UnsavedProjectDecision.Save => TrySaveProject(),
+            UnsavedProjectDecision.Discard => true,
+            _ => false
+        };
+    }
 
     public string StatusText
     {
@@ -235,6 +260,8 @@ public class MainViewModel : INotifyPropertyChanged
     }
 
     public WpfCommand NewProjectCommand { get; }
+    /// <summary>Reopens a recovery snapshot selected in the File menu.</summary>
+    public WpfCommand RecoverProjectCommand { get; }
     public WpfCommand OpenProjectCommand { get; }
     /// <summary>Opens an existing project selected from file history.</summary>
     public WpfCommand OpenRecentProjectCommand { get; }
@@ -328,6 +355,7 @@ public class MainViewModel : INotifyPropertyChanged
         Settings = AppSettings.Load();
         Commands.CommandExecuted += (_, _) =>
         {
+            SetProjectDirty(true);
             OnPropertyChanged(nameof(UndoMenuHeader));
             if (ActiveGraph is { Parent: not null } graph && graph.ModifiedUtc != _activeGraphModifiedUtc)
             {
@@ -365,6 +393,10 @@ public class MainViewModel : INotifyPropertyChanged
         };
 
         NewProjectCommand = new RelayCommand(NewProject);
+        RecoverProjectCommand = new RelayCommand(candidate =>
+        {
+            if (candidate is RecoveryCandidate selected) RecoverFromCandidate(selected);
+        });
         OpenProjectCommand = new RelayCommand(OpenProject);
         OpenRecentProjectCommand = new RelayCommand(path => { if (path is string file) OpenProjectFile(file); },
             path => path is string file && (File.Exists(file) || Directory.Exists(file)));
@@ -422,6 +454,7 @@ public class MainViewModel : INotifyPropertyChanged
 
     public void NewProject()
     {
+        if (!CanLeaveProject()) return;
         CurrentProject = CreateDefaultProject();
         _currentFilePath = null;
         Documents.Clear();
@@ -443,6 +476,7 @@ public class MainViewModel : INotifyPropertyChanged
         try
         {
             var loaded = ProjectStorage.Load(filePath);
+            if (!CanLeaveProject()) return;
             CurrentProject = loaded;
             _currentFilePath = filePath;
             Settings.AddRecentFile(filePath);
@@ -463,6 +497,7 @@ public class MainViewModel : INotifyPropertyChanged
 
     public void LoadSampleProject(SampleProjectType type)
     {
+        if (!CanLeaveProject()) return;
         var sampleProject = type switch
         {
             SampleProjectType.Spectroscopy => SampleProjects.CreateSpectroscopySample(),
@@ -614,46 +649,55 @@ public class MainViewModel : INotifyPropertyChanged
             imported == 0 ? $"Import failed: {lastError}" : $"Imported {imported} of {fileNames.Count} files. See Activity for errors.";
     }
 
-    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Top-level error containment in GUI.")]
-    public void SaveProject()
-    {
-        if (string.IsNullOrWhiteSpace(_currentFilePath))
-        {
-            SaveProjectAs();
-            return;
-        }
+    public void SaveProject() => TrySaveProject();
 
-        try
-        {
-            ProjectStorage.Save(CurrentProject, _currentFilePath);
-            Autosave.ClearSnapshot(CurrentProject.Id);
-            StatusText = $"Saved to '{Path.GetFileName(_currentFilePath)}'.";
-            Log.AddInfo($"Project saved to '{_currentFilePath}'.");
-        }
-        catch (Exception ex)
-        {
-            StatusText = $"Project not saved: {ex.Message}";
-            Log.AddError(StatusText);
-        }
+    public void SaveProjectAs() => TrySaveProject(saveAs: true);
+
+    private bool TrySaveProject(bool saveAs = false)
+    {
+        bool choosePath = saveAs || string.IsNullOrWhiteSpace(_currentFilePath) || Directory.Exists(_currentFilePath);
+        string? path = choosePath ? (PickSavePath == null ? ShowSavePicker() : PickSavePath()) : _currentFilePath;
+        return path != null && SaveProjectFile(path);
     }
 
-    public void SaveProjectAs()
+    private string? ShowSavePicker()
     {
-        var dlg = new Microsoft.Win32.SaveFileDialog
+        var dialog = new Microsoft.Win32.SaveFileDialog
         {
-            Filter = "Graphy Project (*.pfp)|*.pfp|All Files (*.*)|*.*",
+            Filter = "Graphy Project (*.pfp)|*.pfp",
             Title = "Save Graphy Project As",
             FileName = $"{CurrentProject.Name}.pfp"
         };
-        if (dlg.ShowDialog() == true)
+        return dialog.ShowDialog() == true ? dialog.FileName : null;
+    }
+
+    internal bool SaveProjectFile(string path)
+    {
+        try
         {
-            _currentFilePath = dlg.FileName;
-            SaveProject();
-            Settings.AddRecentFile(dlg.FileName);
-            RecentFiles.Clear();
-            foreach (var f in Settings.RecentFiles) RecentFiles.Add(f);
-            OnPropertyChanged(nameof(WindowTitle));
+            ProjectStorage.Save(CurrentProject, path);
         }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or NotSupportedException or ArgumentException or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            StatusText = $"Project not saved: {error.Message}";
+            Log.AddError(StatusText);
+            return false;
+        }
+
+        _currentFilePath = path;
+        SetProjectDirty(false);
+        OnPropertyChanged(nameof(WindowTitle));
+        StatusText = $"Saved to '{Path.GetFileName(path)}'.";
+        Log.AddInfo($"Project saved to '{path}'.");
+        Settings.AddRecentFile(path);
+        RecentFiles.Clear();
+        foreach (var recent in Settings.RecentFiles) RecentFiles.Add(recent);
+        try { Autosave.ClearSnapshot(CurrentProject.Id); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Log.AddWarning($"Could not clear the recovery snapshot: {error.Message}");
+        }
+        return true;
     }
 
     internal void PasteWorksheetCells(Worksheet sheet, int row, int column, string text) => AnalysisSession.PasteData(sheet, row, column, text);
@@ -801,13 +845,11 @@ public class MainViewModel : INotifyPropertyChanged
         try
         {
             var recovered = AutosaveManager.RecoverProject(candidate.SnapshotFilePath);
+            if (!CanLeaveProject()) return;
             CurrentProject = recovered;
+            Documents.Clear();
+            SetProjectDirty(true);
             Log.AddInfo($"Successfully restored project from autosave snapshot '{candidate.SnapshotFilePath}'.");
-            Autosave.ClearSnapshot(recovered.Id);
-            if (File.Exists(candidate.SnapshotFilePath))
-            {
-                try { File.Delete(candidate.SnapshotFilePath); } catch (IOException) { }
-            }
             PendingRecoveries.Remove(candidate);
         }
         catch (Exception ex)
@@ -819,6 +861,7 @@ public class MainViewModel : INotifyPropertyChanged
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Autosave write error containment.")]
     public void TriggerAutosave()
     {
+        if (!_projectDirty) return;
         try
         {
             string snapshot = Autosave.SaveSnapshot(CurrentProject);
@@ -962,6 +1005,7 @@ public class MainViewModel : INotifyPropertyChanged
                 YColumn = col
             };
             ActiveGraph.AddSeries(series);
+            SetProjectDirty(true);
             ActiveGraph.AutoFitBounds();
             Log.AddInfo($"Added dropped column '{col.Name}' to active graph '{ActiveGraph.Name}'.");
             StatusText = $"Added series '{series.Name}' to graph.";
@@ -973,6 +1017,7 @@ public class MainViewModel : INotifyPropertyChanged
             {
                 var graph = suggestions[0].CreateGraph();
                 CurrentProject.RootFolder.AddItem(graph);
+                SetProjectDirty(true);
                 ActiveGraph = graph;
                 Log.AddInfo($"Created new graph '{graph.Name}' from dropped column '{col.Name}'.");
                 StatusText = $"Created new graph '{graph.Name}'.";
