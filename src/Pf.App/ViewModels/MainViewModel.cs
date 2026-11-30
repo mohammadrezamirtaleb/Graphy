@@ -88,7 +88,7 @@ public class MainViewModel : INotifyPropertyChanged
     public ProjectExplorerViewModel Explorer { get; } = new();
     public PropertiesViewModel Properties { get; } = new();
     public LogViewModel Log { get; } = new();
-    public ConsoleViewModel Console { get; } = new();
+    public ConsoleViewModel Console { get; }
     public CommandPaletteViewModel Palette { get; }
 
     public Worksheet? ActiveWorksheet
@@ -373,6 +373,12 @@ public class MainViewModel : INotifyPropertyChanged
         RegisterDefaultActions();
 
         _currentProject = CreateDefaultProject();
+        Console = new ConsoleViewModel(input =>
+        {
+            var result = AnalysisSession.ExecuteConsoleCommand(input, ActiveWorksheet);
+            if (result.StateChanged) RefreshProjectViews();
+            return result;
+        });
         Explorer.LoadProject(_currentProject);
         Properties.SetContext(Commands, FormatPainter, (target, property, value) => AnalysisSession.SetObjectProperty(target, property, value));
 
@@ -709,11 +715,7 @@ public class MainViewModel : INotifyPropertyChanged
         if (Commands.CanUndo)
         {
             Commands.Undo();
-            if (ActiveGraph is { Parent: null }) ActiveGraph = null;
-            if (ActiveWorksheet?.Parent is Workbook { Parent: null })
-                ActiveWorksheet = FindFirstWorksheet(CurrentProject.RootFolder);
-            Explorer.LoadProject(CurrentProject);
-            Properties.InspectObject(Properties.CurrentTarget);
+            RefreshProjectViews();
             StatusText = "Undo performed.";
             Log.AddInfo("Undo performed.");
         }
@@ -724,11 +726,19 @@ public class MainViewModel : INotifyPropertyChanged
         if (Commands.CanRedo)
         {
             Commands.Redo();
-            Explorer.LoadProject(CurrentProject);
-            Properties.InspectObject(Properties.CurrentTarget);
+            RefreshProjectViews();
             StatusText = "Redo performed.";
             Log.AddInfo("Redo performed.");
         }
+    }
+
+    private void RefreshProjectViews()
+    {
+        if (ActiveGraph is { Parent: null }) ActiveGraph = null;
+        if (ActiveWorksheet?.Parent is Workbook { Parent: null })
+            ActiveWorksheet = FindFirstWorksheet(CurrentProject.RootFolder);
+        Explorer.LoadProject(CurrentProject);
+        Properties.InspectObject(Properties.CurrentTarget);
     }
 
     public void RepeatLastAction()

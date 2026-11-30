@@ -37,6 +37,7 @@ The script creates a ZIP and SHA-256 checksum under `artifacts/portable`. Extrac
 | Import a database table or view | Choose **Data → Connect to Database → Import ODBC table**. Select a Windows ODBC data source, a file DSN, or an Access database with the matching driver installed. Each import creates a snapshot of up to 100,000 rows. |
 | Create a figure | Select worksheet columns, then use **Plot** or **Plot Setup**. Supported worksheet plots include line, scatter, line with symbols, column, bar, histogram, box, and violin. |
 | Analyze data | Open **Analysis Studio** to preview and save results, or choose a specific operation in **Statistics**. Descriptive statistics, hypothesis tests, curve fitting, and signal processing are available. |
+| Calculate or edit from the console | Open **Interactive Console**, enter a formula or use `set Y 1 7.5`. Type `help` for supported commands. See the [console guide](docs/user/interactive-console.md). |
 | Export a figure | Use **Plot → Export Graph Figure** for PNG, SVG, or PDF. |
 | Save and resume | Use **File → Save Project** to save a `.pfp` file. Reopen a supported figure from Project Explorer to continue editing it with the original worksheet columns. |
 

@@ -263,7 +263,7 @@ public class ShellViewModelTests
         console.InputCommand = "2 + 2";
         console.ExecuteCommand.Execute(null);
 
-        Assert.Contains(console.OutputLines, l => l.Contains("Evaluated: '2 + 2'", StringComparison.Ordinal));
+        Assert.Equal("4", console.OutputLines[^1]);
         Assert.Empty(console.InputCommand);
     }
 }
