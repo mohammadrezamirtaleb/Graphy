@@ -41,7 +41,7 @@ The script creates a ZIP and SHA-256 checksum under `artifacts/portable`. Extrac
 | Export a figure | Use **Plot → Export Graph Figure** for PNG, SVG, or PDF. |
 | Save and resume | Use **File → Save Project** to save a `.pfp` file. Reopen a supported figure from Project Explorer to continue editing it with the original worksheet columns. |
 
-Project files use schema 3. Graphy can open workbook projects from schemas 1 and 2. Some advanced figure configurations, such as formula-based axis links, require a separate figure export. See [worksheet plots and project saving](docs/user/worksheet-plots.md).
+Project files use schema 4 and preserve editable [axis breaks](docs/user/axis-break-projects.md). Graphy can open projects from schemas 1, 2 and 3. Some advanced figure configurations, such as formula-based axis links, require a separate figure export. See [worksheet plots and project saving](docs/user/worksheet-plots.md).
 
 ## Architecture
 

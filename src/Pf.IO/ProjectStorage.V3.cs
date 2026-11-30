@@ -132,6 +132,12 @@ public static partial class ProjectStorage
             info.CreateObject = static () => new Axis(AxisPosition.Bottom, new LinearScale());
             RemoveProperties(info, "Linkage", "Context");
             PopulateProperty(info, "Formatter");
+            info.Properties.Single(property => property.Name == "Scale").CustomConverter = new ProjectScaleConverter();
+            info.OnDeserialized = static value =>
+            {
+                var axis = (Axis)value;
+                if (axis.Scale is BrokenScale scale) axis.Break = scale.Break;
+            };
         }
         else if (info.Type == typeof(ScatterSeries))
             RemoveProperties(info, "Colormap", "CategoricalMapping");

@@ -66,7 +66,7 @@ public class MigrationRegistry
 
 public static partial class ProjectStorage
 {
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 4;
     public const long MaxDecompressedBytes = 2L * 1024 * 1024 * 1024; // 2 GB
     public const int MaxCompressionRatio = 100;
 
