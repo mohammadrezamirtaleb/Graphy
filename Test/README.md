@@ -27,4 +27,6 @@ Passing these checks verifies their asserted contracts. Hardware-specific ODBC d
 
 The 10,000-label render gate has a 15 ms Release budget and has shown intermittent failures on development hardware. Preserve this limit and investigate failures using the recorded reports.
 
+The renderer now batches compatible vector labels. The gate checks five warmed frames and fewer than 256 managed bytes per frame. See [dense text rendering](../docs/dev/text-rendering.md) for eligibility, invalidation and correctness checks.
+
 Verification on 2026-11-30 completed a Release build with zero warnings and errors, passed all 907 primary cases and all 4,620 culture-matrix cases, and generated Arch and Unit coverage reports. An earlier run exposed a CSV watcher file-release race, now covered by an exclusive-open assertion on reload completion. Earlier runs also exceeded the label-render budget, so a single green run does not establish stable timing across hardware.

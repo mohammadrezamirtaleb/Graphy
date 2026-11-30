@@ -268,6 +268,7 @@ public sealed class RichTextLayout : IDisposable
     private static readonly ConcurrentDictionary<string, SKTypeface> TypefaceCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<CachedRun> _cachedRuns = [];
     private readonly SKPaint _paint;
+    private readonly string? _batchText;
     private bool _isDisposed;
 
     public string Text { get; }
@@ -280,6 +281,10 @@ public sealed class RichTextLayout : IDisposable
     public SKRect Bounds { get; }
     public float TotalWidth { get; }
     public float TotalHeight { get; }
+
+    internal string? BatchText => _isDisposed ? null : _batchText;
+    internal SKPoint BatchOffset => new(_cachedRuns[0].RelativeX, _cachedRuns[0].RelativeY);
+    internal void RenderBatch(SKCanvas canvas, SKTextBlob batch) => canvas.DrawText(batch, 0, 0, _paint);
 
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "CachedRun takes ownership and disposes blobs in Dispose().")]
     public RichTextLayout(
@@ -347,6 +352,9 @@ public sealed class RichTextLayout : IDisposable
         }
 
         Lines = parsedLines;
+        if (parsedLines.Count == 1 && parsedLines[0].Runs.Count == 1 &&
+            parsedLines[0].Runs[0] is { Script: ScriptMode.Normal, Text.Length: > 0 } simpleRun)
+            _batchText = simpleRun.Text;
         TotalWidth = maxWidth;
         TotalHeight = Math.Max(totalHeight, FontSize);
         Bounds = new SKRect(0, 0, TotalWidth, TotalHeight);

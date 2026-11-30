@@ -4,10 +4,11 @@ using System.Diagnostics.CodeAnalysis;
 using Pf.Render;
 using SkiaSharp;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Pf.PerfSpikes;
 
-public class MarkerAndTextPerfTests
+public class MarkerAndTextPerfTests(ITestOutputHelper output)
 {
     [Theory]
     [InlineData(1)]
@@ -80,16 +81,25 @@ public class MarkerAndTextPerfTests
         // Warmup (pre-cache layouts)
         scene.Render(canvas);
 
-        var sw = Stopwatch.StartNew();
-        scene.Render(canvas);
-        canvas.Flush();
-        sw.Stop();
-
 #if DEBUG
         const long maxBudgetMs = 120;
 #else
         const long maxBudgetMs = 15;
 #endif
-        Assert.True(sw.ElapsedMilliseconds <= maxBudgetMs, $"Elapsed: {sw.ElapsedMilliseconds} ms, exceeding {maxBudgetMs} ms budget");
+        double slowestMs = 0;
+        var sw = new Stopwatch();
+        for (int frame = 0; frame < 5; frame++)
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            sw.Restart();
+            scene.Render(canvas);
+            canvas.Flush();
+            sw.Stop();
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            slowestMs = Math.Max(slowestMs, sw.Elapsed.TotalMilliseconds);
+            output.WriteLine($"Frame {frame + 1}: {sw.Elapsed.TotalMilliseconds:F3} ms; {allocated} managed bytes");
+            Assert.True(allocated < 256, $"Warm text rendering allocated {allocated} bytes.");
+        }
+        Assert.True(slowestMs <= maxBudgetMs, $"Slowest of five frames: {slowestMs:F3} ms, exceeding {maxBudgetMs} ms budget");
     }
 }

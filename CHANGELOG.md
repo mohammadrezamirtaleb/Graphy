@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
 
 ### Fixed
+- Batch compatible vector text labels, invalidate outline-mode changes, and check five-frame rendering latency and managed allocations.
 - Release the watched CSV stream before notifying reload completion so callers can reopen or delete the source.
 - Make dropping worksheet columns on the figure canvas undoable and auditable through the shared API.
 - Reduce native canvas calls when drawing unrotated plot labels.

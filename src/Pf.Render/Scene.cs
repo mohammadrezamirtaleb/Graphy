@@ -71,6 +71,8 @@ public abstract class SceneNode
 
     public bool IsDirty { get; private set; } = true;
 
+    internal void MarkRendered() => IsDirty = false;
+
     public virtual void MarkDirty()
     {
         IsDirty = true;
@@ -193,6 +195,13 @@ public class GroupNode : SceneNode
 {
     public SceneNodeCollection Children { get; }
 
+    /// <inheritdoc />
+    public override void MarkDirty()
+    {
+        TextBatchCache.Invalidate(this);
+        base.MarkDirty();
+    }
+
     public GroupNode()
     {
         Children = new SceneNodeCollection(this);
@@ -240,6 +249,7 @@ public class GroupNode : SceneNode
     protected override void RenderCore(SKCanvas canvas)
     {
         ArgumentNullException.ThrowIfNull(canvas);
+        if (TextBatchCache.TryRender(this, canvas)) return;
         foreach (var child in Children)
         {
             child.Render(canvas);
@@ -768,8 +778,18 @@ public class TextNode : SceneNode, IDisposable
     private SKTextAlign _alignment = SKTextAlign.Left;
     private float _rotationDegrees;
     private RichTextLayout? _cachedLayout;
+    private bool _renderAsOutlines;
 
-    public bool RenderAsOutlines { get; set; }
+    public bool RenderAsOutlines
+    {
+        get => _renderAsOutlines;
+        set
+        {
+            if (_renderAsOutlines == value) return;
+            _renderAsOutlines = value;
+            MarkDirty();
+        }
+    }
 
     public string Text
     {
@@ -915,6 +935,7 @@ public class TextNode : SceneNode, IDisposable
         {
             _cachedLayout?.Dispose();
             _cachedLayout = null;
+            MarkDirty();
         }
     }
 }
