@@ -12,7 +12,7 @@ namespace Pf.App.Views;
 /// <summary>Desktop client for worker-prepared analyses and the session command stream.</summary>
 public sealed partial class AnalysisDialog : Window, IDisposable
 {
-    private readonly PlotforgeSession _session;
+    private readonly GraphySession _session;
     private readonly Worksheet _worksheet;
     private PreparedAnalysis? _prepared;
     private AnalysisEntry? _applied;
@@ -24,7 +24,7 @@ public sealed partial class AnalysisDialog : Window, IDisposable
     public Worksheet? PublishedWorksheet { get; private set; }
 
     /// <summary>Creates a modal analysis client for the specified worksheet.</summary>
-    public AnalysisDialog(PlotforgeSession session, Worksheet worksheet, AnalysisOperation initial = AnalysisOperation.Summary)
+    public AnalysisDialog(GraphySession session, Worksheet worksheet, AnalysisOperation initial = AnalysisOperation.Summary)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(worksheet);
         InitializeComponent();
@@ -142,7 +142,7 @@ public sealed partial class AnalysisDialog : Window, IDisposable
                     throw new InvalidOperationException("Enter a finite number using a decimal point.");
             }
             SetBusy(true); StatusLabel.Text = "Calculating… You can cancel this operation.";
-            var prepared = await Task.Run(() => PlotforgeSession.PrepareAnalysis(worksheet, y, operation, x,
+            var prepared = await Task.Run(() => GraphySession.PrepareAnalysis(worksheet, y, operation, x,
                 parameter, cancellation), cancellation).ConfigureAwait(true);
             cancellation.ThrowIfCancellationRequested();
             if (entry != null) { _session.ApplyRecalculation(entry, prepared); _applied = entry; _prepared = null; }

@@ -1,17 +1,17 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.version.1.6.0.schema.json
-PackageIdentifier: Plotforge.Plotforge
+PackageIdentifier: Graphy.Graphy
 PackageVersion: 1.0.0
 DefaultLocale: en-US
-Publisher: Plotforge Open Source Team
-PublisherUrl: https://github.com/plotforge/plotforge
-PublisherSupportUrl: https://github.com/plotforge/plotforge/issues
-PackageName: Plotforge
-PackageUrl: https://plotforge.dev
+Publisher: Graphy Open Source Team
+PublisherUrl: https://github.com/mohammadrezamirtaleb/Graphy
+PublisherSupportUrl: https://github.com/mohammadrezamirtaleb/Graphy/issues
+PackageName: Graphy
+PackageUrl: https://github.com/mohammadrezamirtaleb/Graphy
 License: Apache-2.0
-LicenseUrl: https://github.com/plotforge/plotforge/blob/main/LICENSE
+LicenseUrl: https://github.com/mohammadrezamirtaleb/Graphy/blob/main/LICENSE
 ShortDescription: High-performance scientific graphing and data analysis studio for Windows.
 Description: |
-  Plotforge is a fast, native Windows scientific data analysis and publication graphing application.
+  Graphy is a fast, native Windows scientific data analysis and publication graphing application.
   Features include:
   - 5,000,000+ point interactive plotting at 60 FPS.
   - Life Science & Pharmacology mode (4PL dose-response, enzyme kinetics, Kaplan-Meier survival analysis).
@@ -19,7 +19,7 @@ Description: |
   - SIMD-accelerated column formulas and smart text extraction.
   - Office integration with 600 DPI vector EMF+ paste to Word and PowerPoint.
   - Interoperability with Origin, Prism, Excel, MATLAB, JCAMP-DX, and CSV.
-Moniker: plotforge
+Moniker: graphy
 Tags:
   - scientific
   - graphing
@@ -33,11 +33,11 @@ Tags:
 Installers:
   - Architecture: x64
     InstallerType: msix
-    InstallerUrl: https://github.com/plotforge/plotforge/releases/download/v1.0.0/Plotforge-x64-1.0.0.msix
+    InstallerUrl: https://github.com/mohammadrezamirtaleb/Graphy/releases/download/v1.0.0/Graphy-x64-1.0.0.msix
     InstallerSha256: 0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF
   - Architecture: arm64
     InstallerType: msix
-    InstallerUrl: https://github.com/plotforge/plotforge/releases/download/v1.0.0/Plotforge-arm64-1.0.0.msix
+    InstallerUrl: https://github.com/mohammadrezamirtaleb/Graphy/releases/download/v1.0.0/Graphy-arm64-1.0.0.msix
     InstallerSha256: FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210FEDCBA9876543210
 ManifestType: singleton
 ManifestVersion: 1.6.0

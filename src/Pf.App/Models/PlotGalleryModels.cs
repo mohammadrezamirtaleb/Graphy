@@ -1,5 +1,5 @@
-// <copyright file="PlotGalleryModels.cs" company="Plotforge">
-// Copyright (c) Plotforge. All rights reserved.
+// <copyright file="PlotGalleryModels.cs" company="Graphy">
+// Copyright (c) Graphy. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 // </copyright>
 

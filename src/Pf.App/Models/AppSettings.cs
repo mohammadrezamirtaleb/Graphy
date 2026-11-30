@@ -18,7 +18,7 @@ public class AppSettings
     public static string GetSettingsFilePath()
     {
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        string folder = Path.Combine(appData, "Plotforge");
+        string folder = Path.Combine(appData, "Graphy");
         Directory.CreateDirectory(folder);
         return Path.Combine(folder, "settings.json");
     }

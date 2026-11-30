@@ -35,7 +35,7 @@ public class ExportTests
     public void RenderGraphToSvg_ProducesValidSvgString()
     {
         var graph = CreateSampleGraph();
-        string svg = PlotforgeSession.RenderGraphToSvg(graph, 800, 600);
+        string svg = GraphySession.RenderGraphToSvg(graph, 800, 600);
 
         Assert.NotNull(svg);
         Assert.NotEmpty(svg);
@@ -47,7 +47,7 @@ public class ExportTests
     public void RenderGraphToPdf_ProducesValidPdfBytes()
     {
         var graph = CreateSampleGraph();
-        byte[] pdf = PlotforgeSession.RenderGraphToPdf(graph, 800, 600);
+        byte[] pdf = GraphySession.RenderGraphToPdf(graph, 800, 600);
 
         Assert.NotNull(pdf);
         Assert.True(pdf.Length > 100);
@@ -60,7 +60,7 @@ public class ExportTests
     public void RenderGraphToPng_ProducesValidPngBytes()
     {
         var graph = CreateSampleGraph();
-        byte[] png = PlotforgeSession.RenderGraphToPng(graph, 800, 600, scale: 2f);
+        byte[] png = GraphySession.RenderGraphToPng(graph, 800, 600, scale: 2f);
 
         Assert.NotNull(png);
         Assert.True(png.Length > 100);
@@ -75,7 +75,7 @@ public class ExportTests
     public void ExportGraphToFile_ExportsAllSupportedFormats()
     {
         var graph = CreateSampleGraph();
-        string tempDir = Path.Combine(Path.GetTempPath(), "PlotforgeExportTests_" + Guid.NewGuid().ToString("N"));
+        string tempDir = Path.Combine(Path.GetTempPath(), "GraphyExportTests_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempDir);
 
         try
@@ -84,9 +84,9 @@ public class ExportTests
             string pdfPath = Path.Combine(tempDir, "plot.pdf");
             string pngPath = Path.Combine(tempDir, "plot.png");
 
-            PlotforgeSession.ExportGraphToFile(graph, svgPath, 800, 600);
-            PlotforgeSession.ExportGraphToFile(graph, pdfPath, 800, 600);
-            PlotforgeSession.ExportGraphToFile(graph, pngPath, 800, 600, dpi: 300f);
+            GraphySession.ExportGraphToFile(graph, svgPath, 800, 600);
+            GraphySession.ExportGraphToFile(graph, pdfPath, 800, 600);
+            GraphySession.ExportGraphToFile(graph, pngPath, 800, 600, dpi: 300f);
 
             Assert.True(File.Exists(svgPath));
             Assert.True(new FileInfo(svgPath).Length > 0);
@@ -114,7 +114,7 @@ public class ExportTests
 
         Assert.Throws<NotSupportedException>(() =>
         {
-            PlotforgeSession.ExportGraphToFile(graph, tempFile, 800, 600);
+            GraphySession.ExportGraphToFile(graph, tempFile, 800, 600);
         });
     }
 }

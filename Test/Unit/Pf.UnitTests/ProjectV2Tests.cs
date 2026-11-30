@@ -50,6 +50,7 @@ public sealed class ProjectV2Tests
     [InlineData(3)]
     [InlineData(4)]
     [InlineData(5)]
+    [InlineData(6)]
     public void LegacyWorkbook_MigratesAutomaticallyAndRejectsFutureVersions(int version)
     {
         string path = Path.Combine(Path.GetTempPath(), "pfv1-" + Guid.NewGuid().ToString("N") + ".pfp");
@@ -58,7 +59,7 @@ public sealed class ProjectV2Tests
         {
             using (var archive = ZipFile.Open(path, ZipArchiveMode.Create))
             {
-                WriteText(archive, "manifest.json", JsonSerializer.Serialize(new { Format = "PlotforgeProject", SchemaVersion = version }));
+                WriteText(archive, "manifest.json", JsonSerializer.Serialize(new { Format = "GraphyProject", SchemaVersion = version }));
                 WriteText(archive, "project.json", JsonSerializer.Serialize(new
                 {
                     Name = "Legacy", Workbooks = new[] { new { Name = "Book", Sheets = new[] { new { Name = "Data", Columns = new[] { new { Name = "X", Id = columnId, RowCount = 3 } } } } } }
@@ -70,7 +71,7 @@ public sealed class ProjectV2Tests
             using (var archive = ZipFile.Open(path, ZipArchiveMode.Update))
             {
                 archive.GetEntry("manifest.json")!.Delete();
-                WriteText(archive, "manifest.json", "{\"Format\":\"PlotforgeProject\",\"SchemaVersion\":999}");
+                WriteText(archive, "manifest.json", "{\"Format\":\"GraphyProject\",\"SchemaVersion\":999}");
             }
             Assert.Throws<InvalidDataException>(() => ProjectStorage.Load(path));
         }

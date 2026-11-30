@@ -11,7 +11,7 @@ public enum PlotKind
     Line, Scatter, LineAndSymbol, Column, Bar, Histogram, Box, Violin
 }
 
-public sealed partial class PlotforgeSession
+public sealed partial class GraphySession
 {
     /// <summary>Creates and attaches an undoable plot using columns from this project.</summary>
     public GraphModel CreateWorksheetPlot(PlotKind kind, NativeColumn<double> y, NativeColumn<double>? x = null)

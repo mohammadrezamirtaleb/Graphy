@@ -312,7 +312,7 @@ public class PlotView : SKElement
     {
         ArgumentNullException.ThrowIfNull(e);
         base.OnDragOver(e);
-        if (e.Data.GetDataPresent(typeof(IColumn)) || e.Data.GetDataPresent("PlotforgeColumn"))
+        if (e.Data.GetDataPresent(typeof(IColumn)) || e.Data.GetDataPresent("GraphyColumn"))
         {
             e.Effects = DragDropEffects.Copy;
             e.Handled = true;
@@ -332,7 +332,7 @@ public class PlotView : SKElement
             ColumnDropped?.Invoke(this, new ColumnDroppedEventArgs(col));
             e.Handled = true;
         }
-        else if (e.Data.GetData("PlotforgeColumn") is IColumn pfCol)
+        else if (e.Data.GetData("GraphyColumn") is IColumn pfCol)
         {
             ColumnDropped?.Invoke(this, new ColumnDroppedEventArgs(pfCol));
             e.Handled = true;

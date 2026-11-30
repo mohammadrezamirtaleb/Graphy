@@ -7,7 +7,7 @@ public sealed class ProjectDependencyTests
     private static string FindRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Plotforge.slnx")))
+        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "Graphy.slnx")))
             directory = directory.Parent;
         return directory?.FullName ?? throw new DirectoryNotFoundException("Run architecture tests from a Graphy checkout.");
     }
@@ -17,7 +17,7 @@ public sealed class ProjectDependencyTests
     {
         string root = FindRoot();
         var paths = Directory.GetFiles(Path.Combine(root, "src"), "*.csproj", SearchOption.AllDirectories);
-        var solution = XDocument.Load(Path.Combine(root, "Plotforge.slnx"));
+        var solution = XDocument.Load(Path.Combine(root, "Graphy.slnx"));
         var included = solution.Descendants("Project")
             .Select(project => Path.GetFullPath(Path.Combine(root, (string)project.Attribute("Path")!)))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);

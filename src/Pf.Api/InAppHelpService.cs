@@ -1,5 +1,5 @@
-// <copyright file="InAppHelpService.cs" company="Plotforge">
-// Copyright (c) Plotforge. All rights reserved.
+// <copyright file="InAppHelpService.cs" company="Graphy">
+// Copyright (c) Graphy. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 // </copyright>
 
@@ -91,7 +91,7 @@ public static class InAppHelpService
             Steps:
             [
                 "Import massive CSV or binary acquisition stream.",
-                "Plotforge activates zero-allocation M4 decimation automatically.",
+                "Graphy activates zero-allocation M4 decimation automatically.",
                 "Pan and zoom across peaks interactively at 60 FPS."
             ],
             Tags: ["large data", "5m points", "m4", "decimation", "oscilloscope", "waveform"]

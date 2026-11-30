@@ -63,7 +63,7 @@ public class ProjectStorageTests
     public void GraphRoundTrip_RestoresEditableSettingsAndLinksToWorkbookColumns(bool folderMode)
     {
         var project = CreateTestProject();
-        var session = new PlotforgeSession(project);
+        var session = new GraphySession(project);
         var sheet = Assert.IsType<Workbook>(project.RootFolder.Subfolders[0].Items[0])[0];
         var x = Assert.IsType<NativeColumn<double>>(sheet[0]);
         var y = Assert.IsType<NativeColumn<double>>(sheet[1]);
@@ -122,7 +122,7 @@ public class ProjectStorageTests
     public void CreateWorksheetPlot_UsesCorrectSeriesAndSupportsUndoRedo(PlotKind kind, Type expected)
     {
         var project = CreateTestProject();
-        var session = new PlotforgeSession(project);
+        var session = new GraphySession(project);
         var sheet = Assert.IsType<Workbook>(project.RootFolder.Subfolders[0].Items[0])[0];
         var graph = session.CreateWorksheetPlot(kind, Assert.IsType<NativeColumn<double>>(sheet[1]),
             kind is PlotKind.Column or PlotKind.Bar ? null : Assert.IsType<NativeColumn<double>>(sheet[0]));
@@ -149,7 +149,7 @@ public class ProjectStorageTests
     public void ConfiguredPlot_AppendUsesSelectedTypeAndUndoRestoresBounds()
     {
         var project = CreateTestProject();
-        var session = new PlotforgeSession(project);
+        var session = new GraphySession(project);
         var sheet = Assert.IsType<Workbook>(project.RootFolder.Subfolders[0].Items[0])[0];
         var source = Assert.IsType<NativeColumn<double>>(sheet[1]);
         var graph = session.CreateWorksheetPlot(PlotKind.Line, source);

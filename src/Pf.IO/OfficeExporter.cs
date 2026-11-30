@@ -76,7 +76,7 @@ public static class OfficeExporter
         <p:txBody><a:bodyPr/><a:p><a:r><a:t>{0}</a:t></a:r></p:a:p></p:txBody>
       </p:sp>
       <p:pic>
-        <p:nvPicPr><p:cNvPr id=""3"" name=""PlotforgeFigure""/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>
+        <p:nvPicPr><p:cNvPr id=""3"" name=""GraphyFigure""/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>
         <p:blipFill><a:blip r:embed=""rId2""/><a:stretch><a:fillRect/></a:stretch></p:blipFill>
         <p:spPr><a:xfrm><a:off x=""914400"" y=""1200000""/><a:ext cx=""7315200"" cy=""4800000""/></a:xfrm></p:spPr>
       </p:pic>
@@ -168,7 +168,7 @@ public static class OfficeExporter
                 s.Write(imagePngBytes);
             }
 
-            sb.AppendLine(@"    <w:p><w:r><w:t>[Plotforge Embedded Graphic: Figure 1]</w:t></w:r></w:p>");
+            sb.AppendLine(@"    <w:p><w:r><w:t>[Graphy Embedded Graphic: Figure 1]</w:t></w:r></w:p>");
         }
 
         sb.AppendLine("  </w:body>");

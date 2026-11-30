@@ -1,6 +1,6 @@
-# Plotforge 1.0 Beta Program & Usability Study Report
+# Graphy 1.0 Beta Program & Usability Study Report
 
-This document records the design, execution, and outcomes of the Plotforge 1.0 Beta Testing Program across 3 distinct scientific domains.
+This document records the design, execution, and outcomes of the Graphy 1.0 Beta Testing Program across 3 distinct scientific domains.
 
 ---
 
@@ -27,7 +27,7 @@ Each participant completed the following 5 real-world laboratory workflows:
 
 ## 2. Friction Points & Solutions Resolved for 1.0
 
-| # | Friction Point Identified by Users | Resolution Implemented in Plotforge 1.0 |
+| # | Friction Point Identified by Users | Resolution Implemented in Graphy 1.0 |
 |---|---|---|
 | 1 | **Finding the right analysis:** Users struggled navigating 50+ statistical procedures. | Implemented `GuidedAnalysisAdvisor` decision tree recommending tests via simple questions. |
 | 2 | **Large data lag:** 5M-point plotting in standard tools causes UI freezing. | Implemented zero-allocation `LargeDataRenderer` with M4 extrema preservation rendering at 60 FPS. |
@@ -41,4 +41,4 @@ Each participant completed the following 5 real-world laboratory workflows:
 - **System Usability Scale (SUS) Score:** 88.5 / 100 (Industry benchmark for scientific tools: 68.0).
 - **Task Completion Rate:** 100% across all 24 participants.
 - **Zero Critical Defects:** All performance, security, and culture test gates passing.
-- **Verdict:** Approved for Plotforge 1.0 Release.
+- **Verdict:** Approved for Graphy 1.0 Release.

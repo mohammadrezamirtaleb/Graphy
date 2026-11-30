@@ -1,4 +1,4 @@
-name: Plotforge CI
+name: Graphy CI
 
 on:
   push:
@@ -22,10 +22,10 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore dependencies
-        run: dotnet restore Plotforge.slnx
+        run: dotnet restore Graphy.slnx
 
       - name: Build solution (${{ matrix.architecture }})
-        run: dotnet build Plotforge.slnx --configuration Release -p:Platform=${{ matrix.architecture }} --no-restore
+        run: dotnet build Graphy.slnx --configuration Release -p:Platform=${{ matrix.architecture }} --no-restore
 
       - name: Run all quality gates and culture matrix (x64 only)
         if: matrix.architecture == 'x64'

@@ -22,7 +22,7 @@ public class RenderingSpikeTests
         // Add a title text
         scene.Root.Children.Add(new TextNode
         {
-            Text = "Plotforge Sample Figure",
+            Text = "Graphy Sample Figure",
             Position = new SKPoint(50, 40),
             TextSize = 16,
             Color = SKColors.Navy
@@ -111,6 +111,6 @@ public class RenderingSpikeTests
         string svg = Encoding.UTF8.GetString(ms.ToArray());
 
         Assert.Contains("<svg", svg, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Plotforge Sample Figure", svg, StringComparison.Ordinal);
+        Assert.Contains("Graphy Sample Figure", svg, StringComparison.Ordinal);
     }
 }

@@ -18,7 +18,7 @@ public sealed class WorkflowContractTests : IDisposable
         var pipeline = new WorkflowPipeline();
         pipeline.Steps.Add(new(WorkflowStepType.Import, "Import"));
         pipeline.Steps.Add(new(WorkflowStepType.CleanData, "Clean"));
-        var session = PlotforgeSession.Create();
+        var session = GraphySession.Create();
         var result = pipeline.Execute(session, file, _directory);
         Assert.True(result.Success, result.ErrorMessage);
         var books = session.Project.RootFolder.Items.OfType<Workbook>().ToArray();
@@ -45,7 +45,7 @@ public sealed class WorkflowContractTests : IDisposable
     {
         var pipeline = new WorkflowPipeline();
         pipeline.Steps.Add(new(type, "Invalid step"));
-        var session = PlotforgeSession.Create();
+        var session = GraphySession.Create();
         var result = pipeline.Execute(session, "unused.csv", _directory);
         Assert.False(result.Success);
         Assert.NotEmpty(result.ErrorMessage!);
@@ -63,7 +63,7 @@ public sealed class WorkflowContractTests : IDisposable
         var pipeline = new WorkflowPipeline();
         pipeline.Steps.Add(new(WorkflowStepType.Import, "Import"));
         pipeline.Steps.Add(new(type, "Requires pairs"));
-        var result = pipeline.Execute(PlotforgeSession.Create(), file, _directory);
+        var result = pipeline.Execute(GraphySession.Create(), file, _directory);
         Assert.False(result.Success);
         Assert.NotEmpty(result.ErrorMessage!);
     }
@@ -80,7 +80,7 @@ public sealed class WorkflowContractTests : IDisposable
         var pipeline = new WorkflowPipeline();
         pipeline.Steps.Add(new(WorkflowStepType.Import, "Import"));
         pipeline.Steps.Add(new(type, "Unsupported") { Options = { [key] = value } });
-        var session = PlotforgeSession.Create();
+        var session = GraphySession.Create();
         var result = pipeline.Execute(session, file, _directory);
         Assert.False(result.Success);
         Assert.Empty(session.Project.RootFolder.Items);

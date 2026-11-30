@@ -119,9 +119,9 @@ public class GraphModelTests
     }
 
     [Fact]
-    public void PlotforgeSession_GraphApiParity_CreatesAndExportsGraph()
+    public void GraphySession_GraphApiParity_CreatesAndExportsGraph()
     {
-        var session = PlotforgeSession.Create("GraphProject");
+        var session = GraphySession.Create("GraphProject");
         var sheet = session.AddWorkbook("DataBook").Sheets[0];
 
         var xCol = session.AddNativeColumn(sheet, "Time", [0.0, 0.5, 1.0, 1.5, 2.0]);
@@ -134,7 +134,7 @@ public class GraphModelTests
         Assert.Single(graph.Series);
         Assert.Equal("Signal A", series.Name);
 
-        var png = PlotforgeSession.RenderGraphToPng(graph, 600, 400);
+        var png = GraphySession.RenderGraphToPng(graph, 600, 400);
         Assert.NotEmpty(png);
 
         // Verify audit log tracks graph and plot creation

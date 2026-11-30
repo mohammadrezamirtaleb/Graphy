@@ -8,7 +8,7 @@ public sealed class WorksheetCleaningTests
     [Fact]
     public void Extraction_PreservesMetadataAlignmentAndIndependentBuffers()
     {
-        var session = PlotforgeSession.Create();
+        var session = GraphySession.Create();
         var source = session.CreateWorksheet("Measurements");
         source.UserParameterRows.Add("Instrument");
         var x = session.AddNativeColumn(source, "X", new[] { 1.0, 2, 3, 4 });
@@ -43,7 +43,7 @@ public sealed class WorksheetCleaningTests
     [InlineData(false)]
     public void InvalidInputs_DoNotAttachPartialOutputs(bool nonFinite)
     {
-        var session = PlotforgeSession.Create();
+        var session = GraphySession.Create();
         var sheet = session.CreateWorksheet();
         session.AddNativeColumn(sheet, "Y", new[] { double.NaN, double.PositiveInfinity });
         if (!nonFinite) sheet.AddColumn(new TextColumn("Labels", ["a", "b"]));
@@ -59,7 +59,7 @@ public sealed class WorksheetCleaningTests
     [Fact]
     public void EmptyAndUnequalColumns_AreRejectedWithoutChangingHistory()
     {
-        var session = PlotforgeSession.Create();
+        var session = GraphySession.Create();
         var sheet = session.CreateWorksheet();
         var x = session.AddNativeColumn(sheet, "X", new double[1]);
         var y = session.AddNativeColumn(sheet, "Y", new double[2]);
@@ -75,8 +75,8 @@ public sealed class WorksheetCleaningTests
     [Fact]
     public void ForeignWorksheet_IsRejected()
     {
-        var session = PlotforgeSession.Create();
-        var other = PlotforgeSession.Create();
+        var session = GraphySession.Create();
+        var other = GraphySession.Create();
         var sheet = other.CreateWorksheet();
         other.AddNativeColumn(sheet, "Y", new double[2]);
         Assert.Throws<ArgumentException>(() => session.ExtractFiniteRows(sheet));

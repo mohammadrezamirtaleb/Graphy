@@ -14,7 +14,7 @@ namespace Pf.App.ViewModels;
 public class PlotSetupViewModel : INotifyPropertyChanged
 {
     private readonly Project _project;
-    private readonly PlotforgeSession _session;
+    private readonly GraphySession _session;
     private readonly Action<GraphModel> _onGraphCreated;
     private readonly Func<GraphModel?> _getActiveGraph;
 
@@ -107,7 +107,7 @@ public class PlotSetupViewModel : INotifyPropertyChanged
     public WpfCommand ToggleYColumnCommand { get; }
 
     public PlotSetupViewModel(
-        PlotforgeSession session,
+        GraphySession session,
         Action<GraphModel> onGraphCreated,
         Func<GraphModel?> getActiveGraph)
     {

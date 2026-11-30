@@ -41,7 +41,7 @@ The script creates a ZIP and SHA-256 checksum under `artifacts/portable`. Extrac
 | Export a figure | Use **Plot → Export Graph Figure** for PNG, SVG, or PDF. |
 | Save and resume | Use **File → Save Project** to save a `.pfp` file. Reopen a supported figure from Project Explorer to continue editing it with the original worksheet columns. |
 
-Project files use schema 6 and preserve editable [axis breaks](docs/user/axis-break-projects.md), [scatter color and size mappings](docs/user/mapped-scatter-projects.md), and [expression-based axis links](docs/user/axis-expressions.md). Graphy can open projects from schemas 1 through 5. Arbitrary delegate axis links and categorical scatter mappings remain unsupported for saving. See [worksheet plots and project saving](docs/user/worksheet-plots.md).
+Project files use schema 7 and preserve editable [axis breaks](docs/user/axis-break-projects.md), [scatter color and size mappings](docs/user/mapped-scatter-projects.md), and [expression-based axis links](docs/user/axis-expressions.md). Graphy can open projects from schemas 1 through 6. Arbitrary delegate axis links and categorical scatter mappings remain unsupported for saving. See [worksheet plots and project saving](docs/user/worksheet-plots.md).
 
 ## Architecture
 
@@ -75,7 +75,7 @@ graph TD
 ## Build and test
 
 ```powershell
-dotnet build Plotforge.slnx -c Release
+dotnet build Graphy.slnx -c Release
 ./Test/Run-Tests.ps1 -CultureMatrix -Coverage
 ```
 

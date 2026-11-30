@@ -175,9 +175,9 @@ public class GraphInspectorTests
     }
 
     [Fact]
-    public void PlotforgeSession_FormatPainterAndProperties_AuditLogged()
+    public void GraphySession_FormatPainterAndProperties_AuditLogged()
     {
-        var session = new PlotforgeSession("InspectorSession");
+        var session = new GraphySession("InspectorSession");
         var graph = CreateSampleGraph();
         session.Project.RootFolder.AddItem(graph);
 

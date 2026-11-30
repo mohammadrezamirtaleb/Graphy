@@ -44,7 +44,7 @@ public static class CrashReporter
     {
         ArgumentNullException.ThrowIfNull(exception);
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        string crashDir = Path.Combine(appData, "Plotforge", "crashes");
+        string crashDir = Path.Combine(appData, "Graphy", "crashes");
         Directory.CreateDirectory(crashDir);
 
         string fileName = $"crash_{DateTime.UtcNow:yyyyMMdd_HHmmss}_{Guid.NewGuid():N}.json";

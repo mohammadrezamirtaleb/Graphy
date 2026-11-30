@@ -156,7 +156,7 @@ public class MultiLayerGraphTests
     [Fact]
     public void LayerCommands_SupportUndoRedoAndRepeatLastAction()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = new GraphModel("CommandTestGraph");
         session.Project.RootFolder.AddItem(graph);
 
@@ -192,7 +192,7 @@ public class MultiLayerGraphTests
     [Fact]
     public void Api_CreateDualYPlot_And_CreateInset_WorkEndToEnd()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var sheet = session.CreateWorksheet("SensorData");
         var time = new NativeColumn<double>("Time", [1.0, 2.0, 3.0, 4.0]) { Designation = ColumnDesignation.X };
         var volt = new NativeColumn<double>("Voltage", [3.3, 3.2, 3.1, 3.0]) { Designation = ColumnDesignation.Y };

@@ -15,7 +15,7 @@ Task P0-06 requires evaluating the UI framework choices between WPF (.NET 10) an
 | **Stability & Ecosystem** | 20+ years of mature controls, analyzers, and tools | Fast-evolving; lack of visual designer support |
 
 ## Decision
-Plotforge adopts **WPF on .NET 10 LTS** for the application shell (`Pf.App`).
+Graphy adopts **WPF on .NET 10 LTS** for the application shell (`Pf.App`).
 The UI layer remains strictly a presentation facade over `Pf.Api` (MVVM architecture). All core calculations, graphics scene generation, data structures, and file formats live in platform-independent assemblies (`Pf.Core`, `Pf.Data`, `Pf.Plot`, `Pf.Render`, `Pf.IO`).
 
 ## Status

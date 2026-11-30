@@ -14,4 +14,4 @@ Examples of behavior that contributes to a positive environment for our communit
 - Focusing on what is best not just for us as individuals, but for the overall community
 
 ## Enforcement
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leadership at `conduct@plotforge.dev`. All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the [repository maintainer](https://github.com/mohammadrezamirtaleb). All complaints will be reviewed and investigated promptly and fairly.

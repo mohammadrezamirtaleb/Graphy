@@ -114,7 +114,7 @@ public class ColorSystemTests
     [Fact]
     public void Api_SetColorblindSimulation_And_CreateCustomColormap()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = session.CreateGraph("ApiColorTest");
 
         session.SetColorblindSimulation(graph, ColorblindMode.Tritanopia);

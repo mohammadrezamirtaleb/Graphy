@@ -112,14 +112,14 @@ public class SmartPlotTests
     [Fact]
     public void ApiParity_SuggestPlotsAndApplySuggestionAudited()
     {
-        var session = PlotforgeSession.Create("SmartPlotTestProject");
+        var session = GraphySession.Create("SmartPlotTestProject");
         var sheet = session.AddWorkbook("DataBook").Sheets[0];
         var x = session.AddNativeColumn(sheet, "Time", [0.0, 1.0, 2.0]);
         var y = session.AddNativeColumn(sheet, "Voltage", [1.5, 3.2, 4.8]);
         session.SetColumnDesignation(x, ColumnDesignation.X);
         session.SetColumnDesignation(y, ColumnDesignation.Y);
 
-        var suggestions = PlotforgeSession.SuggestPlots([x, y]);
+        var suggestions = GraphySession.SuggestPlots([x, y]);
         Assert.NotEmpty(suggestions);
 
         var graph = session.ApplyPlotSuggestion(suggestions[0], null, "SmartGraph1");

@@ -13,8 +13,8 @@ namespace Pf.IO;
 
 public class ProjectManifest
 {
-    public string Format { get; set; } = "PlotforgeProject";
-    public int SchemaVersion { get; set; } = 3;
+    public string Format { get; set; } = "GraphyProject";
+    public int SchemaVersion { get; set; } = ProjectStorage.CurrentSchemaVersion;
     public string AppVersion { get; set; } = "0.1.0";
     public string Title { get; set; } = string.Empty;
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
@@ -66,7 +66,7 @@ public class MigrationRegistry
 
 public static partial class ProjectStorage
 {
-    public const int CurrentSchemaVersion = 6;
+    public const int CurrentSchemaVersion = 7;
     public const long MaxDecompressedBytes = 2L * 1024 * 1024 * 1024; // 2 GB
     public const int MaxCompressionRatio = 100;
 
@@ -139,7 +139,7 @@ public static partial class ProjectStorage
 
         if (!File.Exists(filePath))
         {
-            throw new FileNotFoundException($"Plotforge project file not found: '{filePath}'");
+            throw new FileNotFoundException($"Graphy project file not found: '{filePath}'");
         }
 
         try
@@ -211,11 +211,11 @@ public static partial class ProjectStorage
         }
         catch (InvalidDataException ex)
         {
-            throw new InvalidDataException($"Corrupt or unreadable Plotforge project archive: {ex.Message}", ex);
+            throw new InvalidDataException($"Corrupt or unreadable Graphy project archive: {ex.Message}", ex);
         }
         catch (Exception ex) when (ex is not IOException and not UnauthorizedAccessException)
         {
-            throw new InvalidDataException($"Corrupt or unreadable Plotforge project archive: {ex.Message}", ex);
+            throw new InvalidDataException($"Corrupt or unreadable Graphy project archive: {ex.Message}", ex);
         }
     }
 

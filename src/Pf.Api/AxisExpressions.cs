@@ -2,7 +2,7 @@ using Pf.Plot;
 
 namespace Pf.Api;
 
-public sealed partial class PlotforgeSession
+public sealed partial class GraphySession
 {
     /// <summary>Links axes using persistable expressions in x through the undo and audit stream.</summary>
     public void LinkAxesByExpression(Axis slaveAxis, Axis masterAxis, string forward, string? inverse = null)

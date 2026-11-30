@@ -15,7 +15,7 @@ public sealed class AnalysisExportTests
     [InlineData(".docx")]
     public void ReportExport_PreservesProvenanceAndSupportsOverwrite(string extension)
     {
-        var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+        var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
         var y = session.AddNativeColumn(sheet, "Y", new[] { 1.0, 2, 3, 4 });
         var result = session.Analyze(sheet, y, AnalysisOperation.Summary);
         string path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + extension);
@@ -40,7 +40,7 @@ public sealed class AnalysisExportTests
     [Fact]
     public void PublishedOutput_IsPairedAndUndoable()
     {
-        var session = PlotforgeSession.Create(); var source = session.CreateWorksheet();
+        var session = GraphySession.Create(); var source = session.CreateWorksheet();
         var y = session.AddNativeColumn(source, "Y", new[] { 1.0, 2, 3, 4 });
         var result = session.Analyze(source, y, AnalysisOperation.Normalize);
         var output = session.PublishAnalysisData(result);

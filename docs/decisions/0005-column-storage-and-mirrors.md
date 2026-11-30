@@ -11,4 +11,4 @@ Per Task P0-05 and the core architectural pillars in §5.1:
 3. **GC Impact:** Zero Gen-2 garbage collections during active access and iteration across millions of values.
 
 ## Status
-Accepted. Typed contiguous arrays + Mirror Columns + memory-mapped files form the foundation of Plotforge's high-speed data tier.
+Accepted. Typed contiguous arrays + Mirror Columns + memory-mapped files form the foundation of Graphy's high-speed data tier.

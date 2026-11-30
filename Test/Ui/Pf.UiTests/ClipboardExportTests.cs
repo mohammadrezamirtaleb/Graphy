@@ -47,7 +47,7 @@ public class ClipboardExportTests
     public void GraphExportManager_ExportsSvgAndPdfAndPng()
     {
         var graph = CreateSampleGraph();
-        string tempDir = Path.Combine(Path.GetTempPath(), "PlotforgeManagerExportTests_" + Guid.NewGuid().ToString("N"));
+        string tempDir = Path.Combine(Path.GetTempPath(), "GraphyManagerExportTests_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempDir);
 
         try

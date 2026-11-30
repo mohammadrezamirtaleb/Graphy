@@ -7,7 +7,7 @@ using SkiaSharp;
 
 namespace Pf.Api;
 
-public sealed partial class PlotforgeSession
+public sealed partial class GraphySession
 {
     /// <summary>Exports a session result as Markdown, HTML, PDF, or DOCX, including provenance notes.</summary>
     public void ExportAnalysis(AnalysisEntry entry, string path)

@@ -158,7 +158,7 @@ public class AdvancedAxesTests
     [Fact]
     public void AxisCommands_SupportUndoRedoAndRepeat()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = new GraphModel("BreakTestGraph");
         session.Project.RootFolder.AddItem(graph);
 
@@ -191,7 +191,7 @@ public class AdvancedAxesTests
     [Fact]
     public void Api_ConfigureAxis_WorksEndToEnd()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = new GraphModel("AdvancedAxisGraph");
         session.Project.RootFolder.AddItem(graph);
 

@@ -26,7 +26,7 @@ public sealed class AnalysisStudioTests
     {
         RunOnSta(() =>
         {
-            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
             session.AddNativeColumn<double>(sheet, "Y", [1, 2, 3]);
             using var dialog = new AnalysisDialog(session, sheet, operation);
             var picker = Assert.IsType<ComboBox>(dialog.FindName("OperationPicker"));
@@ -41,7 +41,7 @@ public sealed class AnalysisStudioTests
         RunOnSta(() =>
         {
             SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
-            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
             session.AddNativeColumn<double>(sheet, "Y", [1, 2, 3]);
             using var dialog = new AnalysisDialog(session, sheet);
             var history = Assert.IsType<ComboBox>(dialog.FindName("HistoryPicker"));
@@ -70,10 +70,10 @@ public sealed class AnalysisStudioTests
         RunOnSta(() =>
         {
             SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
-            var session = PlotforgeSession.Create();
+            var session = GraphySession.Create();
             var sheet = session.CreateWorksheet();
             var y = session.AddNativeColumn<double>(sheet, "Y", [1, 2, 3]);
-            var entry = session.AddAnalysis(PlotforgeSession.PrepareAnalysis(sheet, y, AnalysisOperation.Summary));
+            var entry = session.AddAnalysis(GraphySession.PrepareAnalysis(sheet, y, AnalysisOperation.Summary));
             session.SetCellValue(y, 0, 10);
             Assert.True(entry.IsStale);
             using var dialog = new AnalysisDialog(session, sheet, AnalysisOperation.MovingAverage);
@@ -97,7 +97,7 @@ public sealed class AnalysisStudioTests
     {
         RunOnSta(() =>
         {
-            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
             session.AddNativeColumn(sheet, "X", new[] { 1.0, 2, 3 });
             var y = session.AddNativeColumn(sheet, "Y", new[] { 4.0, 5, 6 });
             using var dialog = new AnalysisDialog(session, sheet);
@@ -121,7 +121,7 @@ public sealed class AnalysisStudioTests
     {
         RunOnSta(() =>
         {
-            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
             var x = session.AddNativeColumn(sheet, "X", new[] { 1.0, 2, 3 });
             var y = session.AddNativeColumn(sheet, "Y", new[] { 4.0, 5, 6 });
             x.Designation = ColumnDesignation.X; y.Designation = ColumnDesignation.Y;
@@ -141,7 +141,7 @@ public sealed class AnalysisStudioTests
     {
         RunOnSta(() =>
         {
-            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
             session.AddNativeColumn(sheet, "Y", new[] { 1.0, 2, 3 });
             using var dialog = new AnalysisDialog(session, sheet);
             var picker = Assert.IsType<ComboBox>(dialog.FindName("YPicker"));
@@ -165,7 +165,7 @@ public sealed class AnalysisStudioTests
     {
         RunOnSta(() =>
         {
-            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
             session.AddNativeColumn(sheet, "Y", new[] { 1.0, 2, 3, 4, 5 });
             using var dialog = new AnalysisDialog(session, sheet);
             var operations = Assert.IsType<ComboBox>(dialog.FindName("OperationPicker"));
@@ -188,9 +188,9 @@ public sealed class AnalysisStudioTests
     {
         RunOnSta(() =>
         {
-            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
             var y = session.AddNativeColumn(sheet, "Y", new[] { 1.0, 2, 3, 4, 5 });
-            var entry = session.AddAnalysis(PlotforgeSession.PrepareAnalysis(sheet, y, AnalysisOperation.Histogram));
+            var entry = session.AddAnalysis(GraphySession.PrepareAnalysis(sheet, y, AnalysisOperation.Histogram));
             using var dialog = new AnalysisDialog(session, sheet, AnalysisOperation.Histogram);
             Assert.IsType<ComboBox>(dialog.FindName("HistoryPicker")).SelectedItem = entry;
             var export = Assert.IsType<Button>(dialog.FindName("ExportButton"));
@@ -224,7 +224,7 @@ public sealed class AnalysisStudioTests
         {
             try
             {
-                var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+                var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
                 session.AddNativeColumn(sheet, "Y", new[] { 1.0, 2, 3 });
                 using var dialog = new AnalysisDialog(session, sheet);
                 dialog.Measure(new Size(1040, 720)); dialog.Arrange(new Rect(0, 0, 1040, 720));

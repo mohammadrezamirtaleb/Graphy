@@ -1,7 +1,7 @@
 # ADR 0000: Architecture and Technology Stack Selection
 
 ## Context
-Plotforge is designed as a native Windows scientific graphing and data analysis application, built as a modern, high-performance alternative to OriginPro and GraphPad Prism. The software must deliver:
+Graphy is designed as a native Windows scientific graphing and data analysis application, built as a modern, high-performance alternative to OriginPro and GraphPad Prism. The software must deliver:
 - Instant launch and native Windows look and feel (WPF, Fluent theme, Per-Monitor DPI v2).
 - Zero-copy, high-performance columnar data store supporting 5M+ row datasets with no GC overhead.
 - Unified scene graph rendering with 100% pixel-parity across screen display, PDF, SVG, and EMF+ clipboard export.

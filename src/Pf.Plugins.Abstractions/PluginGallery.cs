@@ -1,5 +1,5 @@
-// <copyright file="PluginGallery.cs" company="Plotforge">
-// Copyright (c) Plotforge. All rights reserved.
+// <copyright file="PluginGallery.cs" company="Graphy">
+// Copyright (c) Graphy. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 // </copyright>
 
@@ -10,7 +10,7 @@ using System.Linq;
 namespace Pf.Plugins.Abstractions;
 
 /// <summary>
-/// Represents an entry in the official or community Plotforge Extension Gallery.
+/// Represents an entry in the official or community Graphy Extension Gallery.
 /// </summary>
 public record PluginGalleryEntry(
     string Id,
@@ -34,7 +34,7 @@ public static class PluginGallery
         new(
             Id: "pf.plugin.crystallography",
             Name: "Crystallography & Rietveld Refinement",
-            Author: "Plotforge Science Team",
+            Author: "Graphy Science Team",
             Version: "1.2.0",
             Description: "Automated powder XRD baseline stripping, CIF crystal structure parser, and peak indexing.",
             Category: "Materials Science",

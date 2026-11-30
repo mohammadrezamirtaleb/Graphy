@@ -57,7 +57,7 @@ public partial class DatabaseImportDialog : Window
         StatusLabel.Text = "Listing tables";
         try
         {
-            var tables = await Task.Run(() => PlotforgeSession.ListDatabaseTables(source.Dsn, source.User, source.Password)).ConfigureAwait(true);
+            var tables = await Task.Run(() => GraphySession.ListDatabaseTables(source.Dsn, source.User, source.Password)).ConfigureAwait(true);
             if (_closed) return;
             _listedSource = source;
             TablePicker.ItemsSource = tables;
@@ -78,7 +78,7 @@ public partial class DatabaseImportDialog : Window
         StatusLabel.Text = "Reading table";
         try
         {
-            Snapshot = await Task.Run(() => PlotforgeSession.ReadDatabaseTable(source.Dsn, table, RowLimit, source.User, source.Password))
+            Snapshot = await Task.Run(() => GraphySession.ReadDatabaseTable(source.Dsn, table, RowLimit, source.User, source.Password))
                 .ConfigureAwait(true);
             if (!_closed) DialogResult = true;
         }

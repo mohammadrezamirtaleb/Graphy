@@ -156,7 +156,7 @@ public class MultiPanelLayoutTests
     [Fact]
     public void MultiPanelCommands_SupportUndoRedoAndRepeatLastAction()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = new GraphModel("CommandTest");
         session.Project.RootFolder.AddItem(graph);
 
@@ -194,7 +194,7 @@ public class MultiPanelLayoutTests
     [Fact]
     public void Api_SetAutoLettering_UpdatesAllLayers()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = new GraphModel("LetteringTest");
         graph.AddLayer(new GraphLayer("L2"));
         graph.AddLayer(new GraphLayer("L3"));

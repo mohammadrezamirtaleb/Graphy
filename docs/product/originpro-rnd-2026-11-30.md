@@ -195,7 +195,7 @@ These proposals require user research and comparative acceptance tests. The evid
 | Research branches and evidence navigation | Command stream, hashes and retained recipes | Compare alternate masks/models without modifying the original, then replay either branch |
 | Portable research bundle | Folder storage and ReproducibilityExporter | A fresh machine reproduces the data, analysis and figure with matching declared hashes |
 | Stronger publication checks | FigureChecker and journal presets | Detect scientifically misleading metadata and export problems with actionable explanations |
-| Inspectable agent actions | PlotforgeSession and local intent proposals | Preview every mutation, preserve input/result links and allow shared undo with the GUI |
+| Inspectable agent actions | GraphySession and local intent proposals | Preview every mutation, preserve input/result links and allow shared undo with the GUI |
 | Reviewable scientific changes | Project graph and analysis snapshots | Show changed inputs, parameters, exclusions and impacted figures before accepting a recompute |
 
 Origin already offers publication checks through Graph Publisher, automatic recalculation and operation-oriented reports. The community also has AI bridges. These capabilities are baseline comparison points when validating the proposals above. [Graph Publisher][publisher], [Recalculation][repetition], [Origin MCP][origin-mcp]

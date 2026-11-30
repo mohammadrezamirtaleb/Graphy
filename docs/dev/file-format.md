@@ -1,15 +1,15 @@
-# Plotforge Project Format Specification (.pfp)
+# Graphy Project Format Specification (.pfp)
 
 **Version:** 2.0  
 **Status:** Active; schema 1 is read through a built-in migration  
-**MIME Type:** `application/x-plotforge-project`
+**MIME Type:** `application/x-graphy-project`
 
 ---
 
 ## 1. Container Overview
-A Plotforge Project (`.pfp`) is a standard ZIP archive with uncompressed or Deflate-compressed entries. It is designed to be self-contained, reproducible, human-inspectable, and safe against archive attacks.
+A Graphy Project (`.pfp`) is a standard ZIP archive with uncompressed or Deflate-compressed entries. It is designed to be self-contained, reproducible, human-inspectable, and safe against archive attacks.
 
-For Git workflows and version control, Plotforge also supports **Folder Mode** (`.pfp.d/`), which stores the exact same unzipped directory hierarchy directly on disk.
+For Git workflows and version control, Graphy also supports **Folder Mode** (`.pfp.d/`), which stores the exact same unzipped directory hierarchy directly on disk.
 
 ```
 project.pfp (or project.pfp.d/)
@@ -30,7 +30,7 @@ The manifest contains root metadata and schema versioning:
 
 ```json
 {
-  "format": "PlotforgeProject",
+  "format": "GraphyProject",
   "schemaVersion": 2,
   "appVersion": "0.1.0",
   "title": "Kinetics Experiment Run 4",
@@ -42,7 +42,7 @@ The manifest contains root metadata and schema versioning:
 ---
 
 ## 3. Security Requirements
-All Plotforge project loaders must enforce the following security constraints:
+All Graphy project loaders must enforce the following security constraints:
 1. **Zip-Slip Prevention:** Entries must never contain path traversal components (`..`, absolute drive paths). Destination paths must be verified to reside inside the extraction root.
 2. **Zip-Bomb Prevention:** Decompression ratio is restricted to at most 100:1, with an absolute uncompressed budget limit (default 2 GB per project).
 3. **Graceful Error Handling:** Truncated or corrupt archives must throw `InvalidDataException` with actionable messages and never crash the process.
@@ -69,8 +69,8 @@ The `audit.log`, `results/`, and `assets/` locations above are reserved architec
 locations rather than a claim that all object types are currently persisted.
 
 Analysis recipes/results are stored in the versioned project setting
-`Plotforge.Analyses.v1`. Smart Formula source GUIDs and expressions use column
-user-parameter keys `Plotforge.SmartSource.v1` and `Plotforge.SmartRule.v1`.
+`Graphy.Analyses.v1`. Smart Formula source GUIDs and expressions use column
+user-parameter keys `Graphy.SmartSource.v1` and `Graphy.SmartRule.v1`.
 The API validates identities and cycles before attaching restored text dependencies.
 
 Migration registrations must advance from a nonnegative version to a strictly

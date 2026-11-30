@@ -121,7 +121,7 @@ public static class EmfRenderer
             Bottom = heightHiMetric
         };
 
-        IntPtr hdc = NativeGdi.CreateEnhMetaFileW(IntPtr.Zero, null, ref bounds, "Plotforge\0Graph Figure\0");
+        IntPtr hdc = NativeGdi.CreateEnhMetaFileW(IntPtr.Zero, null, ref bounds, "Graphy\0Graph Figure\0");
         if (hdc == IntPtr.Zero) return IntPtr.Zero;
 
         _ = NativeGdi.SetBkMode(hdc, NativeGdi.TRANSPARENT);

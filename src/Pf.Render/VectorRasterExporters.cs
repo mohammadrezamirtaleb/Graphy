@@ -28,8 +28,8 @@ public static class VectorRasterExporters
         writer.WriteLine("%!PS-Adobe-3.0 EPSF-3.0");
         writer.WriteLine(string.Format(CultureInfo.InvariantCulture, "%%BoundingBox: 0 0 {0} {1}", width, height));
         writer.WriteLine(string.Format(CultureInfo.InvariantCulture, "%%HiResBoundingBox: 0.0 0.0 {0:F2} {1:F2}", scene.Width, scene.Height));
-        writer.WriteLine("%%Creator: Plotforge Scientific Graphing");
-        writer.WriteLine("%%Title: Plotforge Graphic Export");
+        writer.WriteLine("%%Creator: Graphy Scientific Graphing");
+        writer.WriteLine("%%Title: Graphy Graphic Export");
         writer.WriteLine(string.Format(CultureInfo.InvariantCulture, "%%CreationDate: {0:O}", DateTime.UtcNow));
         writer.WriteLine("%%Pages: 1");
         writer.WriteLine("%%EndComments");

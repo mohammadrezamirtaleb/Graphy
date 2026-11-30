@@ -130,7 +130,7 @@ public class FigureCheckerTests
     [Fact]
     public void Api_CheckFigure_And_AutoFixFigure_Audited()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = session.CreateGraph("ApiAuditGraph");
         graph.Title = "Unchecked Title";
         graph.TitleFontSize = 3.5f;

@@ -225,7 +225,7 @@ public class SceneGraphTests
     {
         var scene = new Scene { Width = 400, Height = 300 };
         scene.Root.AddChild(new LineNode { P1 = new SKPoint(10, 10), P2 = new SKPoint(390, 290), StrokeWidth = 2f });
-        using var textNode = new TextNode { Text = "Plotforge \\sigma_x^2", Position = new SKPoint(50, 50), TextSize = 16f };
+        using var textNode = new TextNode { Text = "Graphy \\sigma_x^2", Position = new SKPoint(50, 50), TextSize = 16f };
         scene.Root.AddChild(textNode);
 
         // PDF export

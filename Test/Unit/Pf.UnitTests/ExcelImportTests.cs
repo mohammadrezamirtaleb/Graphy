@@ -215,7 +215,7 @@ public sealed class ExcelImportTests
         try
         {
             File.WriteAllBytes(path, CreateSampleExcelArchive("Measurements"));
-            var session = PlotforgeSession.Create();
+            var session = GraphySession.Create();
             var workbook = session.ImportDataFile(path);
             var sheet = Assert.Single(workbook.Sheets);
             Assert.Equal("Measurements", sheet.Name);
@@ -236,7 +236,7 @@ public sealed class ExcelImportTests
         try
         {
             File.WriteAllText(path, "not a workbook");
-            var session = PlotforgeSession.Create();
+            var session = GraphySession.Create();
             int before = session.Project.RootFolder.Items.Count;
             Assert.Throws<InvalidDataException>(() => session.ImportDataFile(path));
             Assert.Equal(before, session.Project.RootFolder.Items.Count);
@@ -272,7 +272,7 @@ public sealed class ExcelImportTests
     }
 
     [Fact]
-    public void PlotforgeSession_ApiExcelImportParity_WorksCorrectly()
+    public void GraphySession_ApiExcelImportParity_WorksCorrectly()
     {
         string tempFile = Path.Combine(Path.GetTempPath(), $"excel_api_{Guid.NewGuid():N}.xlsx");
         try
@@ -280,14 +280,14 @@ public sealed class ExcelImportTests
             byte[] bytes = CreateSampleExcelArchive("LabResults");
             File.WriteAllBytes(tempFile, bytes);
 
-            var session = PlotforgeSession.Create("ExcelSessionTest");
+            var session = GraphySession.Create("ExcelSessionTest");
             var sheet = session.ImportExcel(tempFile);
 
             Assert.Equal("LabResults", sheet.Name);
             Assert.Equal(3, sheet.ColumnCount);
             Assert.Equal(3, sheet.RowCount);
 
-            var names = PlotforgeSession.GetExcelSheetNames(tempFile);
+            var names = GraphySession.GetExcelSheetNames(tempFile);
             Assert.Single(names);
             Assert.Equal("LabResults", names[0]);
 

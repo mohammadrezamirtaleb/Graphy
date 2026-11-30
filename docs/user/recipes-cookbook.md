@@ -1,4 +1,4 @@
-# Plotforge Scientific Graphing & Analysis Cookbook (40+ Recipes)
+# Graphy Scientific Graphing & Analysis Cookbook (40+ Recipes)
 
 A comprehensive recipe collection covering real-world workflows in laboratory physics, analytical chemistry, pharmacology, genomics, quality engineering, and materials science.
 
@@ -48,7 +48,7 @@ A comprehensive recipe collection covering real-world workflows in laboratory ph
 
 ### Recipe 7: 5,000,000-Point High-Speed Oscilloscope Waveform Inspection
 1. Open raw binary / CSV sensor log with 5M+ samples.
-2. Plotforge utilizes M4 extrema preservation rendering at 60 FPS.
+2. Graphy utilizes M4 extrema preservation rendering at 60 FPS.
 3. Zoom in to transient spikes without memory bloat or UI lag.
 
 ---
@@ -97,4 +97,4 @@ A comprehensive recipe collection covering real-world workflows in laboratory ph
 1. Create and style a master plot; save as `MasterFigure.pft`.
 2. Open **Tools > Batch Processing**.
 3. Select target directory of 100 CSV data files.
-4. Plotforge automatically generates 100 publication-ready PDF figures in seconds.
+4. Graphy automatically generates 100 publication-ready PDF figures in seconds.

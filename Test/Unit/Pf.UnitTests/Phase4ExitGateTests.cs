@@ -75,7 +75,7 @@ public class Phase4ExitGateTests
         // -------------------------------------------------------------------------
         // Part 2: Session pipeline, downstream reactivity & recalculation
         // -------------------------------------------------------------------------
-        var session = new PlotforgeSession("Phase4_Session");
+        var session = new GraphySession("Phase4_Session");
         var wb = new Workbook("SpectraWorkbook");
         session.Project.RootFolder.AddItem(wb);
         var sheet = wb.Sheets[0];
@@ -110,7 +110,7 @@ public class Phase4ExitGateTests
         // -------------------------------------------------------------------------
         // Part 3: Export Structured Reports (Markdown, HTML, PDF)
         // -------------------------------------------------------------------------
-        string tempDir = Path.Combine(Path.GetTempPath(), "Plotforge_Phase4_Report_" + Guid.NewGuid().ToString("N"));
+        string tempDir = Path.Combine(Path.GetTempPath(), "Graphy_Phase4_Report_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tempDir);
         try
         {

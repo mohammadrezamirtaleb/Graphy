@@ -24,7 +24,7 @@ public sealed class FigureEditingTests
     [Fact]
     public void FigureEdits_UseUndoAndRejectInvalidRanges()
     {
-        var session = PlotforgeSession.Create();
+        var session = GraphySession.Create();
         var graph = session.CreateGraph("Editable");
         var original = graph.PlotAreaColor;
         session.SetObjectProperty(graph, nameof(GraphModel.PlotAreaColor), "#FF0000");

@@ -121,10 +121,10 @@ public class FontStrategyTests
     [Fact]
     public void Api_ExportGraphWithOutlines_And_AvailableFonts_Audited()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = session.CreateGraph("ApiExportTest");
 
-        var fonts = PlotforgeSession.AvailablePublicationFonts;
+        var fonts = GraphySession.AvailablePublicationFonts;
         Assert.NotNull(fonts);
         Assert.True(fonts.Count >= 4);
 

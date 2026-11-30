@@ -83,7 +83,7 @@ public class JournalPresetsTests
     [Fact]
     public void JournalPresets_UndoRedoAndRepeat()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = new GraphModel("SizeGraph");
         session.Project.RootFolder.AddItem(graph);
 

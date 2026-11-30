@@ -23,7 +23,7 @@ public class Phase3ExitGateTests
         // renders to vector PDF/SVG with 100% outline embedding (no font substitution).
         // =========================================================================
 
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var wb = new Workbook("PublicationData");
         session.Project.RootFolder.AddItem(wb);
         var sheet = wb.Sheets[0];
@@ -212,7 +212,7 @@ public class Phase3ExitGateTests
         Assert.True(scene.Root.Children.Count >= 4);
 
         // 6. Vector Outline Export (SVG Golden Test - Zero Font Substitution)
-        string svg = PlotforgeSession.RenderGraphToSvg(figure, wPx, hPx, embedFontsAsOutlines: true);
+        string svg = GraphySession.RenderGraphToSvg(figure, wPx, hPx, embedFontsAsOutlines: true);
         Assert.NotNull(svg);
         Assert.Contains("<svg", svg, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("<path", svg, StringComparison.OrdinalIgnoreCase);
@@ -220,7 +220,7 @@ public class Phase3ExitGateTests
         Assert.DoesNotContain("<text", svg, StringComparison.OrdinalIgnoreCase);
 
         // 7. Vector PDF Export Test
-        byte[] pdf = PlotforgeSession.RenderGraphToPdf(figure, wPx, hPx, embedFontsAsOutlines: true);
+        byte[] pdf = GraphySession.RenderGraphToPdf(figure, wPx, hPx, embedFontsAsOutlines: true);
         Assert.NotNull(pdf);
         Assert.True(pdf.Length > 1000);
         Assert.Equal((byte)'%', pdf[0]);

@@ -6,14 +6,14 @@
   IgnorableNamespaces="uap rescap">
 
   <Identity
-    Name="Plotforge.Scientific"
-    Publisher="CN=PlotforgeOpenSource, O=Plotforge, C=US"
+    Name="Graphy.Scientific"
+    Publisher="CN=GraphyOpenSource, O=Graphy, C=US"
     Version="1.0.0.0"
     ProcessorArchitecture="neutral" />
 
   <Properties>
-    <DisplayName>Plotforge Scientific Studio</DisplayName>
-    <PublisherDisplayName>Plotforge Open Source Project</PublisherDisplayName>
+    <DisplayName>Graphy Scientific Studio</DisplayName>
+    <PublisherDisplayName>Graphy Open Source Project</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Modern scientific graphing, data analysis, and publication figure design for Windows (x64 and ARM64).</Description>
   </Properties>
@@ -27,26 +27,26 @@
   </Resources>
 
   <Applications>
-    <Application Id="Plotforge" Executable="Pf.App.exe" EntryPoint="Windows.FullTrustApplication">
+    <Application Id="Graphy" Executable="Pf.App.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="Plotforge"
+        DisplayName="Graphy"
         Description="Scientific Graphing &amp; Data Analysis Studio"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
-        <uap:DefaultTile ShortName="Plotforge" Wide310x150Logo="Assets\Wide310x150Logo.png" />
+        <uap:DefaultTile ShortName="Graphy" Wide310x150Logo="Assets\Wide310x150Logo.png" />
       </uap:VisualElements>
 
       <Extensions>
-        <!-- File Associations for Plotforge Projects and Templates -->
+        <!-- File Associations for Graphy Projects and Templates -->
         <uap:Extension Category="windows.fileTypeAssociation">
-          <uap:FileTypeAssociation Name="plotforgeproject">
+          <uap:FileTypeAssociation Name="graphyproject">
             <uap:SupportedFileTypes>
               <uap:FileType>.pfp</uap:FileType>
               <uap:FileType>.pfproj</uap:FileType>
               <uap:FileType>.pft</uap:FileType>
             </uap:SupportedFileTypes>
-            <uap:DisplayName>Plotforge Project File</uap:DisplayName>
+            <uap:DisplayName>Graphy Project File</uap:DisplayName>
           </uap:FileTypeAssociation>
         </uap:Extension>
       </Extensions>

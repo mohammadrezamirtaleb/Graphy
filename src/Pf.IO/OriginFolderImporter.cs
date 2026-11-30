@@ -32,7 +32,7 @@ public class OriginProjectManifest
 }
 
 /// <summary>
-/// Importer for open folders exported by the Plotforge Origin migration script (export_to_plotforge.ogs).
+/// Importer for open folders exported by the Graphy Origin migration script (export_to_graphy.ogs).
 /// Defensive and fuzz-tested against corrupt or incomplete directory structures.
 /// </summary>
 public static class OriginFolderImporter

@@ -3,7 +3,7 @@ using Pf.Data;
 
 namespace Pf.Api;
 
-public sealed partial class PlotforgeSession
+public sealed partial class GraphySession
 {
     private sealed class AttachWorkbookCommand(Folder folder, Workbook workbook, string description = "Add result workbook", string script = "PublishAnalysisData()") : ICommand
     {

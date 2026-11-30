@@ -226,9 +226,9 @@ public sealed class WorksheetEditingTests
     }
 
     [Fact]
-    public void PlotforgeSession_ApiEditingParity_WorksCorrectly()
+    public void GraphySession_ApiEditingParity_WorksCorrectly()
     {
-        var session = PlotforgeSession.Create("ApiEditTest");
+        var session = GraphySession.Create("ApiEditTest");
         var wb = session.AddWorkbook("Book1");
         var sheet = wb.Sheets[0];
         var col = session.AddNativeColumn(sheet, "X", [1.0, 2.0, 3.0]);

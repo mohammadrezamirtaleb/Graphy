@@ -9,7 +9,7 @@ public sealed class AnalysisPersistenceTests
     [Fact]
     public void ProjectRoundTrip_RestoresResultsRecipesLocksAndSmartTextLinks()
     {
-        var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+        var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
         var y = session.AddNativeColumn(sheet, "Y", new[] { 1.0, 2, 3, 4 });
         var report = session.Analyze(sheet, y, AnalysisOperation.Normalize);
         session.SetAnalysisLocked(report, true);
@@ -20,7 +20,7 @@ public sealed class AnalysisPersistenceTests
         try
         {
             session.Save(path);
-            var restored = PlotforgeSession.Open(path);
+            var restored = GraphySession.Open(path);
             var entry = Assert.Single(restored.Analyses);
             Assert.Equal(report.Id, entry.Id); Assert.True(entry.IsLocked); Assert.False(entry.IsStale);
             Assert.Equal(report.Snapshot.Provenance.InputHash, entry.Snapshot.Provenance.InputHash);
@@ -39,12 +39,12 @@ public sealed class AnalysisPersistenceTests
     [Fact]
     public void UndoAnalysis_RemovesPersistedRecipeFromProjectState()
     {
-        var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+        var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
         var y = session.AddNativeColumn(sheet, "Y", new[] { 1.0, 2, 3 });
         var before = new Dictionary<string, string>(session.Project.Settings, StringComparer.Ordinal);
         session.Analyze(sheet, y, AnalysisOperation.Summary);
         session.Undo();
         Assert.Equal(before, session.Project.Settings);
-        session.Redo(); Assert.Single(new PlotforgeSession(session.Project).Analyses);
+        session.Redo(); Assert.Single(new GraphySession(session.Project).Analyses);
     }
 }

@@ -9,12 +9,12 @@ namespace Pf.App.Views;
 /// <summary>Example-driven, editable text extraction through the public API.</summary>
 public partial class SmartFormulaDialog : Window
 {
-    private readonly PlotforgeSession _session;
+    private readonly GraphySession _session;
     private readonly Worksheet _sheet;
     private bool _ready;
 
     /// <summary>Creates the Smart Formula editor for the selected worksheet.</summary>
-    public SmartFormulaDialog(PlotforgeSession session, Worksheet sheet)
+    public SmartFormulaDialog(GraphySession session, Worksheet sheet)
     {
         ArgumentNullException.ThrowIfNull(session); ArgumentNullException.ThrowIfNull(sheet);
         InitializeComponent(); _session = session; _sheet = sheet;

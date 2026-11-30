@@ -192,9 +192,9 @@ public class RepeatLastActionTests
     }
 
     [Fact]
-    public void Repeat_ApiParity_PlotforgeSession_RecordsAuditLog()
+    public void Repeat_ApiParity_GraphySession_RecordsAuditLog()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var ws = new Worksheet("Data");
         var col1 = new NativeColumn<double>("C1", 10) { Designation = ColumnDesignation.Y };
         var col2 = new NativeColumn<double>("C2", 10) { Designation = ColumnDesignation.Y };

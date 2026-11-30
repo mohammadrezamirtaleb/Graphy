@@ -94,7 +94,7 @@ public class GxPReportManager
         var sb = new StringBuilder();
         sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "# GxP Regulatory Compliance Report: {0}", projectName));
         sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "**Generated:** {0:O} (UTC)", DateTime.UtcNow));
-        sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "**System:** Plotforge Native Windows Studio (v0.1.0)"));
+        sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "**System:** Graphy Native Windows Studio (v0.1.0)"));
         sb.AppendLine();
 
         sb.AppendLine("## 1. Locked & Validated Analyses");

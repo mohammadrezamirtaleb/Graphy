@@ -1,8 +1,8 @@
-# PLOTFORGE v2: Native Windows Implementation Plan (for an autonomous coding agent)
+# GRAPHY v2: Native Windows Implementation Plan (for an autonomous coding agent)
 
 > **How to use:** Save as `PLAN.md` in the repo root; copy Section 2 into `AGENTS.md`. Instruct the agent: *"Read PLAN.md fully. Do Phase 0 first. Then execute one task at a time in order. After each task: build, run tests, tick the checkbox, update CHANGELOG, commit. Never skip an acceptance criterion. When a decision is missing, choose the simplest option, record it in `docs/decisions/NNNN-title.md`, and continue."*
 
-"Plotforge" is a working title (one constant: `AppInfo.Name`).
+"Graphy" is a working title (one constant: `AppInfo.Name`).
 **Document date:** 31 Oct 2026. Items marked **(verify P0)** are version/availability facts the agent must re-check at the start because they change quickly.
 
 ---
@@ -104,7 +104,7 @@ Reviews repeatedly cite: steep learning curve, "not intuitive", slow performance
 ## 4. Solution Layout
 
 ```
-Plotforge.sln
+Graphy.sln
 Directory.Build.props   # nullable, warnings-as-errors, analyzers, InvariantGlobalization rules
 src/
   Pf.Core/           # object model, commands, events, dependency graph, audit log (no UI)
@@ -294,7 +294,7 @@ Goal: kill the biggest risks before committing.
 - [x] **P6-05 Workflows:** saved pipelines (import → clean → fit → plot → report) re-runnable on new data.
 - [x] **P6-06 CLI `pf.exe`** (`run`, `export`, `batch`, `convert`, `audit verify`), headless without a window.
 - [x] **P6-07 COM automation server + PowerShell module** (drive from Excel VBA, PowerShell, LabVIEW, MATLAB).
-- [x] **P6-08 NuGet package `Plotforge.Core`** for use in other .NET apps and notebooks (.NET Interactive).
+- [x] **P6-08 NuGet package `Graphy.Core`** for use in other .NET apps and notebooks (.NET Interactive).
 - [x] **P6-09 Reproducibility export:** project → standalone script + data + version lock.
 - [x] **P6-10 Plugin SDK + templates + docs;** optional out-of-process Python/R bridge plugin (Arrow over named pipes), clearly optional.
 **Exit PASSED:** Public API complete, Roslyn-powered scripting & tokenizer, macro recording & playback, batch processor with error isolation, headless CLI (`pf.exe`), COM automation & PowerShell module, NuGet package spec, reproducibility bundle exporter, and IPC bridge plugin protocol (verified in `Phase6AutomationTests.cs`).

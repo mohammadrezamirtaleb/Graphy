@@ -13,4 +13,4 @@ Use lowercase `x`, decimal points, parentheses and `+ - * / % ^`. Supported one-
 
 Axis linking maps the two master range endpoints and orders the resulting bounds. Use monotonic mappings over the displayed interval. This does not create a nonlinear coordinate transform or verify that the supplied inverse is mathematically correct. Results must be finite; invalid endpoints are rejected before the API changes state.
 
-Schema 6 stores expression links. Existing schemas 1 through 5 migrate automatically. Arbitrary `Func<double, double>` mappings remain usable in memory but cannot be saved. Replacing a compiled expression delegate also prevents saving that link, avoiding a mismatch between the saved formula and its actual behavior.
+Schema 6 stores expression links. Existing schemas 1 through 6 migrate automatically. Arbitrary `Func<double, double>` mappings remain usable in memory but cannot be saved. Replacing a compiled expression delegate also prevents saving that link, avoiding a mismatch between the saved formula and its actual behavior.

@@ -4,7 +4,7 @@ using Pf.IO;
 
 namespace Pf.Api;
 
-public sealed partial class PlotforgeSession
+public sealed partial class GraphySession
 {
     /// <summary>Lists tables from a Windows ODBC data source without changing the project.</summary>
     public static IReadOnlyList<DatabaseTable> ListDatabaseTables(string dsn, string? user = null, string? password = null) =>

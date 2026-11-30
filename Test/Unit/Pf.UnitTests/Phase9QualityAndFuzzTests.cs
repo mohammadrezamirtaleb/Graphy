@@ -1,5 +1,5 @@
-// <copyright file="Phase9QualityAndFuzzTests.cs" company="Plotforge">
-// Copyright (c) Plotforge. All rights reserved.
+// <copyright file="Phase9QualityAndFuzzTests.cs" company="Graphy">
+// Copyright (c) Graphy. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 // </copyright>
 
@@ -245,7 +245,7 @@ public class Phase9QualityAndFuzzTests
     [Fact]
     public void P9_08_NaturalLanguageAssistant_GeneratesPreviewableProposalsLocally()
     {
-        var session = PlotforgeSession.Create("AssistantTest");
+        var session = GraphySession.Create("AssistantTest");
         var sheet = session.CreateWorksheet("DataSheet");
 
         var colX = session.AddNativeColumn(sheet, "Dose", (double[])AssistantDoseValues.Clone());

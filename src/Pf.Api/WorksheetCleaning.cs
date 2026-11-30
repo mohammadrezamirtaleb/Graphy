@@ -5,7 +5,7 @@ using Pf.Data;
 
 namespace Pf.Api;
 
-public sealed partial class PlotforgeSession
+public sealed partial class GraphySession
 {
     /// <summary>
     /// Copies complete, finite, unmasked rows from equally sized double columns

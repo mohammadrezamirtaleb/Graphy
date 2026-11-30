@@ -20,7 +20,7 @@ Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
 
-## Plotforge local files
+## Graphy local files
 *.log
 *.pfp.tmp
 scratch/

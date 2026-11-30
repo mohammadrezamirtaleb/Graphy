@@ -3,7 +3,7 @@ using Pf.Data;
 
 namespace Pf.Api;
 
-public sealed partial class PlotforgeSession
+public sealed partial class GraphySession
 {
     /// <summary>Publishes paired output to a new worksheet as one undoable operation, preserving filtered row alignment.</summary>
     public Worksheet PublishAnalysisData(AnalysisEntry entry)

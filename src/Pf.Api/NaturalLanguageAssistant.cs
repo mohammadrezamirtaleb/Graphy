@@ -1,5 +1,5 @@
-// <copyright file="NaturalLanguageAssistant.cs" company="Plotforge">
-// Copyright (c) Plotforge. All rights reserved.
+// <copyright file="NaturalLanguageAssistant.cs" company="Graphy">
+// Copyright (c) Graphy. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 // </copyright>
 
@@ -37,12 +37,12 @@ public sealed class AssistantProposal
     public required IReadOnlyList<string> InferredColumnNames { get; init; }
     public static bool IsLocalFirst => true;
 
-    public Func<PlotforgeSession, object?>? ExecuteAction { get; init; }
+    public Func<GraphySession, object?>? ExecuteAction { get; init; }
 
     /// <summary>
     /// Executes the proposed action against the session.
     /// </summary>
-    public object? Apply(PlotforgeSession session)
+    public object? Apply(GraphySession session)
     {
         ArgumentNullException.ThrowIfNull(session);
         return ExecuteAction?.Invoke(session);
@@ -50,7 +50,7 @@ public sealed class AssistantProposal
 }
 
 /// <summary>
-/// Local-first natural language command translator for Plotforge (P9-08).
+/// Local-first natural language command translator for Graphy (P9-08).
 /// Translates natural requests into previewable Pf.Api operations without external network traffic.
 /// </summary>
 public static class NaturalLanguageAssistant
@@ -58,7 +58,7 @@ public static class NaturalLanguageAssistant
     /// <summary>
     /// Analyzes a natural language command against the given worksheet and session context.
     /// </summary>
-    public static AssistantProposal Interpret(string query, Worksheet worksheet, PlotforgeSession? session = null)
+    public static AssistantProposal Interpret(string query, Worksheet worksheet, GraphySession? session = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
         ArgumentNullException.ThrowIfNull(worksheet);

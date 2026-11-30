@@ -20,14 +20,14 @@ public enum SampleProjectType
     DoseResponse
 }
 
-public sealed partial class PlotforgeSession
+public sealed partial class GraphySession
 {
     partial void OnProjectAttached();
     public Project Project { get; private set; }
     public CommandManager Commands { get; } = new();
     public AuditLog Audit { get; } = new();
 
-    public PlotforgeSession(string projectName = "Untitled")
+    public GraphySession(string projectName = "Untitled")
     {
         Project = new Project(projectName);
         Audit.Append(Environment.UserName, "ProjectCreated", $"Session created for '{projectName}'", "GENESIS");
@@ -46,7 +46,7 @@ public sealed partial class PlotforgeSession
     }
 
     /// <summary>Attaches to a project, optionally sharing the desktop command and audit streams.</summary>
-    public PlotforgeSession(Project existingProject, CommandManager? commands = null, AuditLog? audit = null)
+    public GraphySession(Project existingProject, CommandManager? commands = null, AuditLog? audit = null)
     {
         ArgumentNullException.ThrowIfNull(existingProject);
         Project = existingProject;
@@ -56,13 +56,13 @@ public sealed partial class PlotforgeSession
         if (audit == null) Audit.Append(Environment.UserName, "ProjectLoaded", $"Session attached to '{existingProject.Name}'", "ATTACH");
     }
 
-    public static PlotforgeSession Create(string projectName = "Untitled") => new(projectName);
+    public static GraphySession Create(string projectName = "Untitled") => new(projectName);
 
-    public static PlotforgeSession Open(string filePath)
+    public static GraphySession Open(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
         var project = ProjectStorage.Load(filePath);
-        return new PlotforgeSession(project);
+        return new GraphySession(project);
     }
 
     public void Save(string filePath, bool folderMode = false)
@@ -1198,7 +1198,7 @@ public sealed partial class PlotforgeSession
         return sheet;
     }
 
-    /// <summary>Imports an open folder exported from Origin using the Plotforge migration script.</summary>
+    /// <summary>Imports an open folder exported from Origin using the Graphy migration script.</summary>
     public IReadOnlyList<Worksheet> ImportOriginFolder(string folderPath)
     {
         var sheets = OriginFolderImporter.ImportFolder(folderPath, out string projName);
@@ -1249,10 +1249,10 @@ public sealed partial class PlotforgeSession
     }
 
     /// <summary>Loads a project from a git-friendly folder (.pfproj).</summary>
-    public static PlotforgeSession OpenFolderProject(string folderPath)
+    public static GraphySession OpenFolderProject(string folderPath)
     {
         var proj = FolderProjectStorage.LoadFolderProject(folderPath);
-        return new PlotforgeSession(proj);
+        return new GraphySession(proj);
     }
 
     /// <summary>Searches for projects, worksheets, or columns across closed project archives in a directory.</summary>

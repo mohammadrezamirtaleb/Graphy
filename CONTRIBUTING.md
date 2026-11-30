@@ -1,6 +1,6 @@
-# Contributing to Plotforge
+# Contributing to Graphy
 
-Thank you for your interest in contributing to Plotforge! We welcome contributions from scientific developers, laboratory researchers, and software engineers worldwide.
+Thank you for your interest in contributing to Graphy! We welcome contributions from scientific developers, laboratory researchers, and software engineers worldwide.
 
 ---
 
@@ -18,7 +18,7 @@ dotnet test
 ---
 
 ## 2. Architecture & Layering Rules
-Plotforge enforces strict architectural boundaries validated automatically by `NetArchTest` in `Pf.ArchTests`:
+Graphy enforces strict architectural boundaries validated automatically by `NetArchTest` in `Pf.ArchTests`:
 1. **Core / Domain Independence:**
    `Pf.Core`, `Pf.Data`, `Pf.Expr`, `Pf.Analysis`, `Pf.Plot`, `Pf.Render`, and `Pf.IO` **must never** reference WPF (`System.Windows.*`) or UI controls. Only `Pf.App` contains GUI code.
 2. **Culture Safety:**

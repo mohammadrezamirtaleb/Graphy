@@ -2,7 +2,7 @@
 
 Open a worksheet, select the destination numeric column, and enter a formula in
 the formula bar. With no selection the last existing column is used. **Apply**
-records one undoable operation through `PlotforgeSession.SetColumnFormula`.
+records one undoable operation through `GraphySession.SetColumnFormula`.
 Native columns receive a calculated snapshot; this does not install a live numeric
 dependency. Mirrors and nonnumeric targets are rejected. Source masks are unchanged.
 

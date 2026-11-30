@@ -19,7 +19,7 @@ public sealed class SmartFormulaTests
     [Fact]
     public void LiveTextLink_UpdatesAndUndoDetachesIt()
     {
-        var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+        var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
         var source = new TextColumn("Source", ["first-1", "second-2"]); sheet.AddColumn(source);
         var target = new TextColumn("Output", ["old", "values"]); sheet.AddColumn(target);
         session.SetSmartFormula(sheet, source, target, "before(\"-\")");

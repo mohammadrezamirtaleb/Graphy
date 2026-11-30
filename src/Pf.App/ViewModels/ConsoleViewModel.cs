@@ -33,7 +33,7 @@ public class ConsoleViewModel : INotifyPropertyChanged
 
     private static Func<string, ConsoleExecutionResult> CreateDefaultExecutor()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         return input => session.ExecuteConsoleCommand(input);
     }
 

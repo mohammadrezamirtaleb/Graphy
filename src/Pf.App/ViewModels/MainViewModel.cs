@@ -288,7 +288,7 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand ApplyFormulaCommand { get; }
     /// <summary>Available column and built-in names for the formula editor.</summary>
     public IReadOnlyList<string> FormulaSuggestions => (ActiveWorksheet?.Columns.Select(column => column.Name) ?? [])
-        .Concat(PlotforgeSession.GetFormulaCompletions(string.Empty)).ToArray();
+        .Concat(GraphySession.GetFormulaCompletions(string.Empty)).ToArray();
     public WpfCommand OpenAnalysisCommand { get; }
     public WpfCommand OpenSmartFormulaCommand { get; }
     /// <summary>Opens a specific analysis operation using the shared API session.</summary>
@@ -297,8 +297,8 @@ public class MainViewModel : INotifyPropertyChanged
     public WpfCommand NavigateWorkspaceCommand { get; }
     /// <summary>Requests shell navigation without changing project data.</summary>
     public event EventHandler<WorkspaceNavigationEventArgs>? RequestWorkspace;
-    private PlotforgeSession? _analysisSession;
-    private PlotforgeSession AnalysisSession => _analysisSession ??= new PlotforgeSession(CurrentProject, Commands, Audit);
+    private GraphySession? _analysisSession;
+    private GraphySession AnalysisSession => _analysisSession ??= new GraphySession(CurrentProject, Commands, Audit);
 
     private string _currentFormulaText = string.Empty;
     private string _formulaStatusText = string.Empty;
@@ -1181,12 +1181,12 @@ public class MainViewModel : INotifyPropertyChanged
             return;
         }
 
-        if (PlotforgeSession.ValidateFormula(_currentFormulaText, out var err, out _, out _))
+        if (GraphySession.ValidateFormula(_currentFormulaText, out var err, out _, out _))
         {
             try
             {
                 var ctx = AnalysisSession.CreateExpressionContext(ActiveWorksheet);
-                var preview = PlotforgeSession.PreviewFormula(_currentFormulaText, ctx, 3);
+                var preview = GraphySession.PreviewFormula(_currentFormulaText, ctx, 3);
                 FormulaStatusText = $"Preview: [{string.Join(", ", preview.Select(v => double.IsNaN(v) ? "NaN" : v.ToString("G4", CultureInfo.InvariantCulture)))}]";
             }
             catch (Exception ex)

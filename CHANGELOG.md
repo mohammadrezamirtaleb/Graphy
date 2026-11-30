@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Plotforge will be documented in this file.
+All notable changes to Graphy will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added Run Graphy.bat to launch the Release application, building it on first use with actionable failure messages.
 
 ### Changed
+- Standardize product names, public session and COM APIs, automation modules, solution, packaging, repository links and documentation on Graphy. New saves use the Graphy manifest identity in schema 7; earlier schemas remain readable.
 - Increased the visual separation of open menus with dedicated light and dark surfaces and a clearer rounded outline.
 - Added a soft shadow and subtle theme-aware outline to menus and submenus.
 - Simplified Start with distinct text, Excel and project actions, sample cards and a quick tour, using vector icons.
@@ -70,7 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `docs/user/migration-guide.md`: Migration guide with direct concept maps for researchers coming from OriginPro, GraphPad Prism, Microsoft Excel, and LabPlot.
   - `docs/user/recipes-cookbook.md`: 40+ scientific recipes across Life Sciences, Pharmacology (4PL, enzyme kinetics), Physics, Chemistry (FTIR peak picking), Quality Engineering (SPC $\bar{X}-R$, $C_p/C_{pk}$), and Office vector export.
   - `Pf.Api.InAppHelpService`: Built-in interactive recipe catalog with instant keyword/tag search.
-  - `packaging/msix/AppxManifest.xml` & `packaging/winget/Plotforge.yaml`: Native Windows desktop packages for x64 and ARM64 architecture with full-trust execution and project file associations (`.pfp`, `.pfproj`, `.pft`).
+  - `packaging/msix/AppxManifest.xml` & `packaging/winget/Graphy.yaml`: Native Windows desktop packages for x64 and ARM64 architecture with full-trust execution and project file associations (`.pfp`, `.pfproj`, `.pft`).
   - `Pf.Core.UpdateCheckService`: Opt-in, telemetry-free auto-update evaluation service comparing semantic versions.
   - `Pf.Plugins.Abstractions.PluginGallery`: Extension gallery registry with category search, community ratings, and SHA-256 digital signature integrity checks.
   - Community and governance foundations: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`.
@@ -117,7 +118,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `MatrixImageReader`: Decodes Netpbm PGM (grayscale), PPM, and raw raster images into numeric 2D matrices and worksheets.
     - `ScientificInstrumentTextReader`: Reads JCAMP-DX and multi-block spectrometer/diffractometer outputs (FTIR, XRD) preserving metadata and unit tags.
     - `ILabFormatImporter` & `ImporterRegistry`: Extensible plugin registration pattern for lab-specific instrument formats.
-    - `OriginFolderImporter`: Imports open folders exported from Origin/OriginPro via `scripts/export_to_plotforge.ogs`, restoring workbooks, columns, units, and long names with fuzz-tested crash safety.
+    - `OriginFolderImporter`: Imports open folders exported from Origin/OriginPro via `scripts/export_to_graphy.ogs`, restoring workbooks, columns, units, and long names with fuzz-tested crash safety.
     - `TableDataExporter`: High-fidelity export of worksheets and analysis results to LaTeX `tabular`, GitHub Markdown, HTML, and Word DOCX XML tables.
     - `OfficeExporter`: Generates valid OpenXML PowerPoint (`.pptx`) presentations and Word (`.docx`) reports with embedded vector figures and styled summary tables.
     - `ExcelLiveWatcher`: Background file watcher for Excel (`.xlsx`) and CSV files supporting automatic debounce and hot data reloads.
@@ -130,7 +131,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Geometric alignment (`AlignLeft`, `AlignTop`, `DistributeVertically`) and direct vector export to PDF, SVG, and high-res PNG.
   - Architecture Decision Record `docs/decisions/0010-origin-interoperability-strategy.md` outlining the legal-first, Apache-2.0 compliant Origin interoperability architecture.
 - **Phase 6: Automation, Scripting, Reproducibility, Batch Processing, CLI and COM**:
-  - `Pf.Api.PlotforgeApi`: Expanded high-level public API with 1:1 coverage of all Phase 5 statistical, matrix, 3D, and polar graph series (`AddHistogramPlot`, `AddBoxPlot`, `AddViolinPlot`, `AddHeatmapPlot`, `AddContourPlot`, `AddPolarPlot`, `AddScatter3DPlot`, `AddSurface3DPlot`).
+  - `Pf.Api.GraphyApi`: Expanded high-level public API with 1:1 coverage of all Phase 5 statistical, matrix, 3D, and polar graph series (`AddHistogramPlot`, `AddBoxPlot`, `AddViolinPlot`, `AddHeatmapPlot`, `AddContourPlot`, `AddPolarPlot`, `AddScatter3DPlot`, `AddSurface3DPlot`).
   - `Pf.Scripting`:
     - `ScriptTokenizer`: High-performance token streamer classifying keywords, identifiers, numbers, strings, and operators for code editors and syntax highlighting.
     - `ScriptCompletionProvider`: Contextual Roslyn-style autocompletion for session API methods, sheet names, and C# language keywords.
@@ -141,9 +142,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `ReproducibilityExporter`: Complete provenance exporter packaging project state into self-contained bundles with standalone C# executable scripts (`run.cs`), CSV data tables, SHA-256 cryptographic manifests (`manifest.json`), and comprehensive Markdown README docs.
   - `Pf.Cli` (`pf.exe`): Headless cross-platform Windows console runner with subcommands for `run` (script execution), `export` (graph image/pdf rendering), `batch` (bulk pipeline processing), `convert` (CSV/text format conversion to `.pfp`), and `audit verify` (hash-chain integrity check).
   - `Pf.Com`:
-    - Complete COM Automation server (`PlotforgeComApplication`, `PlotforgeComSession`, `PlotforgeComWorksheet`, `PlotforgeComGraph`) implementing standard COM interfaces (`IPlotforgeApplication`, etc.) for direct automation from Excel VBA, MATLAB, LabVIEW, and C/C++.
-    - `Pf.Com/PowerShell/Plotforge.psm1`: PowerShell automation module wrapping COM endpoints for automated pipeline orchestration (`New-PlotforgeSession`, `Import-PfData`, `Export-PfGraph`).
-  - `Plotforge.Core.nuspec`: Production NuGet package specification targeting .NET 10 LTS and Polyglot Interactive Notebooks.
+    - Complete COM Automation server (`GraphyComApplication`, `GraphyComSession`, `GraphyComWorksheet`, `GraphyComGraph`) implementing standard COM interfaces (`IGraphyApplication`, etc.) for direct automation from Excel VBA, MATLAB, LabVIEW, and C/C++.
+    - `Pf.Com/PowerShell/Graphy.psm1`: PowerShell automation module wrapping COM endpoints for automated pipeline orchestration (`New-GraphySession`, `Import-PfData`, `Export-PfGraph`).
+  - `Graphy.Core.nuspec`: Production NuGet package specification targeting .NET 10 LTS and Polyglot Interactive Notebooks.
   - `Pf.Plugins.Abstractions`:
     - `IpcBridge`: Cross-process named-pipe / stdio messaging bridge with JSON serialization for out-of-process Python, R, or native plugins.
 - **Phase 5: Expanded Plot Library, Matrix Objects, 3D Visualizations, and Linked Brushing**:
@@ -279,7 +280,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `src/Pf.Plot`: Built `FormatPainter` and `ApplyFormatCommand` capturing visual style snapshots across series, axes, legends, and canvases to copy and paste styling across any plot element with undo/redo.
   - `src/Pf.App`: Re-engineered `PropertiesViewModel` into a searchable Graph Inspector featuring live text search filtering, element type inspection (`GraphModel`, `Axis`, `IPlotSeries`, `Legend`, `Worksheet`, `ColumnBase`), direct two-way editing, and toolbar style copy/paste.
   - `src/Pf.App`: Built `ElementPropertiesDialog` modal customization window for deep element formatting with tabbed inspection, live input validation, and format painter integration.
-  - `src/Pf.Api`: Added session methods `PlotforgeSession.SetObjectProperty`, `PlotforgeSession.CopyFormat`, and `PlotforgeSession.ApplyFormat` with cryptographic audit tracking.
+  - `src/Pf.Api`: Added session methods `GraphySession.SetObjectProperty`, `GraphySession.CopyFormat`, and `GraphySession.ApplyFormat` with cryptographic audit tracking.
   - `src/Pf.App`: Registered `plot.inspect` in Action Registry and shortcut `Ctrl+G` in main window.
   - `tests/Unit/Pf.UnitTests/GraphInspectorTests.cs`: 7 unit tests verifying property mutation, undo/redo, merge consolidation, format painter transfer between series and axes, Repeat Last Action replication, and API parity audit log verification.
 - [x] **P2-13 Built-in sample projects, first-run tour, and Phase 2 Usability Exit Gate**:
@@ -287,7 +288,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Spectroscopy: UV-Vis dual Gaussian absorption peaks (520 nm and 610 nm) with linear baseline and detector noise.
     - Sensor Kinetics: Multi-channel transient curves (Time, Voltage, Temperature).
     - Pharmacology: 4PL sigmoidal dose-response inhibition assay with LineAndSymbol series.
-  - `src/Pf.Api`: Added `PlotforgeSession.LoadSampleProject(SampleProjectType type)` with audit log tracking.
+  - `src/Pf.Api`: Added `GraphySession.LoadSampleProject(SampleProjectType type)` with audit log tracking.
   - `src/Pf.App`: Built `TourDialog` interactive quickstart tour presenting worksheets, Smart Plotting, interactive exploration, and publication export with one-click sample project loaders.
   - `src/Pf.App`: Added Help menu items, F1 shortcut, toolbar button, and Command Palette actions (`help.tour`, `help.sample.spectroscopy`, `help.sample.kinetics`, `help.sample.doseresponse`).
   - `tests/Unit/Pf.UnitTests/Phase2ExitGateTests.cs`: Verified Phase 2 Usability Exit Gate with an automated end-to-end recorded scenario (importing messy CSV with European comma formatting -> auto-detecting columns/units -> smart plot -> cell editing with live graph update in < 100 ms -> vector PDF & SVG export in < 2 s -> Repeat Last Action -> audit log verification).
@@ -296,7 +297,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `src/Pf.Core`: Enhanced `CommandManager` and `MacroCommand` with `RepeatLastAction(object? currentTarget)` to replay the most recent action or composite macro across new targets.
   - `src/Pf.Data`: Implemented `IRepeatableCommand` across `SetColumnDesignationCommand`, `MaskRowsCommand`, `FillSeriesCommand`, `SortWorksheetCommand`, `TransposeWorksheetCommand`, `PasteClipboardCommand`, `SetCellValueCommand<T>`, `SetColumnMaskCommand`, `AddColumnCommand`, and `SetColumnFormulaCommand`.
   - `src/Pf.Plot`: Implemented `IRepeatableCommand` on `ZoomAxesRangeCommand` to duplicate viewport zoom/pan ranges across graph windows.
-  - `src/Pf.Api`: Added session method `PlotforgeSession.RepeatLastAction(object? currentTarget)` with complete audit logging.
+  - `src/Pf.Api`: Added session method `GraphySession.RepeatLastAction(object? currentTarget)` with complete audit logging.
   - `src/Pf.App`: Wired `Ctrl+Backspace` shortcut, Edit menu item, toolbar button, and Command Palette action (`edit.repeat_last_action`) context-aware of active worksheet column selections or active graphs.
   - `tests/Unit/Pf.UnitTests/RepeatLastActionTests.cs`: 10 comprehensive unit tests verifying repeat across columns, multiple target columns, fill series duplication, masking across sheets, sorting, matrix transposition, cell value editing, zoom duplication, macro repeating, and API parity audit log integrity.
 - [x] **P2-11 Publication export v1 and multi-format clipboard (EMF+ / SVG / PNG)**:
@@ -307,7 +308,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - `"PNG"` (2x high-resolution crisp publication raster image).
     - WPF `BitmapSource` for general bitmap paste targets.
   - `src/Pf.App/Rendering`: Added `GraphExportManager.ExportToFile` supporting `.svg`, `.pdf`, and high-resolution `.png` (customizable DPI up to 300+ DPI).
-  - `src/Pf.Api`: Added session export methods `PlotforgeSession.RenderGraphToSvg`, `PlotforgeSession.RenderGraphToPdf`, and `PlotforgeSession.ExportGraphToFile`.
+  - `src/Pf.Api`: Added session export methods `GraphySession.RenderGraphToSvg`, `GraphySession.RenderGraphToPdf`, and `GraphySession.ExportGraphToFile`.
   - `src/Pf.App`: Added "Copy Graph" (Ctrl+Shift+C) and "Export..." (Ctrl+E) toolbar and menu items with file dialog integration.
   - `tests/Unit/Pf.UnitTests/ExportTests.cs` and `tests/Ui/Pf.UiTests/ClipboardExportTests.cs`: Verified SVG markup, PDF magic byte header `%PDF-`, PNG magic bytes, multi-format file exports, and GDI EMF handle creation and release.
 - [x] **P2-10 Smart Plot + drag-and-drop plotting and Plot Setup panel**:
@@ -358,9 +359,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `tests/Perf/Pf.PerfSpikes/MarkerAndTextPerfTests.cs`: Verified §9 performance budgets (1M points < 16 ms, 10k labels < 15 ms).
 - [x] **P2-04 Excel import**:
   - `src/Pf.IO`: Implemented `ExcelImporter` reading OpenXML `.xlsx` files using built-in zero-dependency `ZipArchive` and `XDocument`, supporting sheet discovery, shared strings table resolution, and range picking (e.g. `B2:D100`).
-  - `src/Pf.IO`: Implemented formula translation engine (`TranslateExcelFormula`) converting Excel cell references (e.g. `=A2*2`, `=SIN(B2)`) into Plotforge dynamic column formulas (`col("A")*2`, `Sin(col("B"))`) and creating `FormulaColumn<double>` objects with evaluated value buffers.
+  - `src/Pf.IO`: Implemented formula translation engine (`TranslateExcelFormula`) converting Excel cell references (e.g. `=A2*2`, `=SIN(B2)`) into Graphy dynamic column formulas (`col("A")*2`, `Sin(col("B"))`) and creating `FormulaColumn<double>` objects with evaluated value buffers.
   - `src/Pf.App`: Added Excel workbook import (`File -> Import Excel Workbook...`) and action palette registration.
-  - `src/Pf.Api`: Added session methods `PlotforgeSession.ImportExcel` and `PlotforgeSession.GetExcelSheetNames` with audit logging.
+  - `src/Pf.Api`: Added session methods `GraphySession.ImportExcel` and `GraphySession.GetExcelSheetNames` with audit logging.
   - `tests/Unit/Pf.UnitTests/ExcelImportTests.cs`: Unit tests verifying programmatic `.xlsx` archive generation, sheet name extraction, header and units parsing, cell range filtering, formula translation, and API parity.
 - [x] **P2-03 Import framework + CSV/TXT wizard**:
   - `src/Pf.IO`: Implemented `CsvDetector` with automatic detection of delimiters (comma, semicolon, tab, pipe, space), encodings (UTF-8 with/without BOM, UTF-16 LE/BE), decimal separators (period vs European comma), header rows, and automatic extraction of units from headers (e.g. `Time (s)`, `Voltage [mV]`, `Temp {K}`).
@@ -368,7 +369,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `src/Pf.IO`: Implemented `FileWatcherImporter` providing asynchronous watch-folder / periodic refresh with automatic debouncing, non-blocking UI reload, and worksheet synchronization.
   - `src/Pf.IO`: Created serializable `ImportProfile` for saving and restoring custom import configurations.
   - `src/Pf.App`: Integrated `ImportWizardViewModel`, menu item (`File -> Import CSV/TXT Data...`), and toolbar shortcut (`Ctrl+I`).
-  - `src/Pf.Api`: Added `PlotforgeSession.ImportCsv` and `PlotforgeSession.WatchCsvFile` with full audit logging.
+  - `src/Pf.Api`: Added `GraphySession.ImportCsv` and `GraphySession.WatchCsvFile` with full audit logging.
   - `tests/Unit/Pf.UnitTests/CsvImportTests.cs`: 31 comprehensive test cases covering messy real-world files (quoted strings, escaped quotes, European formatting, missing values, scientific notation, comments, Unicode, batch import, and live file watcher reload).
   - `tests/Locale/Pf.LocaleTests/LocaleImportTests.cs`: Verified bit-exact import parity and invariant SHA-256 state hashing across `en-US`, `de-DE`, `fr-FR`, `tr-TR`, `ja-JP`, and `fa-IR`.
 - [x] **P2-02 Worksheet editing operations**:
@@ -386,8 +387,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `src/Pf.Api`: Added session selection methods (`SelectRange`, `ClearSelection`) guaranteeing complete API parity with GUI capabilities.
   - `tests/Unit/Pf.UnitTests/WorksheetSelectionTests.cs`: Unit tests for cell range math, multi-range selection, viewport hit-testing, and API parity.
   - `tests/Ui/Pf.UiTests/WorksheetControlTests.cs`: UI tests for STA control layout, column/row selection, and 5M-row smooth scrolling benchmark meeting §9 perf budget (>= 60 FPS, 0 Gen-2 GCs).
-- **Phase 1 Milestone Exit Verification**: Complete end-to-end integration test (`Phase1ExitTests`) verifying project creation, nested workbooks, zero-copy `MirrorColumn<T>` views, headless manipulation via `Pf.Api` (`PlotforgeSession`), `.pfp` container and `.pfp.d/` folder persistence, round-trip reload, atomic Undo/Redo restoration, and cryptographic audit log chain verification.
-- `src/Pf.Api`: Implemented public headless API facade (`PlotforgeSession`) providing high-level commands for project manipulation, columnar operations, mirror bindings, cell edits, and audit tracking.
+- **Phase 1 Milestone Exit Verification**: Complete end-to-end integration test (`Phase1ExitTests`) verifying project creation, nested workbooks, zero-copy `MirrorColumn<T>` views, headless manipulation via `Pf.Api` (`GraphySession`), `.pfp` container and `.pfp.d/` folder persistence, round-trip reload, atomic Undo/Redo restoration, and cryptographic audit log chain verification.
+- `src/Pf.Api`: Implemented public headless API facade (`GraphySession`) providing high-level commands for project manipulation, columnar operations, mirror bindings, cell edits, and audit tracking.
 - [x] **P1-11 Crash handling, autosave, recovery, structured logging.**
 - `src/Pf.Core`: JSON-formatted `StructuredLogger` with automated daily log rotation and severity filtering.
 - `src/Pf.IO`: `AutosaveManager` supporting atomic snapshots, crash recovery candidate discovery, and clean project restoration.
@@ -420,7 +421,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/decisions/0000-stack.md`: Architecture and technology stack decision.
 - `docs/decisions/0001-dependencies.md`: Third-party dependencies and license verification (P0-01).
 - `Directory.Build.props`: .NET 10, C# 14, WarningsAsErrors, culture safety analyzer rules.
-- `Plotforge.slnx`: Full solution layout with all 13 `src/` projects and 3 `tests/` projects (P0-07).
+- `Graphy.slnx`: Full solution layout with all 13 `src/` projects and 3 `tests/` projects (P0-07).
 - `docs/decisions/0002-rendering-pipeline.md`: Unified SkiaSharp rendering pipeline decision (P0-02).
 - `docs/decisions/0003-large-data-rendering.md`: Large-data rendering and M4 decimation architecture decision (P0-03).
 - `docs/decisions/0004-virtualized-grid.md`: Custom virtualized grid architecture decision for 5M+ row datasets (P0-04).

@@ -37,7 +37,7 @@ public sealed class DatabaseImportTests
         Assert.Equal("1.234567890123456789", Assert.IsType<TextColumn>(sheet[2])[0]);
         Assert.True(sheet[3].Mask.IsMasked(1));
 
-        var session = PlotforgeSession.Create();
+        var session = GraphySession.Create();
         Assert.Same(sheet, session.AddDatabaseSnapshot(snapshot));
         var workbook = Assert.IsType<Workbook>(sheet.Parent);
         session.Commands.Undo();

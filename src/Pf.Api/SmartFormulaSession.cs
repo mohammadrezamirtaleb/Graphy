@@ -4,10 +4,10 @@ using Pf.Expr;
 
 namespace Pf.Api;
 
-public sealed partial class PlotforgeSession
+public sealed partial class GraphySession
 {
-    private const string SmartSourceKey = "Plotforge.SmartSource.v1";
-    private const string SmartRuleKey = "Plotforge.SmartRule.v1";
+    private const string SmartSourceKey = "Graphy.SmartSource.v1";
+    private const string SmartRuleKey = "Graphy.SmartRule.v1";
     private readonly Dictionary<TextColumn, SmartTextLink> _textLinks = [];
 
     /// <summary>Sets an editable, live-updating text rule through the undo stream. Links are stored in versioned column metadata.</summary>

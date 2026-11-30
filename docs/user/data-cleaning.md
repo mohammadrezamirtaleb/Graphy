@@ -11,6 +11,6 @@ Normalization rejects constant data. Missing NaNs remain missing unless an expli
 fill operation is selected. Unit conversion is affine; nonlinear conversions,
 general table joins, and pivot/unpivot are not part of these initial kernels.
 
-Use `PlotforgeSession.ExtractFiniteRows(source)` to publish finite, unmasked rows
+Use `GraphySession.ExtractFiniteRows(source)` to publish finite, unmasked rows
 from equally sized numeric double columns as a separate undoable workbook.
 See [numeric batch workflows](batch-workflows.md) for pipeline configuration and execution.

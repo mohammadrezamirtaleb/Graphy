@@ -48,7 +48,7 @@ public sealed class ExpressionAxisStorageTests
     [InlineData("1 / 0")]
     public void InvalidExpression_DoesNotChangeRangeOrHistory(string text)
     {
-        var session = new PlotforgeSession(new Project("Test"));
+        var session = new GraphySession(new Project("Test"));
         var master = new Axis(AxisPosition.Bottom, new LinearScale(0, 100));
         var slave = new Axis(AxisPosition.Left, new LinearScale(-5, 5));
         Assert.Throws<ArgumentException>(() => session.LinkAxesByExpression(slave, master, text));
@@ -69,7 +69,7 @@ public sealed class ExpressionAxisStorageTests
             var graph = new GraphModel("Figure");
             project.RootFolder.AddItem(graph);
             graph.BottomAxis.Scale = new LinearScale(0, 100);
-            var session = new PlotforgeSession(project);
+            var session = new GraphySession(project);
             session.LinkAxesByExpression(graph.LeftAxis, graph.BottomAxis, "x * 1.8 + 32", "(x - 32) / 1.8");
             ProjectStorage.Save(project, path, folderMode);
             var restored = Assert.IsType<GraphModel>(Assert.Single(ProjectStorage.Load(path).RootFolder.Items));

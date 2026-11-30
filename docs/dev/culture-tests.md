@@ -1,6 +1,6 @@
 # Running the full unit suite under a culture
 
-Set `PLOTFORGE_TEST_CULTURE` to a culture name before launching `dotnet test` for
+Set `GRAPHY_TEST_CULTURE` to a culture name before launching `dotnet test` for
 `Test/Unit/Pf.UnitTests/Pf.UnitTests.csproj`. A module initializer sets default
 thread cultures before tests execute. `CultureHarnessTests` verifies the requested
 culture is active inside the worker. The environment variable is optional.

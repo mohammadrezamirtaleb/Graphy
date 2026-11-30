@@ -83,7 +83,7 @@ public class BatchProcessor
             try
             {
                 // Each file gets an isolated session
-                var session = PlotforgeSession.Create("Batch_" + Path.GetFileNameWithoutExtension(file));
+                var session = GraphySession.Create("Batch_" + Path.GetFileNameWithoutExtension(file));
                 var wfResult = pipeline.Execute(session, file, outputDirectory);
 
                 fileSw.Stop();

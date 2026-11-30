@@ -212,7 +212,7 @@ public sealed class ExpressionEngineTests
     [Fact]
     public void SetColumnValuesCommand_UndoRedoAndAudit()
     {
-        var session = new PlotforgeSession("FormulaTest");
+        var session = new GraphySession("FormulaTest");
         var ws = new Worksheet("DataSheet");
         var xCol = new NativeColumn<double>("X");
         var yCol = new NativeColumn<double>("Y");

@@ -49,7 +49,7 @@ public sealed class Phase6AutomationTests : IDisposable
     [Fact]
     public void Api_AddExpandedPlots_AddsSeriesToGraphAndAudits()
     {
-        var session = PlotforgeSession.Create("ApiTest");
+        var session = GraphySession.Create("ApiTest");
         var sheet = session.CreateWorksheet("Data");
         var xCol = session.AddNativeColumn(sheet, "X", [1.0, 2.0, 3.0, 4.0, 5.0]);
         var yCol = session.AddNativeColumn(sheet, "Y", [10.0, 20.0, 15.0, 30.0, 25.0]);
@@ -121,7 +121,7 @@ public sealed class Phase6AutomationTests : IDisposable
     [Fact]
     public void ScriptEngine_ExecutesCommandsAndAssignsVariables()
     {
-        var session = PlotforgeSession.Create("ScriptTest");
+        var session = GraphySession.Create("ScriptTest");
         var engine = new ScriptEngine();
 
         string script = @"
@@ -144,7 +144,7 @@ public sealed class Phase6AutomationTests : IDisposable
     [Fact]
     public void MacroRecorder_RecordsActions_ParameterizesLiterals_AndReplays()
     {
-        var session1 = PlotforgeSession.Create("Session1");
+        var session1 = GraphySession.Create("Session1");
         var recorder = new MacroRecorder();
         recorder.AttachToSession(session1);
 
@@ -201,7 +201,7 @@ public sealed class Phase6AutomationTests : IDisposable
             "5,51"
         ]);
 
-        var session = PlotforgeSession.Create("WorkflowTest");
+        var session = GraphySession.Create("WorkflowTest");
         string outDir = Path.Combine(_tempDir, "wf_out");
         var res = reloaded.Execute(session, csvFile, outDir);
 
@@ -279,7 +279,7 @@ public sealed class Phase6AutomationTests : IDisposable
     [Fact]
     public void ComApplication_AutomatesSessionWorkbookAndGraph()
     {
-        var app = new PlotforgeComApplication();
+        var app = new GraphyComApplication();
         Assert.Equal("0.1.0", app.Version);
 
         var comSession = app.CreateSession("ComAutomationProject");
@@ -305,7 +305,7 @@ public sealed class Phase6AutomationTests : IDisposable
     [Fact]
     public void ReproducibilityExporter_ExportsFullBundle_WithScriptDataAndHashes()
     {
-        var session = PlotforgeSession.Create("ReproducibleExp");
+        var session = GraphySession.Create("ReproducibleExp");
         var sheet = session.CreateWorksheet("ExperimentData");
         var colX = session.AddNativeColumn(sheet, "Time", [0.0, 1.0, 2.0, 3.0]);
         var colY = session.AddNativeColumn(sheet, "Signal", [10.0, 25.0, 45.0, 80.0]);

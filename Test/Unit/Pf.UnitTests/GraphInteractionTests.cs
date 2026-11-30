@@ -259,7 +259,7 @@ public class GraphInteractionTests
     [Fact]
     public void ApiParity_ZoomPanResetNearestAudited()
     {
-        var session = PlotforgeSession.Create("InteractiveProject");
+        var session = GraphySession.Create("InteractiveProject");
         var sheet = session.AddWorkbook("Wb1").Sheets[0];
         var xCol = session.AddNativeColumn(sheet, "X", [1.0, 2.0, 3.0]);
         var yCol = session.AddNativeColumn(sheet, "Y", [10.0, 20.0, 30.0]);

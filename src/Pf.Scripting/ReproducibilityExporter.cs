@@ -32,7 +32,7 @@ public static class ReproducibilityExporter
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
-    public static ReproducibilityManifest ExportBundle(PlotforgeSession session, string destinationFolder)
+    public static ReproducibilityManifest ExportBundle(GraphySession session, string destinationFolder)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentException.ThrowIfNullOrWhiteSpace(destinationFolder);
@@ -47,11 +47,11 @@ public static class ReproducibilityExporter
         };
 
         var scriptBuilder = new StringBuilder();
-        scriptBuilder.AppendLine("// Plotforge Standalone Reproducibility Script");
+        scriptBuilder.AppendLine("// Graphy Standalone Reproducibility Script");
         scriptBuilder.AppendLine(string.Format(CultureInfo.InvariantCulture, "// Generated at: {0:u}", DateTime.UtcNow));
         scriptBuilder.AppendLine("// Run with: pf run run.cs");
         scriptBuilder.AppendLine();
-        scriptBuilder.AppendLine(string.Format(CultureInfo.InvariantCulture, "var session = PlotforgeSession.Create(\"{0}\");", session.Project.Name));
+        scriptBuilder.AppendLine(string.Format(CultureInfo.InvariantCulture, "var session = GraphySession.Create(\"{0}\");", session.Project.Name));
 
         // Export worksheets to CSV and build script lines
         int sheetIdx = 0;
@@ -100,8 +100,8 @@ public static class ReproducibilityExporter
                 }
             }
 
-            scriptBuilder.AppendLine(string.Format(CultureInfo.InvariantCulture, "PlotforgeSession.ExportGraphToFile(graph_{0}, \"{1}.png\", 1200, 900);", graphIdx, graph.Name));
-            scriptBuilder.AppendLine(string.Format(CultureInfo.InvariantCulture, "PlotforgeSession.ExportGraphToFile(graph_{0}, \"{1}.pdf\", 1200, 900);", graphIdx, graph.Name));
+            scriptBuilder.AppendLine(string.Format(CultureInfo.InvariantCulture, "GraphySession.ExportGraphToFile(graph_{0}, \"{1}.png\", 1200, 900);", graphIdx, graph.Name));
+            scriptBuilder.AppendLine(string.Format(CultureInfo.InvariantCulture, "GraphySession.ExportGraphToFile(graph_{0}, \"{1}.pdf\", 1200, 900);", graphIdx, graph.Name));
         }
 
         // Write run.cs
@@ -121,7 +121,7 @@ public static class ReproducibilityExporter
         readme.AppendLine("This bundle contains complete raw data, scripts, and cryptographic hashes to reproduce all plots and analyses.");
         readme.AppendLine();
         readme.AppendLine("## Reproduction Instructions");
-        readme.AppendLine("1. Install Plotforge or download `pf.exe`.");
+        readme.AppendLine("1. Install Graphy or download `pf.exe`.");
         readme.AppendLine("2. In this folder, run:");
         readme.AppendLine("   ```shell");
         readme.AppendLine("   pf run run.cs");

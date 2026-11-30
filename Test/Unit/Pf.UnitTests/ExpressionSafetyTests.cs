@@ -21,7 +21,7 @@ public sealed class ExpressionSafetyTests
     [Fact]
     public void SessionFormula_ResolvesOtherSheetsAndInvariantVariables()
     {
-        var session = Pf.Api.PlotforgeSession.Create();
+        var session = Pf.Api.GraphySession.Create();
         var first = session.CreateWorksheet("One"); var second = session.CreateWorksheet("Two");
         var target = session.AddNativeColumn(first, "A", new[] { 0.0, 0 });
         session.AddNativeColumn(second, "A", new[] { 2.0, 4 });

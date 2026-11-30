@@ -13,9 +13,9 @@
     <WarningsAsErrors>$(WarningsAsErrors);CA1304;CA1305;CA1307;CA1311</WarningsAsErrors>
 
     <!-- Company and Product metadata -->
-    <Company>Plotforge Project</Company>
-    <Product>Plotforge</Product>
-    <Copyright>Copyright © 2026 Plotforge Contributors</Copyright>
+    <Company>Graphy Project</Company>
+    <Product>Graphy</Product>
+    <Copyright>Copyright © 2026 Graphy Contributors</Copyright>
     <VersionPrefix>0.1.0</VersionPrefix>
   </PropertyGroup>
 </Project>

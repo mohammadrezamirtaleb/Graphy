@@ -48,7 +48,7 @@ public sealed class WorksheetEditingUiTests
     {
         RunOnSta(() =>
         {
-            var session = PlotforgeSession.Create(); var sheet = session.CreateWorksheet();
+            var session = GraphySession.Create(); var sheet = session.CreateWorksheet();
             var column = session.AddNativeColumn<double>(sheet, "Y", [2.0]);
             session.Commands.Clear();
             var control = new WorksheetControl { Worksheet = sheet, Width = 320, Height = 240,

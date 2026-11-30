@@ -452,14 +452,14 @@ public sealed class CsvImportTests
     }
 
     [Fact]
-    public void Case31_PlotforgeSession_ApiImportParity_WorksCorrectly()
+    public void Case31_GraphySession_ApiImportParity_WorksCorrectly()
     {
         string tempFile = Path.Combine(Path.GetTempPath(), $"api_import_{Guid.NewGuid():N}.csv");
         try
         {
             File.WriteAllText(tempFile, "Time (s),Signal (V)\n0.0,1.0\n1.0,2.5\n2.0,3.5");
 
-            var session = PlotforgeSession.Create("SessionImportTest");
+            var session = GraphySession.Create("SessionImportTest");
             var sheet = session.ImportCsv(tempFile);
 
             Assert.Equal("Time", sheet.Columns[0].Name);

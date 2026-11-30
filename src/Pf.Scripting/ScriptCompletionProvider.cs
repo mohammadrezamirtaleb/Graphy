@@ -16,13 +16,13 @@ public enum CompletionItemKind
 public record CompletionItem(string Label, string InsertText, CompletionItemKind Kind, string Documentation);
 
 /// <summary>
-/// Provides code completion suggestions for Plotforge scripting console and editor.
+/// Provides code completion suggestions for Graphy scripting console and editor.
 /// </summary>
 public static class ScriptCompletionProvider
 {
     private static readonly List<CompletionItem> GlobalCompletions =
     [
-        new("session", "session", CompletionItemKind.Variable, "The active PlotforgeSession instance."),
+        new("session", "session", CompletionItemKind.Variable, "The active GraphySession instance."),
         new("var", "var ", CompletionItemKind.Keyword, "Declare an implicitly typed local variable."),
         new("new", "new ", CompletionItemKind.Keyword, "Create a new object instance."),
         new("if", "if ()", CompletionItemKind.Keyword, "Conditional branch."),

@@ -19,13 +19,13 @@ $projects = [ordered]@{
     Perf = 'Perf/Pf.PerfSpikes/Pf.PerfSpikes.csproj'
 }
 
-& $sdk build (Join-Path $root 'Plotforge.slnx') -c Release -m:1 -p:TreatWarningsAsErrors=true -p:Nullable=enable -p:RunAnalyzers=true
+& $sdk build (Join-Path $root 'Graphy.slnx') -c Release -m:1 -p:TreatWarningsAsErrors=true -p:Nullable=enable -p:RunAnalyzers=true
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $failed = [System.Collections.Generic.List[string]]::new()
-$previousCulture = $env:PLOTFORGE_TEST_CULTURE
+$previousCulture = $env:GRAPHY_TEST_CULTURE
 try {
-    $env:PLOTFORGE_TEST_CULTURE = $null
+    $env:GRAPHY_TEST_CULTURE = $null
     foreach ($name in $projects.Keys) {
         if ($Suite -ne 'All' -and $Suite -ne $name) { continue }
         $arguments = @('test', (Join-Path $PSScriptRoot $projects[$name]), '-c', 'Release', '--no-build', '--no-restore',
@@ -40,14 +40,14 @@ try {
     }
     if ($CultureMatrix) {
         foreach ($culture in @('de-DE', 'fr-FR', 'tr-TR', 'ja-JP', 'fa-IR', 'ar-SA')) {
-            $env:PLOTFORGE_TEST_CULTURE = $culture
+            $env:GRAPHY_TEST_CULTURE = $culture
             & $sdk test (Join-Path $PSScriptRoot $projects.Unit) -c Release --no-build --no-restore --logger trx --results-directory (Join-Path $results "Culture-$culture")
             if ($LASTEXITCODE -ne 0) { $failed.Add("Culture-$culture") }
         }
     }
 }
 finally {
-    $env:PLOTFORGE_TEST_CULTURE = $previousCulture
+    $env:GRAPHY_TEST_CULTURE = $previousCulture
 }
 Write-Output "Test reports: $results"
 if ($failed.Count -gt 0) {

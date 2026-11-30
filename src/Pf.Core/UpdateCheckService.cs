@@ -1,5 +1,5 @@
-// <copyright file="UpdateCheckService.cs" company="Plotforge">
-// Copyright (c) Plotforge. All rights reserved.
+// <copyright file="UpdateCheckService.cs" company="Graphy">
+// Copyright (c) Graphy. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 // </copyright>
 

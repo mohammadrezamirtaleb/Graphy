@@ -179,7 +179,7 @@ public class AnnotationTests
     [Fact]
     public void AnnotationCommands_UndoRedoAndRepeat_WorkCorrectly()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = new GraphModel("AnnotationGraph");
         session.Project.RootFolder.AddItem(graph);
 

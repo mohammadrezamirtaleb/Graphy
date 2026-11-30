@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <package xmlns="http://schemas.microsoft.com/packaging/2012/06/nuspec.xsd">
   <metadata>
-    <id>Plotforge.Core</id>
+    <id>Graphy.Core</id>
     <version>0.1.0</version>
-    <title>Plotforge Core Scientific Engine</title>
-    <authors>Plotforge Contributors</authors>
-    <owners>Plotforge Contributors</owners>
+    <title>Graphy Core Scientific Engine</title>
+    <authors>Graphy Contributors</authors>
+    <owners>Graphy Contributors</owners>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <license type="expression">Apache-2.0</license>
-    <projectUrl>https://github.com/plotforge/plotforge</projectUrl>
+    <projectUrl>https://github.com/mohammadrezamirtaleb/Graphy</projectUrl>
     <description>Core high-performance scientific graphing, data analysis, and expression evaluation library for .NET 10 LTS and Polyglot Notebooks.</description>
-    <copyright>Copyright (c) 2026 Plotforge Contributors</copyright>
+    <copyright>Copyright (c) 2026 Graphy Contributors</copyright>
     <tags>scientific-plotting graphing data-analysis origin-alternative wpf net10</tags>
-    <repository type="git" url="https://github.com/plotforge/plotforge" />
+    <repository type="git" url="https://github.com/mohammadrezamirtaleb/Graphy" />
     <dependencies>
       <group targetFramework="net10.0">
         <dependency id="SkiaSharp" version="2.88.8" />

@@ -204,7 +204,7 @@ public class SeriesCustomizationTests
     [Fact]
     public void Commands_UndoRedoAndRepeat_ErrorBarsAndFill()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = new GraphModel("SeriesGraph");
         session.Project.RootFolder.AddItem(graph);
 
@@ -242,7 +242,7 @@ public class SeriesCustomizationTests
     [Fact]
     public void Api_SetErrorBarsAndAreaFill_CreatesAuditLogEntries()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = new GraphModel("CustomGraph");
         session.Project.RootFolder.AddItem(graph);
 

@@ -17,7 +17,7 @@ public class Phase1ExitTests
         try
         {
             // 1. Create project via API session
-            var session = PlotforgeSession.Create("Phase1MilestoneProject");
+            var session = GraphySession.Create("Phase1MilestoneProject");
             Assert.Equal("Phase1MilestoneProject", session.Project.Name);
 
             // 2. Add workbook with raw data
@@ -63,7 +63,7 @@ public class Phase1ExitTests
             Assert.True(File.Exists(Path.Combine(tempFolder, "project.json")));
 
             // 8. Reload project from .pfp container via API
-            var reloadedSession = PlotforgeSession.Open(tempPfp);
+            var reloadedSession = GraphySession.Open(tempPfp);
             Assert.Equal("Phase1MilestoneProject", reloadedSession.Project.Name);
 
             var loadedFolder = reloadedSession.Project.FindOrCreatePath("Experiments/Spectra");

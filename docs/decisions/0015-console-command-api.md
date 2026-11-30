@@ -6,7 +6,7 @@ Accepted.
 
 ## Decision
 
-Implement desktop console expressions and cell edits through PlotforgeSession.ExecuteConsoleCommand. Reuse the existing worksheet expression evaluator, SetCellValue, Undo and Redo operations. Accept one expression or command per submission and validate inputs before changing state.
+Implement desktop console expressions and cell edits through GraphySession.ExecuteConsoleCommand. Reuse the existing worksheet expression evaluator, SetCellValue, Undo and Redo operations. Accept one expression or command per submission and validate inputs before changing state.
 
 The console resolves its session and worksheet at execution time so project switches cannot retain stale data references. Return explicit success, output and history-change status to the view model. Refresh existing workspace views after a history change. Keep output clearing local to the console view.
 

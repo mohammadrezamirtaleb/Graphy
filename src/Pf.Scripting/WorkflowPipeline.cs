@@ -67,7 +67,7 @@ public class WorkflowPipeline
     /// Executes the pipeline on an input file, isolating errors and generating outputs.
     /// </summary>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Workflow pipeline isolates errors to produce structured execution reports.")]
-    public WorkflowExecutionResult Execute(PlotforgeSession session, string inputFile, string outputDirectory)
+    public WorkflowExecutionResult Execute(GraphySession session, string inputFile, string outputDirectory)
     {
         ArgumentNullException.ThrowIfNull(session);
         ArgumentException.ThrowIfNullOrWhiteSpace(inputFile);
@@ -153,8 +153,8 @@ public class WorkflowPipeline
                         {
                             string outPng = Path.Combine(outputDirectory, currentGraph.Name + ".png");
                             string outPdf = Path.Combine(outputDirectory, currentGraph.Name + ".pdf");
-                            PlotforgeSession.ExportGraphToFile(currentGraph, outPng, 1000, 750);
-                            PlotforgeSession.ExportGraphToFile(currentGraph, outPdf, 1000, 750);
+                            GraphySession.ExportGraphToFile(currentGraph, outPng, 1000, 750);
+                            GraphySession.ExportGraphToFile(currentGraph, outPdf, 1000, 750);
                             result.ExportedFiles.Add(outPng);
                             result.ExportedFiles.Add(outPdf);
                             result.Log.Add(string.Format(CultureInfo.InvariantCulture, "Exported graph images to {0} and {1}", Path.GetFileName(outPng), Path.GetFileName(outPdf)));

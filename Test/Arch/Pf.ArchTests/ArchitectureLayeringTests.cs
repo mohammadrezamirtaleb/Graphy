@@ -15,7 +15,7 @@ public class ArchitectureLayeringTests
         typeof(Plot.DummyPlot).Assembly,
         typeof(Render.DummyRender).Assembly,
         typeof(IO.DummyIO).Assembly,
-        typeof(Api.PlotforgeSession).Assembly,
+        typeof(Api.GraphySession).Assembly,
         typeof(Scripting.ScriptEngine).Assembly,
         typeof(Plugins.Abstractions.IPlugin).Assembly
     ];

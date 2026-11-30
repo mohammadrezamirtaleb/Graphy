@@ -6,10 +6,10 @@ using Pf.Expr;
 
 namespace Pf.Api;
 
-public sealed partial class PlotforgeSession
+public sealed partial class GraphySession
 {
     partial void OnProjectAttached() => RestoreAnalysisState();
-    private const string AnalysesSettingKey = "Plotforge.Analyses.v1";
+    private const string AnalysesSettingKey = "Graphy.Analyses.v1";
     private static readonly JsonSerializerOptions AnalysisJsonOptions = new()
     {
         NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals

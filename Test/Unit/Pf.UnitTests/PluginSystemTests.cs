@@ -15,7 +15,7 @@ public class PluginSystemTests
         public string Id => "mock.fit.gaussian";
         public string Name => "Gaussian Peak Plugin";
         public string Version => "1.0.0";
-        public string Author => "Plotforge Team";
+        public string Author => "Graphy Team";
         public string Description => "Standard single-peak Gaussian fitting function";
 
         public string Category => "Peak Functions";

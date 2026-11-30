@@ -19,7 +19,7 @@ public sealed class ProjectWorkflowTests
     [InlineData(PlotKind.Violin)]
     public void PlotAndAnalysis_RoundTrip_RetainsSourcesAndSupportsUndo(PlotKind kind)
     {
-        var session = PlotforgeSession.Create("Workflow");
+        var session = GraphySession.Create("Workflow");
         var sheet = session.CreateWorksheet();
         var x = session.AddNativeColumn(sheet, "X", new[] { 1.0, 2, 3, 4, 5 });
         var y = session.AddNativeColumn(sheet, "Y", new[] { 2.0, 4, 6, 8, 10 });
@@ -29,7 +29,7 @@ public sealed class ProjectWorkflowTests
         try
         {
             session.Save(path);
-            var restored = PlotforgeSession.Open(path);
+            var restored = GraphySession.Open(path);
             var book = Assert.Single(restored.Project.RootFolder.Items.OfType<Workbook>());
             var restoredY = Assert.IsType<NativeColumn<double>>(book[0]["Y"]);
             var restoredGraph = Assert.Single(restored.Project.RootFolder.Items.OfType<GraphModel>());
@@ -55,7 +55,7 @@ public sealed class ProjectWorkflowTests
     {
         string directory = Path.Combine(Path.GetTempPath(), $"graphy-recovery-{Guid.NewGuid():N}");
         var autosave = new AutosaveManager(directory);
-        var session = PlotforgeSession.Create();
+        var session = GraphySession.Create();
         var sheet = session.CreateWorksheet();
         var y = session.AddNativeColumn(sheet, "Y", new double[1]);
         session.SetCellValue(y, 0, 1);
@@ -65,7 +65,7 @@ public sealed class ProjectWorkflowTests
             session.SetCellValue(y, 0, 42);
             autosave.SaveSnapshot(session.Project);
             var candidate = Assert.Single(autosave.FindPendingRecoveries());
-            var restored = new PlotforgeSession(AutosaveManager.RecoverProject(candidate.SnapshotFilePath));
+            var restored = new GraphySession(AutosaveManager.RecoverProject(candidate.SnapshotFilePath));
             var book = Assert.Single(restored.Project.RootFolder.Items.OfType<Workbook>());
             Assert.Equal(42, Assert.IsType<NativeColumn<double>>(book[0]["Y"])[0]);
             Assert.Single(Directory.GetFiles(directory));

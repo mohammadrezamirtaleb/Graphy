@@ -8,7 +8,7 @@ namespace Pf.Api;
 /// <summary>Actual output and history effects of a console operation.</summary>
 public sealed record ConsoleExecutionResult(bool Success, string Output, bool StateChanged = false);
 
-public sealed partial class PlotforgeSession
+public sealed partial class GraphySession
 {
     /// <summary>
     /// Evaluates a worksheet expression or executes set, undo, redo, help or version.
@@ -24,7 +24,7 @@ public sealed partial class PlotforgeSession
         if (command.Equals("help", StringComparison.OrdinalIgnoreCase))
             return new(true, "Available commands: help, version, undo, redo; set <column> <row> <expression>. Quote column names containing spaces. Rows start at 1. Enter a formula to evaluate it at row 1. Use decimal points.");
         if (command.Equals("version", StringComparison.OrdinalIgnoreCase))
-            return new(true, "Graphy " + typeof(PlotforgeSession).Assembly.GetName().Version);
+            return new(true, "Graphy " + typeof(GraphySession).Assembly.GetName().Version);
         if (command.Equals("undo", StringComparison.OrdinalIgnoreCase))
             return Undo() ? new(true, "Undo performed.", true) : new(false, "Nothing to undo.");
         if (command.Equals("redo", StringComparison.OrdinalIgnoreCase))

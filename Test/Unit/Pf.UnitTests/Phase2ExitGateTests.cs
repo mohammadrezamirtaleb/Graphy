@@ -44,7 +44,7 @@ public class Phase2ExitGateTests
     [Fact]
     public void Session_LoadSampleProjects_AuditLogged()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var proj = session.LoadSampleProject(SampleProjectType.Spectroscopy);
         Assert.NotNull(proj);
         Assert.Equal("Spectroscopy_Sample", session.Project.Name);
@@ -62,7 +62,7 @@ public class Phase2ExitGateTests
         //  exports vector PDF in < 2 min with no docs. Run a recorded usability script."
         var totalStopwatch = Stopwatch.StartNew();
 
-        var session = new PlotforgeSession("Phase2_ExitGate_Test");
+        var session = new GraphySession("Phase2_ExitGate_Test");
 
         // Step 1: Messy CSV (German decimal comma, commented headers, units in brackets, mixed formatting)
         string messyCsv =
@@ -98,7 +98,7 @@ public class Phase2ExitGateTests
         session.Project.RootFolder.AddItem(workbook);
 
         // Step 2: Auto Plot (Smart Plot recommendation based on data monotonicity)
-        var suggestions = PlotforgeSession.SuggestPlots(sheet.Columns);
+        var suggestions = GraphySession.SuggestPlots(sheet.Columns);
         Assert.NotEmpty(suggestions);
         var bestSuggestion = suggestions[0];
         Assert.Equal(SuggestedPlotType.Line, bestSuggestion.PlotType);
@@ -131,9 +131,9 @@ public class Phase2ExitGateTests
         // Step 4: Export vector PDF and SVG
         var exportStopwatch = Stopwatch.StartNew();
 
-        byte[] pdfBytes = PlotforgeSession.RenderGraphToPdf(graph, 800, 600);
-        string svgText = PlotforgeSession.RenderGraphToSvg(graph, 800, 600);
-        byte[] pngBytes = PlotforgeSession.RenderGraphToPng(graph, 800, 600, scale: 2f);
+        byte[] pdfBytes = GraphySession.RenderGraphToPdf(graph, 800, 600);
+        string svgText = GraphySession.RenderGraphToSvg(graph, 800, 600);
+        byte[] pngBytes = GraphySession.RenderGraphToPng(graph, 800, 600, scale: 2f);
 
         exportStopwatch.Stop();
 

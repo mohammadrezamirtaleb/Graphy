@@ -8,7 +8,7 @@ public sealed class ConsoleCommandTests
     [Fact]
     public void ReadOnlyExpressionsAndRejectedEdits_PreserveHistoryAndAudit()
     {
-        var session = PlotforgeSession.Create();
+        var session = GraphySession.Create();
         var sheet = session.CreateWorksheet();
         var column = session.AddNativeColumn(sheet, "Y", new double[2]);
         int history = session.Commands.UndoHistory.Count;
@@ -26,7 +26,7 @@ public sealed class ConsoleCommandTests
     [Fact]
     public void CellExpressions_UseRequestedRowAndRecordOneApiMutation()
     {
-        var session = PlotforgeSession.Create();
+        var session = GraphySession.Create();
         var sheet = session.CreateWorksheet();
         var x = session.AddNativeColumn(sheet, "X", new[] { 2.0, 5 });
         var y = session.AddNativeColumn(sheet, "Y", new double[2]);
@@ -50,8 +50,8 @@ public sealed class ConsoleCommandTests
     [Fact]
     public void ForeignAndReadOnlyColumns_AreRejected()
     {
-        var session = PlotforgeSession.Create();
-        var other = PlotforgeSession.Create();
+        var session = GraphySession.Create();
+        var other = GraphySession.Create();
         var foreign = other.CreateWorksheet();
         var native = other.AddNativeColumn(foreign, "Y", new double[2]);
         var sheet = session.CreateWorksheet();

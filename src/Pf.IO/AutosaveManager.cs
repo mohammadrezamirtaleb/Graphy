@@ -22,7 +22,7 @@ public class AutosaveManager
         if (string.IsNullOrWhiteSpace(autosaveDirectory))
         {
             string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            _autosaveDirectory = Path.Combine(appData, "Plotforge", "autosave");
+            _autosaveDirectory = Path.Combine(appData, "Graphy", "autosave");
         }
         else
         {

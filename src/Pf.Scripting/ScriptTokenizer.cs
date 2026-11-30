@@ -18,7 +18,7 @@ public enum ScriptTokenType
 public record ScriptToken(ScriptTokenType Type, string Text, int StartIndex, int Line, int Column);
 
 /// <summary>
-/// Lexer for C# / Plotforge scripts providing syntax highlighting tokens and token stream analysis.
+/// Lexer for C# / Graphy scripts providing syntax highlighting tokens and token stream analysis.
 /// </summary>
 public static class ScriptTokenizer
 {

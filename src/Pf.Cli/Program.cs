@@ -48,7 +48,7 @@ public static class Program
 
     private static int PrintVersion()
     {
-        Console.WriteLine("Plotforge CLI (pf) v0.1.0 (.NET 10 LTS x64)");
+        Console.WriteLine("Graphy CLI (pf) v0.1.0 (.NET 10 LTS x64)");
         return 0;
     }
 
@@ -98,7 +98,7 @@ public static class Program
             }
         }
 
-        var session = PlotforgeSession.Create(Path.GetFileNameWithoutExtension(scriptPath));
+        var session = GraphySession.Create(Path.GetFileNameWithoutExtension(scriptPath));
         var engine = new ScriptEngine();
 
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Running script '{0}'...", Path.GetFileName(scriptPath)));
@@ -163,7 +163,7 @@ public static class Program
             }
         }
 
-        var session = PlotforgeSession.Open(projectPath);
+        var session = GraphySession.Open(projectPath);
         var graphs = session.Project.RootFolder.Items.OfType<GraphModel>().ToList();
 
         if (graphs.Count == 0)
@@ -182,7 +182,7 @@ public static class Program
             return 1;
         }
 
-        PlotforgeSession.ExportGraphToFile(graph, outputPath, width, height);
+        GraphySession.ExportGraphToFile(graph, outputPath, width, height);
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "[PASS] Exported graph '{0}' to '{1}' ({2}x{3}).", graph.Name, outputPath, width, height));
         return 0;
     }
@@ -259,7 +259,7 @@ public static class Program
             return 1;
         }
 
-        var session = PlotforgeSession.Create(Path.GetFileNameWithoutExtension(input));
+        var session = GraphySession.Create(Path.GetFileNameWithoutExtension(input));
         string ext = Path.GetExtension(input).ToUpperInvariant();
 
         if (ext == ".CSV" || ext == ".TSV" || ext == ".TXT")
@@ -326,12 +326,12 @@ public static class Program
 
     private static void PrintUsage()
     {
-        Console.WriteLine("Plotforge Command-Line Interface (pf)");
+        Console.WriteLine("Graphy Command-Line Interface (pf)");
         Console.WriteLine("Usage:");
         Console.WriteLine("  pf run <script.cs> [k=v ...]           Run automation script headlessly");
         Console.WriteLine("  pf export <project.pfp> <out.png|pdf>  Export graph to image/vector/html");
         Console.WriteLine("  pf batch <workflow.json> <files...>    Run batch processing pipeline across files");
-        Console.WriteLine("  pf convert <input.csv> <output.pfp>    Convert table files directly to Plotforge projects");
+        Console.WriteLine("  pf convert <input.csv> <output.pfp>    Convert table files directly to Graphy projects");
         Console.WriteLine("  pf audit verify <file.json>            Verify cryptographic hash chain of an audit log");
         Console.WriteLine("  pf --version                           Show version information");
         Console.WriteLine("  pf --help                              Show this usage reference");

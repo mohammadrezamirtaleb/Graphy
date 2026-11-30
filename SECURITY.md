@@ -7,9 +7,8 @@
 | < 1.0 | :x: |
 
 ## Reporting a Vulnerability
-Plotforge is committed to protecting laboratory data and scientific computational integrity. If you discover a security vulnerability (such as a path traversal flaw, sandbox escape, or malicious file execution vector), please report it responsibly:
-- **Email:** `security@plotforge.dev`
-- **PGP Key:** Available on request or repository keyserver.
+Graphy is committed to protecting laboratory data and scientific computational integrity. If you discover a security vulnerability (such as a path traversal flaw, sandbox escape, or malicious file execution vector), please report it responsibly:
+- Use the repository's [Security page](https://github.com/mohammadrezamirtaleb/Graphy/security), with private vulnerability reporting when available. Contact the [maintainer](https://github.com/mohammadrezamirtaleb) if a private reporting channel is not listed.
 
 Please include:
 1. Detailed description of the vulnerability.

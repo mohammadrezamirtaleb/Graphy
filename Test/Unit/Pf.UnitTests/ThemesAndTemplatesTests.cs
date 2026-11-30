@@ -149,7 +149,7 @@ public class ThemesAndTemplatesTests
     [Fact]
     public void ApplyThemeCommand_SupportsUndoRedoAndRepeat()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = new GraphModel("TestGraph") { BackgroundColor = SKColors.AliceBlue };
         session.Project.RootFolder.AddItem(graph);
 
@@ -173,7 +173,7 @@ public class ThemesAndTemplatesTests
     [Fact]
     public void Templates_SaveAndApply_PreservesThemeSettings()
     {
-        var session = new PlotforgeSession();
+        var session = new GraphySession();
         var graph = new GraphModel("SourceGraph")
         {
             BackgroundColor = SKColors.MintCream,

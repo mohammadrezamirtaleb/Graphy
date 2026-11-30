@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Pf.Core;
 
 /// <summary>
-/// Base class for all entities in the Plotforge object model.
+/// Base class for all entities in the Graphy object model.
 /// Provides stable GUID identity, hierarchical naming, timestamps, and metadata.
 /// </summary>
 public abstract partial class ProjectObject

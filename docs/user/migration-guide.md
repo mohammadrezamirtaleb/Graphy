@@ -1,12 +1,12 @@
-# Plotforge Migration Guide: Coming from Origin, Prism, Excel, and LabPlot
+# Graphy Migration Guide: Coming from Origin, Prism, Excel, and LabPlot
 
-This guide provides a direct concept translation map and workflow guide for researchers migrating from commercial or legacy scientific packages to Plotforge.
+This guide provides a direct concept translation map and workflow guide for researchers migrating from commercial or legacy scientific packages to Graphy.
 
 ---
 
 ## 1. Concept Translation Matrix
 
-| OriginPro Term | GraphPad Prism Term | Excel Term | Plotforge Concept (`Pf.*`) |
+| OriginPro Term | GraphPad Prism Term | Excel Term | Graphy Concept (`Pf.*`) |
 |---|---|---|---|
 | **Book / Sheet** | Data Table (XY, Grouped) | Workbook / Worksheet | **`Workbook` / `Worksheet`** |
 | **Matrix Book** | N/A (or Heatmap table) | 2D Table | **`MatrixBook` / `MatrixSheet`** (`MatrixData<double>`) |
@@ -23,20 +23,20 @@ This guide provides a direct concept translation map and workflow guide for rese
 
 ### 2.1 Setting Column Values
 In Origin, you press `Ctrl+Q` to open Set Column Values with LabTalk syntax like `col(B) = sin(col(A)) * exp(-col(A)/10)`.
-In Plotforge:
+In Graphy:
 - Right click any column header and select **Set Column Values** (or press `F4`).
 - Use fast vector syntax: `sin(col(A)) * exp(-col(A) / 10.0)`.
 - Formulas compile directly into SIMD-accelerated bytecode via `Pf.Expr.Compiler`.
 
 ### 2.2 Layers vs Single Axes
 Origin separates multiple plots into "Layers" with independent axis coordinate systems.
-In Plotforge, each `GraphModel` contains one or more `PlotLayer`s:
+In Graphy, each `GraphModel` contains one or more `PlotLayer`s:
 - Layer 1 can hold standard Left/Bottom axes for Raw Data.
 - Layer 2 can share the Bottom axis but bind to a Right Y-axis for Residuals or Secondary Curves.
 - Auto-sync bounds with `layer.LinkXAxis(parentLayer)`.
 
 ### 2.3 Scripting: LabTalk to C#
-Origin scripts rely on LabTalk commands (`plotxy`, `fitpoly`). Plotforge uses standard C# 14 scripts:
+Origin scripts rely on LabTalk commands (`plotxy`, `fitpoly`). Graphy uses standard C# 14 scripts:
 ```csharp
 var sheet = Session.ActiveWorksheet;
 var fit = CurveFitting.Linear(sheet["Time"].AsSpan(), sheet["Intensity"].AsSpan());
@@ -49,7 +49,7 @@ Console.WriteLine($"Slope: {fit.Slope:F4}, R2: {fit.RSquared:F4}");
 
 ### 3.1 Replicates & Structured Tables
 In Prism, you choose table formats like "XY with 3 replicates (Side-by-side)".
-In Plotforge:
+In Graphy:
 - Create a `StructuredTable` with kind `StructuredTableKind.Xy` or `Grouped`.
 - Group replicate columns using `ReplicateGroup`:
 ```csharp
@@ -61,7 +61,7 @@ double sem = rep.CalculateSem(rowIndex);
 
 ### 3.2 4-Parameter Logistic Dose-Response (EC50)
 In Prism: `Analyze -> Nonlinear Regression -> [Agonist] vs. response -- Variable slope (four parameters)`.
-In Plotforge:
+In Graphy:
 - Simply select columns and run `BioCurveFitting.FitDoseResponse4PL(logDose, response)`.
 - Yields standard Bottom, Top, LogEC50, HillSlope, and exact 95% Confidence Intervals.
 
@@ -69,6 +69,6 @@ In Plotforge:
 
 ## 4. Coming from Microsoft Excel
 
-- **No 1M-Row Ceiling:** Plotforge handles 5,000,000+ rows effortlessly with memory-mapped storage and M4 decimation.
+- **No 1M-Row Ceiling:** Graphy handles 5,000,000+ rows effortlessly with memory-mapped storage and M4 decimation.
 - **Scientific Integrity:** No auto-conversion of gene symbols or scientific codes to dates (e.g. `SEPT1` remains a string).
 - **Publication Graphics:** Direct vector export to PDF, SVG, and EMF+ clipboard paste into PowerPoint at native 600 DPI.

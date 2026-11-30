@@ -14,32 +14,32 @@ namespace Pf.Com;
 [ComVisible(true)]
 [Guid("4A1B2C3D-E4F5-6A7B-8C9D-0E1F2A3B4C5D")]
 [InterfaceType(ComInterfaceType.InterfaceIsDual)]
-public interface IPlotforgeApplication
+public interface IGraphyApplication
 {
     string Version { get; }
     bool Visible { get; set; }
-    IPlotforgeComSession CreateSession(string projectName);
-    IPlotforgeComSession OpenProject(string filePath);
+    IGraphyComSession CreateSession(string projectName);
+    IGraphyComSession OpenProject(string filePath);
     void Quit();
 }
 
 [ComVisible(true)]
 [Guid("5B2C3D4E-F5A6-7B8C-9D0E-1F2A3B4C5D6E")]
 [InterfaceType(ComInterfaceType.InterfaceIsDual)]
-public interface IPlotforgeComSession
+public interface IGraphyComSession
 {
     string ProjectName { get; }
     void Save(string filePath);
-    IPlotforgeComWorksheet CreateWorksheet(string name);
-    IPlotforgeComWorksheet ImportCsv(string filePath);
-    IPlotforgeComGraph CreateGraph(string name);
+    IGraphyComWorksheet CreateWorksheet(string name);
+    IGraphyComWorksheet ImportCsv(string filePath);
+    IGraphyComGraph CreateGraph(string name);
     string RunScript(string scriptCode);
 }
 
 [ComVisible(true)]
 [Guid("6C3D4E5F-A6B7-8C9D-0E1F-2A3B4C5D6E7F")]
 [InterfaceType(ComInterfaceType.InterfaceIsDual)]
-public interface IPlotforgeComWorksheet
+public interface IGraphyComWorksheet
 {
     string Name { get; set; }
     int RowCount { get; }
@@ -51,7 +51,7 @@ public interface IPlotforgeComWorksheet
 [ComVisible(true)]
 [Guid("7D4E5F6A-B7C8-9D0E-1F2A-3B4C5D6E7F8A")]
 [InterfaceType(ComInterfaceType.InterfaceIsDual)]
-public interface IPlotforgeComGraph
+public interface IGraphyComGraph
 {
     string Name { get; set; }
     void ExportImage(string filePath, int width, int height);
@@ -60,22 +60,22 @@ public interface IPlotforgeComGraph
 [ComVisible(true)]
 [Guid("A7B9C1D2-3E4F-5A6B-7C8D-9E0F1A2B3C4D")]
 [ClassInterface(ClassInterfaceType.None)]
-public class PlotforgeComApplication : IPlotforgeApplication
+public class GraphyComApplication : IGraphyApplication
 {
     public string Version => "0.1.0";
     public bool Visible { get; set; } = true;
 
-    public IPlotforgeComSession CreateSession(string projectName)
+    public IGraphyComSession CreateSession(string projectName)
     {
-        var session = PlotforgeSession.Create(projectName ?? "Untitled");
-        return new PlotforgeComSession(session);
+        var session = GraphySession.Create(projectName ?? "Untitled");
+        return new GraphyComSession(session);
     }
 
-    public IPlotforgeComSession OpenProject(string filePath)
+    public IGraphyComSession OpenProject(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-        var session = PlotforgeSession.Open(filePath);
-        return new PlotforgeComSession(session);
+        var session = GraphySession.Open(filePath);
+        return new GraphyComSession(session);
     }
 
     public void Quit()
@@ -87,14 +87,14 @@ public class PlotforgeComApplication : IPlotforgeApplication
 [ComVisible(true)]
 [Guid("B8C0D2E3-4F5A-6B7C-8D9E-0F1A2B3C4D5E")]
 [ClassInterface(ClassInterfaceType.None)]
-public class PlotforgeComSession : IPlotforgeComSession
+public class GraphyComSession : IGraphyComSession
 {
-    private readonly PlotforgeSession _session;
+    private readonly GraphySession _session;
 
-    public PlotforgeSession InnerSession => _session;
+    public GraphySession InnerSession => _session;
     public string ProjectName => _session.Project.Name;
 
-    public PlotforgeComSession(PlotforgeSession session)
+    public GraphyComSession(GraphySession session)
     {
         ArgumentNullException.ThrowIfNull(session);
         _session = session;
@@ -105,22 +105,22 @@ public class PlotforgeComSession : IPlotforgeComSession
         _session.Save(filePath);
     }
 
-    public IPlotforgeComWorksheet CreateWorksheet(string name)
+    public IGraphyComWorksheet CreateWorksheet(string name)
     {
         var ws = _session.CreateWorksheet(name ?? "Sheet1");
-        return new PlotforgeComWorksheet(ws);
+        return new GraphyComWorksheet(ws);
     }
 
-    public IPlotforgeComWorksheet ImportCsv(string filePath)
+    public IGraphyComWorksheet ImportCsv(string filePath)
     {
         var ws = _session.ImportCsv(filePath);
-        return new PlotforgeComWorksheet(ws);
+        return new GraphyComWorksheet(ws);
     }
 
-    public IPlotforgeComGraph CreateGraph(string name)
+    public IGraphyComGraph CreateGraph(string name)
     {
         var g = _session.CreateGraph(name ?? "Graph1");
-        return new PlotforgeComGraph(g);
+        return new GraphyComGraph(g);
     }
 
     public string RunScript(string scriptCode)
@@ -134,7 +134,7 @@ public class PlotforgeComSession : IPlotforgeComSession
 [ComVisible(true)]
 [Guid("C9D1E3F4-5A6B-7C8D-9E0F-1A2B3C4D5E6F")]
 [ClassInterface(ClassInterfaceType.None)]
-public class PlotforgeComWorksheet : IPlotforgeComWorksheet
+public class GraphyComWorksheet : IGraphyComWorksheet
 {
     private readonly Worksheet _worksheet;
 
@@ -148,7 +148,7 @@ public class PlotforgeComWorksheet : IPlotforgeComWorksheet
     public int RowCount => _worksheet.RowCount;
     public int ColumnCount => _worksheet.ColumnCount;
 
-    public PlotforgeComWorksheet(Worksheet worksheet)
+    public GraphyComWorksheet(Worksheet worksheet)
     {
         ArgumentNullException.ThrowIfNull(worksheet);
         _worksheet = worksheet;
@@ -183,7 +183,7 @@ public class PlotforgeComWorksheet : IPlotforgeComWorksheet
 [ComVisible(true)]
 [Guid("D0E2F4A5-6B7C-8D9E-0F1A-2B3C4D5E6F7A")]
 [ClassInterface(ClassInterfaceType.None)]
-public class PlotforgeComGraph : IPlotforgeComGraph
+public class GraphyComGraph : IGraphyComGraph
 {
     private readonly GraphModel _graph;
 
@@ -194,7 +194,7 @@ public class PlotforgeComGraph : IPlotforgeComGraph
         set => _graph.Name = value;
     }
 
-    public PlotforgeComGraph(GraphModel graph)
+    public GraphyComGraph(GraphModel graph)
     {
         ArgumentNullException.ThrowIfNull(graph);
         _graph = graph;
@@ -203,6 +203,6 @@ public class PlotforgeComGraph : IPlotforgeComGraph
     public void ExportImage(string filePath, int width, int height)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-        PlotforgeSession.ExportGraphToFile(_graph, filePath, width > 0 ? width : 1000, height > 0 ? height : 750);
+        GraphySession.ExportGraphToFile(_graph, filePath, width > 0 ? width : 1000, height > 0 ? height : 750);
     }
 }

@@ -1,5 +1,5 @@
-// <copyright file="LocalizationCatalog.cs" company="Plotforge">
-// Copyright (c) Plotforge. All rights reserved.
+// <copyright file="LocalizationCatalog.cs" company="Graphy">
+// Copyright (c) Graphy. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 // </copyright>
 
@@ -71,7 +71,7 @@ public static class LocalizationCatalog
         // English (Base)
         var en = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["App.Title"] = "Plotforge",
+            ["App.Title"] = "Graphy",
             ["Menu.File"] = "File",
             ["Menu.New"] = "New Project",
             ["Menu.Open"] = "Open...",
@@ -123,7 +123,7 @@ public static class LocalizationCatalog
         // German (de)
         var de = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["App.Title"] = "Plotforge",
+            ["App.Title"] = "Graphy",
             ["Menu.File"] = "Datei",
             ["Menu.New"] = "Neues Projekt",
             ["Menu.Open"] = "Öffnen...",
@@ -147,7 +147,7 @@ public static class LocalizationCatalog
         // French (fr)
         var fr = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["App.Title"] = "Plotforge",
+            ["App.Title"] = "Graphy",
             ["Menu.File"] = "Fichier",
             ["Menu.New"] = "Nouveau projet",
             ["Menu.Open"] = "Ouvrir...",
@@ -171,7 +171,7 @@ public static class LocalizationCatalog
         // Spanish (es)
         var es = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["App.Title"] = "Plotforge",
+            ["App.Title"] = "Graphy",
             ["Menu.File"] = "Archivo",
             ["Menu.New"] = "Nuevo proyecto",
             ["Menu.Open"] = "Abrir...",
@@ -195,7 +195,7 @@ public static class LocalizationCatalog
         // Turkish (tr)
         var tr = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["App.Title"] = "Plotforge",
+            ["App.Title"] = "Graphy",
             ["Menu.File"] = "Dosya",
             ["Menu.New"] = "Yeni Proje",
             ["Menu.Open"] = "Aç...",
@@ -243,7 +243,7 @@ public static class LocalizationCatalog
         // Chinese Simplified (zh-CN)
         var zh = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["App.Title"] = "Plotforge",
+            ["App.Title"] = "Graphy",
             ["Menu.File"] = "文件",
             ["Menu.New"] = "新建项目",
             ["Menu.Open"] = "打开...",
@@ -268,7 +268,7 @@ public static class LocalizationCatalog
         // Japanese (ja)
         var ja = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["App.Title"] = "Plotforge",
+            ["App.Title"] = "Graphy",
             ["Menu.File"] = "ファイル",
             ["Menu.New"] = "新規プロジェクト",
             ["Menu.Open"] = "開く...",
@@ -292,7 +292,7 @@ public static class LocalizationCatalog
         // Russian (ru)
         var ru = new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["App.Title"] = "Plotforge",
+            ["App.Title"] = "Graphy",
             ["Menu.File"] = "Файл",
             ["Menu.New"] = "Новый проект",
             ["Menu.Open"] = "Открыть...",

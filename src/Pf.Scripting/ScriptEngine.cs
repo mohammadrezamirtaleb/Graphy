@@ -25,7 +25,7 @@ public class ScriptExecutionResult
 }
 
 /// <summary>
-/// Execution engine for Plotforge C# scripts and automation workflows.
+/// Execution engine for Graphy C# scripts and automation workflows.
 /// </summary>
 public class ScriptEngine
 {
@@ -51,10 +51,10 @@ public class ScriptEngine
     }
 
     /// <summary>
-    /// Executes a script against the provided PlotforgeSession.
+    /// Executes a script against the provided GraphySession.
     /// </summary>
     [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "Script engine catches runtime exceptions to output diagnostics.")]
-    public ScriptExecutionResult Run(string scriptCode, PlotforgeSession session, IDictionary<string, string>? parameters = null)
+    public ScriptExecutionResult Run(string scriptCode, GraphySession session, IDictionary<string, string>? parameters = null)
     {
         ArgumentNullException.ThrowIfNull(session);
         var sw = Stopwatch.StartNew();
@@ -120,7 +120,7 @@ public class ScriptEngine
         return result;
     }
 
-    private void ExecuteLine(string line, PlotforgeSession session, int lineNum, ScriptExecutionResult result)
+    private void ExecuteLine(string line, GraphySession session, int lineNum, ScriptExecutionResult result)
     {
         // Strip trailing semicolon
         if (line.EndsWith(';'))
@@ -167,7 +167,7 @@ public class ScriptEngine
             lineNum, 1, line.Length));
     }
 
-    private object? EvaluateRhs(string rhs, PlotforgeSession session)
+    private object? EvaluateRhs(string rhs, GraphySession session)
     {
         // 1. session.CreateWorksheet("SheetName")
         var createWsMatch = Regex.Match(rhs, @"(?:session|api)\.CreateWorksheet\s*\(\s*""([^""]*)""\s*\)", RegexOptions.IgnoreCase);
@@ -285,7 +285,7 @@ public class ScriptEngine
 
             if (_variables.TryGetValue(gVar, out var gObj) && gObj is GraphModel graph)
             {
-                PlotforgeSession.ExportGraphToFile(graph, path, w, h);
+                GraphySession.ExportGraphToFile(graph, path, w, h);
                 _outputBuffer.AppendLine(string.Format(CultureInfo.InvariantCulture, "Exported graph '{0}' to '{1}' ({2}x{3})", graph.Name, path, w, h));
                 return true;
             }

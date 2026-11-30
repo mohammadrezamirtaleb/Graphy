@@ -45,7 +45,7 @@ public sealed class StructuredLogger : IDisposable
         if (string.IsNullOrWhiteSpace(logDirectory))
         {
             string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            _logDirectory = Path.Combine(appData, "Plotforge", "logs");
+            _logDirectory = Path.Combine(appData, "Graphy", "logs");
         }
         else
         {
@@ -90,7 +90,7 @@ public sealed class StructuredLogger : IDisposable
         {
             _writer?.Dispose();
             _currentDateString = today;
-            string filePath = Path.Combine(_logDirectory, $"plotforge_{today}.log");
+            string filePath = Path.Combine(_logDirectory, $"graphy_{today}.log");
             var stream = new FileStream(filePath, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
             _writer = new StreamWriter(stream, System.Text.Encoding.UTF8);
         }

@@ -69,9 +69,9 @@ public class MacroRecorder
     }
 
     /// <summary>
-    /// Attaches to a PlotforgeSession's CommandManager to record state changes automatically.
+    /// Attaches to a GraphySession's CommandManager to record state changes automatically.
     /// </summary>
-    public void AttachToSession(PlotforgeSession session)
+    public void AttachToSession(GraphySession session)
     {
         ArgumentNullException.ThrowIfNull(session);
 
@@ -94,9 +94,9 @@ public class MacroRecorder
         var sb = new StringBuilder();
         if (includeHeader)
         {
-            sb.AppendLine("// Plotforge Automated Macro Script");
+            sb.AppendLine("// Graphy Automated Macro Script");
             sb.AppendLine(string.Format(CultureInfo.InvariantCulture, "// Generated at: {0:yyyy-MM-dd HH:mm:ss} UTC", DateTime.UtcNow));
-            sb.AppendLine("// Compatible with Pf.Api.PlotforgeSession");
+            sb.AppendLine("// Compatible with Pf.Api.GraphySession");
             sb.AppendLine();
         }
 
@@ -158,7 +158,7 @@ public class MacroRecorder
     /// <summary>
     /// Replays the macro on the specified session using ScriptEngine.
     /// </summary>
-    public ScriptExecutionResult Replay(PlotforgeSession targetSession, IDictionary<string, string>? parameters = null)
+    public ScriptExecutionResult Replay(GraphySession targetSession, IDictionary<string, string>? parameters = null)
     {
         ArgumentNullException.ThrowIfNull(targetSession);
 

@@ -118,9 +118,9 @@ public sealed class WorksheetSelectionTests
     }
 
     [Fact]
-    public void PlotforgeSession_ApiSelectionParity_WorksCorrectly()
+    public void GraphySession_ApiSelectionParity_WorksCorrectly()
     {
-        var session = PlotforgeSession.Create("SessionSelTest");
+        var session = GraphySession.Create("SessionSelTest");
         var wb = session.AddWorkbook("Book1");
         var sheet = wb.Sheets[0];
         session.AddNativeColumn(sheet, "X", [10.0, 20.0, 30.0]);

@@ -25,7 +25,7 @@ public sealed class Phase7InteroperabilityTests : IDisposable
 
     public Phase7InteroperabilityTests()
     {
-        _tempDir = Path.Combine(Path.GetTempPath(), "PlotforgePhase7Tests_" + Guid.NewGuid().ToString("N"));
+        _tempDir = Path.Combine(Path.GetTempPath(), "GraphyPhase7Tests_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_tempDir);
     }
 
@@ -371,7 +371,7 @@ public sealed class Phase7InteroperabilityTests : IDisposable
         var page = new ReportLayoutPage("PosterLayout", PageSize.A4, PageOrientation.Portrait);
         var titleElem = new TextLayoutElement("Pharmacokinetics Study 2026", 24f, isBold: true) { X = 50, Y = 50, Width = 500, Height = 40 };
 
-        var session = PlotforgeSession.Create("PKStudy");
+        var session = GraphySession.Create("PKStudy");
         var sheetData = session.CreateWorksheet("Data");
         var xCol = session.AddNativeColumn(sheetData, "Time", [0.0, 1.0, 2.0, 4.0, 8.0]);
         var yCol = session.AddNativeColumn(sheetData, "Conc", [100.0, 65.0, 40.0, 15.0, 2.5]);
@@ -480,7 +480,7 @@ public sealed class Phase7InteroperabilityTests : IDisposable
         Directory.CreateDirectory(searchDir);
 
         // Create sample project 1
-        var session1 = PlotforgeSession.Create("BioAssayProject");
+        var session1 = GraphySession.Create("BioAssayProject");
         var s1 = session1.CreateWorksheet("ELISA_Data");
         session1.AddNativeColumn(s1, "Concentration", [1.0, 2.0, 4.0]);
         session1.AddNativeColumn(s1, "OpticalDensity", [0.1, 0.4, 0.9]);

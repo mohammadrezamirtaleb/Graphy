@@ -37,7 +37,7 @@ public sealed class AnalysisEntry
     internal AnalysisEntry(PreparedAnalysis snapshot, Guid? id = null) { Snapshot = snapshot; Id = id ?? Guid.NewGuid(); }
 }
 
-public sealed partial class PlotforgeSession
+public sealed partial class GraphySession
 {
     private readonly List<AnalysisEntry> _analyses = [];
 

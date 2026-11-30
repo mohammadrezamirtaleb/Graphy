@@ -1,5 +1,5 @@
-// <copyright file="Phase10EcosystemTests.cs" company="Plotforge">
-// Copyright (c) Plotforge. All rights reserved.
+// <copyright file="Phase10EcosystemTests.cs" company="Graphy">
+// Copyright (c) Graphy. All rights reserved.
 // Licensed under the Apache License, Version 2.0.
 // </copyright>
 
@@ -70,7 +70,7 @@ public class Phase10EcosystemTests
         {
             "version": "1.2.0",
             "releaseNotes": "Added new Rietveld XRD fitting.",
-            "downloadUrl": "https://plotforge.dev/downloads/v1.2.0.msix",
+            "downloadUrl": "https://github.com/mohammadrezamirtaleb/Graphy/downloads/v1.2.0.msix",
             "isMandatorySecurityUpdate": false
         }
         """;
@@ -85,7 +85,7 @@ public class Phase10EcosystemTests
         {
             "version": "0.9.5",
             "releaseNotes": "Old release.",
-            "downloadUrl": "https://plotforge.dev/downloads/v0.9.5.msix",
+            "downloadUrl": "https://github.com/mohammadrezamirtaleb/Graphy/downloads/v0.9.5.msix",
             "isMandatorySecurityUpdate": false
         }
         """;
@@ -129,7 +129,7 @@ public class Phase10EcosystemTests
         using var doc = JsonDocument.Parse(json);
         var rootElement = doc.RootElement;
 
-        Assert.Equal("Plotforge Scientific Example Gallery", rootElement.GetProperty("galleryTitle").GetString());
+        Assert.Equal("Graphy Scientific Example Gallery", rootElement.GetProperty("galleryTitle").GetString());
         var categories = rootElement.GetProperty("categories");
         Assert.True(categories.GetArrayLength() >= 3);
     }
