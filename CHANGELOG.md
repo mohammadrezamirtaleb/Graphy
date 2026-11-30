@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Extract finite unmasked worksheet rows into an undoable result workbook and validate numeric batch workflow contracts before import.
 - Execute console formulas and undoable numeric cell edits through the active project API, with real output, errors and shared undo/redo.
 - Document an OriginPro 2027 research survey with source-backed feature gaps and a test-first delivery sequence.
 - Consolidate automated tests under Test with a fail-on-error Release runner, coverage reports, culture matrix, dependency-cycle gates and project workflow integration tests.

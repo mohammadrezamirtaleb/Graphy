@@ -78,6 +78,7 @@ public class WorkflowPipeline
 
         try
         {
+            ValidateSteps();
             Worksheet? currentSheet = null;
             GraphModel? currentGraph = null;
 
@@ -103,10 +104,10 @@ public class WorkflowPipeline
                         break;
 
                     case WorkflowStepType.CleanData:
-                        if (currentSheet != null)
-                        {
-                            result.Log.Add("Cleaned data: verified numeric columns and finite values.");
-                        }
+                        int before = currentSheet!.RowCount;
+                        currentSheet = session.ExtractFiniteRows(currentSheet);
+                        result.Log.Add(string.Create(CultureInfo.InvariantCulture,
+                            $"Cleaned data: retained {currentSheet.RowCount} of {before} rows in '{currentSheet.Name}'; raw data preserved."));
                         break;
 
                     case WorkflowStepType.FitModel:
@@ -133,13 +134,18 @@ public class WorkflowPipeline
                         if (currentSheet != null && currentSheet.ColumnCount >= 2)
                         {
                             string graphName = Path.GetFileNameWithoutExtension(inputFile) + "_Plot";
-                            currentGraph = session.CreateGraph(graphName);
+                            currentGraph = new GraphModel(graphName);
                             var xCol = currentSheet.Columns[0];
                             var yCol = currentSheet.Columns[1];
-                            session.AddScatterPlot(currentGraph, yCol, xCol, name: "Data");
-                            session.AddLinePlot(currentGraph, yCol, xCol, name: "Trend");
+                            if (xCol is not NativeColumn<double> || yCol is not NativeColumn<double>)
+                                throw new InvalidOperationException("Plot steps require numeric double X and Y columns.");
+                            currentGraph.AddSeries(new ScatterSeries { XColumn = xCol, YColumn = yCol, Name = "Data" });
+                            currentGraph.AddSeries(new LineSeries { XColumn = xCol, YColumn = yCol, Name = "Connected data" });
+                            currentGraph.AutoFitBounds();
+                            session.AttachGraph(currentGraph);
                             result.Log.Add(string.Format(CultureInfo.InvariantCulture, "Created graph '{0}'", graphName));
                         }
+                        else throw new InvalidOperationException("Plot steps require at least two columns.");
                         break;
 
                     case WorkflowStepType.ExportReport:
@@ -153,6 +159,7 @@ public class WorkflowPipeline
                             result.ExportedFiles.Add(outPdf);
                             result.Log.Add(string.Format(CultureInfo.InvariantCulture, "Exported graph images to {0} and {1}", Path.GetFileName(outPng), Path.GetFileName(outPdf)));
                         }
+                        else throw new InvalidOperationException("Create a plot before exporting.");
                         break;
                 }
             }
@@ -167,6 +174,54 @@ public class WorkflowPipeline
         }
 
         return result;
+    }
+
+    private void ValidateSteps()
+    {
+        if (Steps.Count == 0) throw new InvalidOperationException("Add at least one workflow step.");
+        bool hasData = false, hasGraph = false;
+        foreach (var step in Steps)
+        {
+            string? supportedOption = step.Type switch
+            {
+                WorkflowStepType.Import => "Delimiter",
+                WorkflowStepType.CleanData => "Method",
+                WorkflowStepType.FitModel => "Model",
+                _ => null
+            };
+            foreach (string key in step.Options.Keys)
+                if (!string.Equals(key, supportedOption, StringComparison.OrdinalIgnoreCase))
+                    throw new NotSupportedException("Unsupported workflow option: " + key);
+            switch (step.Type)
+            {
+                case WorkflowStepType.Import:
+                    if (step.Options.GetValueOrDefault("Delimiter", ",").Length != 1)
+                        throw new ArgumentException("Import delimiter must contain exactly one character.");
+                    hasData = true;
+                    hasGraph = false;
+                    break;
+                case WorkflowStepType.CleanData:
+                    if (!hasData) throw new InvalidOperationException("Import data before cleaning.");
+                    if (!string.Equals(step.Options.GetValueOrDefault("Method", "DropNonFiniteRows"), "DropNonFiniteRows", StringComparison.OrdinalIgnoreCase))
+                        throw new NotSupportedException("The supported cleaning method is DropNonFiniteRows.");
+                    hasGraph = false;
+                    break;
+                case WorkflowStepType.FitModel:
+                    if (!hasData) throw new InvalidOperationException("Import data before fitting.");
+                    if (!string.Equals(step.Options.GetValueOrDefault("Model", "Linear"), "Linear", StringComparison.OrdinalIgnoreCase))
+                        throw new NotSupportedException("The supported workflow fit model is Linear.");
+                    break;
+                case WorkflowStepType.CreatePlot:
+                    if (!hasData) throw new InvalidOperationException("Import data before creating a plot.");
+                    hasGraph = true;
+                    break;
+                case WorkflowStepType.ExportReport:
+                    if (!hasGraph) throw new InvalidOperationException("Create a plot for the current data before exporting.");
+                    break;
+                default:
+                    throw new NotSupportedException("Unknown workflow step.");
+            }
+        }
     }
 
     /// <summary>
