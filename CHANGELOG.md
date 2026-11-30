@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Document an OriginPro 2027 research survey with source-backed feature gaps and a test-first delivery sequence.
 - Consolidate automated tests under Test with a fail-on-error Release runner, coverage reports, culture matrix, dependency-cycle gates and project workflow integration tests.
 - Added a script to build self-contained Windows ZIP packages with SHA-256 checksums.
 - Select and edit figure elements directly on the canvas or from the Figure elements picker.

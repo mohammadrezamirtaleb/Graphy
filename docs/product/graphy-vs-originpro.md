@@ -1,5 +1,7 @@
 # Graphy product direction and OriginPro comparison
 
+See the [2026-11-30 OriginPro 2027 research](originpro-rnd-2026-11-30.md) for the updated source audit, feature gaps and TDD delivery sequence.
+
 Reviewed 2026-11-01. Competitor features are documented capabilities, not an
 independent performance comparison. Graphy findings refer to the repository and
 current desktop surface; completed PLAN checkboxes do not establish product parity.
