@@ -417,7 +417,23 @@ public sealed class CsvImportTests
 
             using var reloadedEvent = new ManualResetEventSlim(false);
             using var watcher = new FileWatcherImporter(tempFile, sheet);
-            watcher.Reloaded += (_, _) => reloadedEvent.Set();
+            Exception? reloadError = null;
+            watcher.Reloaded += (_, _) =>
+            {
+                try
+                {
+                    // Reload completion must release the source file for callers.
+                    using var exclusive = new FileStream(tempFile, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+                }
+                catch (IOException error)
+                {
+                    reloadError = error;
+                }
+                finally
+                {
+                    reloadedEvent.Set();
+                }
+            };
 
             // Append a row and update file
             Thread.Sleep(50);
@@ -425,6 +441,7 @@ public sealed class CsvImportTests
 
             bool triggered = reloadedEvent.Wait(TimeSpan.FromSeconds(3));
             Assert.True(triggered, "FileWatcher did not trigger reload event in time.");
+            Assert.Null(reloadError);
             Assert.Equal(3, sheet.RowCount);
             Assert.Equal(30.0, ((NativeColumn<double>)sheet.Columns[1])[2]);
         }

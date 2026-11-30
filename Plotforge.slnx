@@ -14,20 +14,20 @@
     <Project Path="src/Pf.Render/Pf.Render.csproj" />
     <Project Path="src/Pf.Scripting/Pf.Scripting.csproj" />
   </Folder>
-  <Folder Name="/tests/" />
-  <Folder Name="/tests/Arch/">
-    <Project Path="tests/Arch/Pf.ArchTests/Pf.ArchTests.csproj" />
+  <Folder Name="/Test/" />
+  <Folder Name="/Test/Arch/">
+    <Project Path="Test/Arch/Pf.ArchTests/Pf.ArchTests.csproj" />
   </Folder>
-  <Folder Name="/tests/Perf/">
-    <Project Path="tests/Perf/Pf.PerfSpikes/Pf.PerfSpikes.csproj" />
+  <Folder Name="/Test/Perf/">
+    <Project Path="Test/Perf/Pf.PerfSpikes/Pf.PerfSpikes.csproj" />
   </Folder>
-  <Folder Name="/tests/Locale/">
-    <Project Path="tests/Locale/Pf.LocaleTests/Pf.LocaleTests.csproj" />
+  <Folder Name="/Test/Locale/">
+    <Project Path="Test/Locale/Pf.LocaleTests/Pf.LocaleTests.csproj" />
   </Folder>
-  <Folder Name="/tests/Unit/">
-    <Project Path="tests/Unit/Pf.UnitTests/Pf.UnitTests.csproj" />
+  <Folder Name="/Test/Unit/">
+    <Project Path="Test/Unit/Pf.UnitTests/Pf.UnitTests.csproj" />
   </Folder>
-  <Folder Name="/tests/Ui/">
-    <Project Path="tests/Ui/Pf.UiTests/Pf.UiTests.csproj" />
+  <Folder Name="/Test/Ui/">
+    <Project Path="Test/Ui/Pf.UiTests/Pf.UiTests.csproj" />
   </Folder>
 </Solution>

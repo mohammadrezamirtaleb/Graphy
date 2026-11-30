@@ -75,10 +75,12 @@ graph TD
 
 ```powershell
 dotnet build Plotforge.slnx -c Release
-dotnet test Plotforge.slnx -c Release -m:1
+./Test/Run-Tests.ps1 -CultureMatrix -Coverage
 ```
 
 The suite covers the desktop UI, unit behavior, architecture, regional settings, and performance. See the [culture test guide](docs/dev/culture-tests.md) for the regional test matrix.
+
+All automated tests live in [Test](Test/README.md). The runner builds Release with warnings as errors, runs each suite sequentially, collects TRX and coverage reports, and returns a failing exit code when any gate fails.
 
 ## Documentation
 

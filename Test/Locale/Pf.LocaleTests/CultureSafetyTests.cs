@@ -15,6 +15,7 @@ public class CultureSafetyTests
     [InlineData("tr-TR")]
     [InlineData("ja-JP")]
     [InlineData("fa-IR")]
+    [InlineData("ar-SA")]
     [InlineData("en-US")]
     [InlineData("")]
     public void StateHasher_ProducesIdenticalHash_AcrossAllCultures(string cultureName)
@@ -41,6 +42,7 @@ public class CultureSafetyTests
     [InlineData("tr-TR")]
     [InlineData("ja-JP")]
     [InlineData("fa-IR")]
+    [InlineData("ar-SA")]
     [InlineData("en-US")]
     [InlineData("")]
     public void AuditLog_GeneratesAndVerifiesIdenticalChains_UnderAllCultures(string cultureName)

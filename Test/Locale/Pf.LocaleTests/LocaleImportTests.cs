@@ -9,7 +9,7 @@ namespace Pf.LocaleTests;
 
 public sealed class LocaleImportTests
 {
-    private static readonly string[] TestLocales = ["en-US", "de-DE", "fr-FR", "tr-TR", "ja-JP", "fa-IR"];
+    private static readonly string[] TestLocales = ["en-US", "de-DE", "fr-FR", "tr-TR", "ja-JP", "fa-IR", "ar-SA"];
 
     [Fact]
     public void EuropeanCsv_ImportsIdenticallyAcrossAllLocales()

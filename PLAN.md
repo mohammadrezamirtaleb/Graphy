@@ -121,7 +121,7 @@ src/
   Pf.Cli/            # `pf.exe` headless
   Pf.Com/            # COM automation server + PowerShell module
   Pf.Native/         # (optional) C++ kernels and shell handlers
-tests/  Unit/ Integration/ Ui/ Golden/ Perf/ Arch/ Locale/
+Test/  Unit/ Integration/ Ui/ Golden/ Perf/ Arch/ Locale/
 benchmarks/  docs/{user,dev,decisions}/  examples/  tools/
 ```
 
@@ -270,7 +270,7 @@ Goal: kill the biggest risks before committing.
   - Fix/free/constrain parameters; **global/shared-parameter fitting**; multi-peak with auto peak-find + baseline; confidence/prediction bands; bootstrap and Monte-Carlo uncertainty; derived parameters (FWHM, area, EC50).
   - Reports: value, SE, 95% CI, t, p, correlation matrix, R², adj-R², reduced chi², AIC/BIC, F-test model comparison, residual diagnostics.
   - Interactive: **draggable initial-guess curve**, step-through iterations, **Compare Models** with AIC weights, and an **Auto-Fit assistant ("which function?")**.
-  - *Acceptance:* NIST StRD nonlinear regression suite passes at "lower/average difficulty" to ≥ 6 significant digits (document any higher-difficulty gaps); parameter-recovery tests over 100 random seeds per built-in; global-fit and ODR reference tests; every reference value produced offline (R/SciPy scripts kept in `tests/reference/`, outputs committed as JSON, so CI needs no Python).
+  - *Acceptance:* NIST StRD nonlinear regression suite passes at "lower/average difficulty" to ≥ 6 significant digits (document any higher-difficulty gaps); parameter-recovery tests over 100 random seeds per built-in; global-fit and ODR reference tests; every reference value produced offline (R/SciPy scripts kept in `Test/reference/`, outputs committed as JSON, so CI needs no Python).
 - [x] **P4-08 Signal processing:** interpolation, smoothing (Savitzky-Golay, LOWESS, Gaussian, median), differentiation/integration, baseline (ALS, anchors, interactive), peak finder/analysis, FFT/spectrogram, filters, convolution, resampling, curve intersection, 2D gridding/image ops.
 - [x] **P4-09 Linking UI:** stale badges, Recalculate All, dependency viewer, provenance popup.
 - [x] **P4-10 Reports:** structured report objects exported to HTML/PDF/DOCX/Markdown.

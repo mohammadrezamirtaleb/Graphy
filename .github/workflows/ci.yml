@@ -27,22 +27,15 @@ jobs:
       - name: Build solution (${{ matrix.architecture }})
         run: dotnet build Plotforge.slnx --configuration Release -p:Platform=${{ matrix.architecture }} --no-restore
 
-      - name: Run Architecture & Unit Tests (x64 only)
-        if: matrix.architecture == 'x64'
-        run: dotnet test Plotforge.slnx --configuration Release --no-build --verbosity normal
-
-      - name: Code Signing (Placeholder)
+      - name: Run all quality gates and culture matrix (x64 only)
         if: matrix.architecture == 'x64'
         shell: pwsh
-        run: |
-          Write-Host "CI code signing pipeline placeholder ready."
+        run: ./Test/Run-Tests.ps1 -CultureMatrix -Coverage
 
-      - name: Full unit culture matrix (x64 only)
-        if: matrix.architecture == 'x64'
-        shell: pwsh
-        run: |
-          foreach ($culture in @('de-DE', 'fr-FR', 'tr-TR', 'ja-JP', 'fa-IR', 'ar-SA')) {
-            $env:PLOTFORGE_TEST_CULTURE = $culture
-            dotnet test tests/Unit/Pf.UnitTests/Pf.UnitTests.csproj --configuration Release --no-build --no-restore
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          }
+      - name: Upload test reports and coverage
+        if: always() && matrix.architecture == 'x64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-reports
+          path: Test/TestResults/
+          if-no-files-found: error

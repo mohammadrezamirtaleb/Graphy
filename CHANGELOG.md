@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Consolidate automated tests under Test with a fail-on-error Release runner, coverage reports, culture matrix, dependency-cycle gates and project workflow integration tests.
 - Added a script to build self-contained Windows ZIP packages with SHA-256 checksums.
 - Select and edit figure elements directly on the canvas or from the Figure elements picker.
 - Import tables and views from Windows ODBC data sources as undoable worksheet snapshots.
@@ -31,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
 
 ### Fixed
+- Release the watched CSV stream before notifying reload completion so callers can reopen or delete the source.
 - Make dropping worksheet columns on the figure canvas undoable and auditable through the shared API.
 - Reduce native canvas calls when drawing unrotated plot labels.
 - Reopen a project from its latest saved contents and publish recovery snapshots through the same atomic save path as project files.

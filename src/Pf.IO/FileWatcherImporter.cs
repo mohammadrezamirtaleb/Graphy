@@ -69,8 +69,11 @@ public sealed class FileWatcherImporter : IDisposable
             {
                 try
                 {
-                    using var stream = new FileStream(_filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                    var newSheet = CsvImporter.ImportFromStream(stream, _worksheet.Name, _profile);
+                    Worksheet newSheet;
+                    using (var stream = new FileStream(_filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    {
+                        newSheet = CsvImporter.ImportFromStream(stream, _worksheet.Name, _profile);
+                    }
 
                     // Update existing worksheet columns
                     for (int c = 0; c < newSheet.ColumnCount; c++)
