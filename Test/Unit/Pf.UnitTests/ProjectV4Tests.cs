@@ -54,7 +54,7 @@ public sealed class ProjectV4Tests
             Assert.Equal(BreakStyle.StraightGap, scale.Break.Style);
             Assert.True(scale.IsInverted);
             Assert.False(scale.BaseScale.IsInverted);
-            Assert.Equal(4, ProjectStorage.CurrentSchemaVersion);
+            Assert.Equal(5, ProjectStorage.CurrentSchemaVersion);
             Assert.Equal(graph.BottomAxis.Scale.Transform(500), scale.Transform(500));
             var command = new RemoveAxisBreakCommand(restored.BottomAxis);
             command.Do();

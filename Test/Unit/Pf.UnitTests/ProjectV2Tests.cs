@@ -48,6 +48,7 @@ public sealed class ProjectV2Tests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     public void LegacyWorkbook_MigratesAutomaticallyAndRejectsFutureVersions(int version)
     {
         string path = Path.Combine(Path.GetTempPath(), "pfv1-" + Guid.NewGuid().ToString("N") + ".pfp");

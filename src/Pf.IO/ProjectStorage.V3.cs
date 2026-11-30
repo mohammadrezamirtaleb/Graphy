@@ -50,7 +50,7 @@ public static partial class ProjectStorage
             foreach (var plot in layer.Series)
             {
                 if (plot is LineSeries { AreaFill.BetweenWithSeries: not null } ||
-                    plot is ScatterSeries { Colormap: not null } or ScatterSeries { CategoricalMapping: not null })
+                    plot is ScatterSeries { CategoricalMapping: not null })
                     throw new NotSupportedException($"Project saving cannot yet preserve advanced series settings in '{graph.Name}'.");
                 series.Add(JsonSerializer.SerializeToElement(plot, options));
             }
@@ -107,6 +107,7 @@ public static partial class ProjectStorage
         };
         options.Converters.Add(new PlotColumnConverter(columns.ToDictionary(column => column.Id)));
         options.Converters.Add(new PlotColorConverter());
+        options.Converters.Add(new ProjectColormapConverter());
         return options;
     }
 
@@ -140,14 +141,15 @@ public static partial class ProjectStorage
             };
         }
         else if (info.Type == typeof(ScatterSeries))
-            RemoveProperties(info, "Colormap", "CategoricalMapping");
+            RemoveProperties(info, "CategoricalMapping");
         else if (info.Type == typeof(AreaFillConfig))
             RemoveProperties(info, "BetweenWithSeries");
         else if (info.Type == typeof(IPlotSeries))
         {
             info.PolymorphismOptions = new JsonPolymorphismOptions();
             foreach (var type in new[] { typeof(LineSeries), typeof(ScatterSeries), typeof(LineAndSymbolSeries),
-                typeof(BarSeries), typeof(HistogramPlotSeries), typeof(BoxPlotSeries), typeof(ViolinPlotSeries) })
+                typeof(BarSeries), typeof(HistogramPlotSeries), typeof(BoxPlotSeries), typeof(ViolinPlotSeries),
+                typeof(MultiDimensionalScatterSeries) })
                 info.PolymorphismOptions.DerivedTypes.Add(new JsonDerivedType(type, type.Name));
         }
         else if (info.Type == typeof(AnnotationBase))

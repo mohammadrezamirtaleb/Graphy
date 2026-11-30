@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Save continuous scatter color mappings and multidimensional marker color/size mappings in project schema 5, including custom color stops and live worksheet references.
 - Preserve editable axis breaks, gap styling and underlying scales in project schema 4, with automatic migration from earlier project schemas.
 - Extract finite unmasked worksheet rows into an undoable result workbook and validate numeric batch workflow contracts before import.
 - Execute console formulas and undoable numeric cell edits through the active project API, with real output, errors and shared undo/redo.
