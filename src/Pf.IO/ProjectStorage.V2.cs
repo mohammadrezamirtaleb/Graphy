@@ -28,6 +28,7 @@ public static partial class ProjectStorage
         registry.Register(new ProjectV2ToV3Migration());
         registry.Register(new ProjectV3ToV4Migration());
         registry.Register(new ProjectV4ToV5Migration());
+        registry.Register(new ProjectV5ToV6Migration());
         return registry;
     }
 

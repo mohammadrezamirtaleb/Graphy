@@ -26,7 +26,7 @@ public sealed class ProjectV2ToV3Migration : IMigration
 public static partial class ProjectStorage
 {
     private sealed record GraphDto(JsonElement Settings, List<LayerDto> Layers, List<AxisLinkDto> Links, List<JsonElement> Annotations);
-    private sealed record AxisLinkDto(int Slave, int Master, AxisLinkMode Mode, double Offset);
+    private sealed record AxisLinkDto(int Slave, int Master, AxisLinkMode Mode, double Offset, string? Forward = null, string? Inverse = null);
     private sealed record LayerDto(JsonElement Settings, List<JsonElement> Series);
 
     private static GraphDto CaptureGraph(GraphModel graph, JsonSerializerOptions options)
@@ -39,9 +39,11 @@ public static partial class ProjectStorage
         {
             if (axes[i]?.Linkage is not { } link) continue;
             int master = Array.IndexOf(axes, link.MasterAxis);
-            if (master < 0 || link.Mode == AxisLinkMode.Formula || link.ForwardTransform != null || link.InverseTransform != null)
+            var expression = link as ExpressionAxisLinkage;
+            if (master < 0 || (expression != null ? !expression.IsPersistable :
+                link.Mode == AxisLinkMode.Formula || link.ForwardTransform != null || link.InverseTransform != null))
                 throw new NotSupportedException($"Project saving cannot yet preserve the axis link in '{graph.Name}'.");
-            links.Add(new AxisLinkDto(i, master, link.Mode, link.Offset));
+            links.Add(new AxisLinkDto(i, master, link.Mode, link.Offset, expression?.ForwardExpression, expression?.InverseExpression));
         }
         var layers = new List<LayerDto>();
         foreach (var layer in graph.Layers)
@@ -79,9 +81,11 @@ public static partial class ProjectStorage
             {
                 if ((uint)link.Slave >= axes.Length || (uint)link.Master >= axes.Length ||
                     axes[link.Slave] is not { } slave || axes[link.Master] is not { } master ||
-                    link.Mode is not (AxisLinkMode.None or AxisLinkMode.Identical or AxisLinkMode.Offset))
+                    link.Mode is not (AxisLinkMode.None or AxisLinkMode.Identical or AxisLinkMode.Offset or AxisLinkMode.Formula))
                     throw new InvalidDataException("Invalid saved axis link.");
-                slave.Linkage = new AxisLinkage(master, link.Mode) { Offset = link.Offset };
+                slave.Linkage = link.Mode == AxisLinkMode.Formula
+                    ? new ExpressionAxisLinkage(master, link.Forward ?? throw new InvalidDataException("Missing axis expression."), link.Inverse)
+                    : new AxisLinkage(master, link.Mode) { Offset = link.Offset };
             }
             foreach (var annotation in stored.Annotations)
                 graph.Annotations.Add(annotation.Deserialize<AnnotationBase>(options) ?? throw new InvalidDataException("Missing graph annotation."));

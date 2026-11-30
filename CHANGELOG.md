@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- Save expression-based axis links in schema 6 and configure them through the undoable API, with scalar arithmetic, functions and an optional inverse.
 - Save continuous scatter color mappings and multidimensional marker color/size mappings in project schema 5, including custom color stops and live worksheet references.
 - Preserve editable axis breaks, gap styling and underlying scales in project schema 4, with automatic migration from earlier project schemas.
 - Extract finite unmasked worksheet rows into an undoable result workbook and validate numeric batch workflow contracts before import.
@@ -37,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Introduced Graphy charcoal/lavender surfaces, rounded controls, borderless workspace panes and visible focus states.
 
 ### Fixed
+- Undoing an axis link restores the original axis range even when the axis was previously unlinked.
 - Batch compatible vector text labels, invalidate outline-mode changes, and check five-frame rendering latency and managed allocations.
 - Release the watched CSV stream before notifying reload completion so callers can reopen or delete the source.
 - Make dropping worksheet columns on the figure canvas undoable and auditable through the shared API.

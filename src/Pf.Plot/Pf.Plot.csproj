@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Pf.Core\Pf.Core.csproj" />
+    <ProjectReference Include="..\Pf.Expr\Pf.Expr.csproj" />
     <ProjectReference Include="..\Pf.Data\Pf.Data.csproj" />
     <ProjectReference Include="..\Pf.Render\Pf.Render.csproj" />
   </ItemGroup>

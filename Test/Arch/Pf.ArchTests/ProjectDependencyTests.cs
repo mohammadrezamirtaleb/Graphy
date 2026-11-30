@@ -48,7 +48,7 @@ public sealed class ProjectDependencyTests
     [InlineData("Pf.Expr", "Pf.Core,Pf.Data")]
     [InlineData("Pf.Analysis", "")]
     [InlineData("Pf.Render", "")]
-    [InlineData("Pf.Plot", "Pf.Core,Pf.Data,Pf.Render")]
+    [InlineData("Pf.Plot", "Pf.Core,Pf.Data,Pf.Expr,Pf.Render")]
     [InlineData("Pf.IO", "Pf.Core,Pf.Data,Pf.Plot")]
     [InlineData("Pf.Plugins.Abstractions", "")]
     public void FoundationalProjects_OnlyReferenceApprovedLayers(string project, string allowed)

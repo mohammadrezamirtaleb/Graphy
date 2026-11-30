@@ -86,6 +86,8 @@ public sealed class LinkAxesCommand : IRepeatableCommand
     private readonly Axis _slaveAxis;
     private readonly AxisLinkage? _newLinkage;
     private readonly AxisLinkage? _previousLinkage;
+    private readonly double _previousMin;
+    private readonly double _previousMax;
 
     public string Description => $"Link Axis to '{_newLinkage?.MasterAxis.Title ?? "Master"}'";
 
@@ -94,6 +96,8 @@ public sealed class LinkAxesCommand : IRepeatableCommand
         _slaveAxis = slaveAxis ?? throw new ArgumentNullException(nameof(slaveAxis));
         _newLinkage = linkage;
         _previousLinkage = slaveAxis.Linkage;
+        _previousMin = slaveAxis.Scale.Min;
+        _previousMax = slaveAxis.Scale.Max;
     }
 
     public void Do()
@@ -105,12 +109,15 @@ public sealed class LinkAxesCommand : IRepeatableCommand
     public void Undo()
     {
         _slaveAxis.Linkage = _previousLinkage;
-        _slaveAxis.Linkage?.ApplyToSlave(_slaveAxis);
+        _slaveAxis.Scale.Min = _previousMin;
+        _slaveAxis.Scale.Max = _previousMax;
     }
 
     public bool TryMerge(ICommand nextCommand) => false;
 
-    public string ToScript() => string.Format(
+    public string ToScript() => _newLinkage is ExpressionAxisLinkage expression
+        ? string.Create(CultureInfo.InvariantCulture, $"LinkAxesByExpression(slave: {_slaveAxis.Position}, forward: {System.Text.Json.JsonSerializer.Serialize(expression.ForwardExpression)}, inverse: {System.Text.Json.JsonSerializer.Serialize(expression.InverseExpression)});")
+        : string.Format(
         CultureInfo.InvariantCulture,
         "LinkAxes(slave: {0}, mode: {1});",
         _slaveAxis.Position,
